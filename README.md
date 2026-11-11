@@ -5,7 +5,7 @@
 ### Scan-app style document rectification for vision-language question answering on phone-captured charts and tables
 
 [![Status](https://img.shields.io/badge/status-early%20development-orange?style=for-the-badge)](#roadmap)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](#getting-started)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 [![Model](https://img.shields.io/badge/model-Qwen2.5--VL--7B-6f42c1?style=flat-square)](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)
@@ -25,7 +25,6 @@
 [![Approach](https://img.shields.io/badge/Approach-2ea44f?style=for-the-badge)](#approach)
 [![Roadmap](https://img.shields.io/badge/Roadmap-2ea44f?style=for-the-badge)](#roadmap)
 [![Baseline](https://img.shields.io/badge/Baseline-2ea44f?style=for-the-badge)](#baseline)
-[![Reproduce](https://img.shields.io/badge/Reproduce-2ea44f?style=for-the-badge)](#getting-started)
 [![Contributing](https://img.shields.io/badge/Contributing-555555?style=for-the-badge)](CONTRIBUTING.md)
 
 </div>
@@ -251,52 +250,6 @@ Each correction is reported against the uncorrected photos (`raw`) with:
 
 </details>
 
-## Getting started
-
-> [!NOTE]
-> The scoring code and the tests run on CPU. Running the model requires an NVIDIA GPU with 24 GB of memory.
-
-```bash
-git clone --recurse-submodules <repo-url>
-cd BBL-588
-pip install -r requirements-dev.txt
-python -m pytest -q
-```
-
-<details>
-<summary><b>Download the data</b> (about 9 GB)</summary>
-<br>
-
-```bash
-python -c "from huggingface_hub import snapshot_download as d; d('ByteDance/WildDoc', repo_type='dataset', local_dir='data/wilddoc')"
-python -c "from huggingface_hub import snapshot_download as d; d('HuggingFaceM4/ChartQA', repo_type='dataset', local_dir='data/clean/chartqa', allow_patterns=['data/test-*']); d('terryoo/TableVQA-Bench', repo_type='dataset', local_dir='data/clean/tablevqa')"
-python scripts/make_subset.py configs/subset_main.json
-```
-
-WildDoc is released for academic use only. Its images are not redistributed in this repository.
-
-</details>
-
-<details>
-<summary><b>Run the baseline</b></summary>
-<br>
-
-```bash
-python scripts/run_eval.py --subset main --pipeline raw                  # photos as captured
-python scripts/run_eval.py --subset main --pipeline raw --source clean   # clean upper bound
-python scripts/run_eval.py --subset main --pipeline identity             # harness check
-python scripts/compare.py  --subset main --runs identity
-```
-
-Runs are resumable. A run of 2,000 photos takes one to two hours on an RTX 4090. To run a list of experiments
-overnight and stop at a fixed time:
-
-```bash
-python scripts/run_queue.py configs/night_queue.txt --stop-at 07:30
-```
-
-</details>
-
 <details>
 <summary><b>How the clean images are matched to the photos</b></summary>
 <br>
@@ -307,6 +260,8 @@ subset parquet plus a fixed offset for TableVQA (fintabnetqa 0, vtabfact 250, vw
 mapping the question and answer text agree for 100% of the rows.
 
 </details>
+
+## Repository
 
 <details>
 <summary><b>Repository layout</b></summary>
