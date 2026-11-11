@@ -92,19 +92,64 @@ straightens it. Nobody has measured what the same, simple processing does for an
 
 ## Project goals
 
-> [!IMPORTANT]
-> **Aim.** Measure how much of the accuracy that vision-language models lose on phone photos of charts and tables
-> can be recovered by classical, scan-app style rectification, without touching the model, and identify
-> precisely where this works, where it does not, and why.
+<div align="center">
+
+*Our aim is to establish, with our own measurements, that the problem is real,*<br>
+*and then to prove how much classical rectification actually solves it.*
+
+</div>
+
+<br>
+
+<table>
+<tr>
+<th width="50%">Part 1 &nbsp;&middot;&nbsp; Is the problem real?</th>
+<th width="50%">Part 2 &nbsp;&middot;&nbsp; How well do the methods work?</th>
+</tr>
+<tr>
+<td valign="top">
+
+**Claim.** Vision-language models lose a large share of their accuracy on phone photos of charts and tables,
+even though the information is still visible.
+
+**How we test it.** We reproduce the WildDoc measurements independently: our own setup, the official metric, the
+clean original image of every question as an upper bound, and a check that our harness changes nothing by itself.
+
+**What counts as proof.** Clean-image scores that match the paper, a scorer that reproduces the published numbers,
+and a large, statistically clear gap between clean images and photos.
+
+</td>
+<td valign="top">
+
+**Claim.** A simple, fully classical scan-app pipeline (find the page, flatten it, straighten it) recovers a
+measurable part of that loss, without changing the model.
+
+**How we test it.** Every method is run on the same 2,000 photos and compared photo by photo with the uncorrected
+images, alongside a crop-only control that separates geometry from zoom.
+
+**What counts as proof.** A gain whose confidence interval excludes zero, a low harm rate, and an explanation of
+where and why the method fails.
+
+</td>
+</tr>
+<tr>
+<td align="center"><img src="https://img.shields.io/badge/-confirmed%20on%20our%20baseline-2ea44f?style=flat-square" alt="confirmed"></td>
+<td align="center"><img src="https://img.shields.io/badge/-next-dbab09?style=flat-square" alt="next"></td>
+</tr>
+</table>
+
+Part 1 is answered by the [baseline](#baseline): on our subset ChartQA falls from 88.3 to 56.1 and TableVQA from
+77.5 to 55.5 when the same documents are photographed. Part 2 is the main work of the project.
 
 ### Research questions
 
-| | Question |
-|:---:|:---|
-| **RQ1** | How much of the accuracy and consistency lost on WildDoc photos does scan-app style rectification recover for an open VLM? |
-| **RQ2** | Which part of the gain comes from correcting the geometry, and which part simply from cropping and zooming in on the page? |
-| **RQ3** | When does rectification fail or hurt: crumpled paper, pages without a detectable outline, screen photos? |
-| **RQ4** | How close does a fully classical pipeline come to a commercial scanner app? *(extension)* |
+| | Part | Question |
+|:---:|:---:|:---|
+| **RQ0** | 1 | Is the accuracy loss on phone photos real and reproducible with our own setup, and how much of it is a reading error rather than an answer-format error? |
+| **RQ1** | 2 | How much of the accuracy and consistency lost on WildDoc photos does scan-app style rectification recover for an open VLM? |
+| **RQ2** | 2 | Which part of the gain comes from correcting the geometry, and which part simply from cropping and zooming in on the page? |
+| **RQ3** | 2 | When does rectification fail or hurt: crumpled paper, pages without a detectable outline, screen photos? |
+| **RQ4** | 2 | How close does a fully classical pipeline come to a commercial scanner app? *(extension)* |
 
 ### What we will deliver
 
