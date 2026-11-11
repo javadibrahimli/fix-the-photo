@@ -17,7 +17,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-import torch
 import pandas as pd
 from PIL import Image
 
@@ -26,33 +25,7 @@ sys.path.insert(0, str(ROOT))
 from bbl.data import SUBSET_DIR, clean_image_path, image_path  # noqa: E402
 from bbl.preprocess import apply_pipeline  # noqa: E402
 from bbl.prompts import build_prompt  # noqa: E402
-from bbl.scoring import score_rows, summarize  # noqa: E402
-from bbl import vlm  # noqa: E402
-
-
-def git_state() -> dict:
-    """Commit hash and dirty flag, so every result can be traced to the code that produced it."""
-    import subprocess
-    try:
-        rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain", "bbl", "scripts", "configs"],
-                                    cwd=ROOT, capture_output=True, text=True).stdout.strip())
-        return {"git_commit": rev or None, "git_dirty": dirty}
-    except OSError:
-        return {"git_commit": None, "git_dirty": None}
-
-
-def past_stop_time(stop_at, started):
-    """True once local time passes HH:MM (a stop time earlier than the start means next day)."""
-    if not stop_at:
-        return False
-    from datetime import datetime, timedelta
-    start = datetime.fromtimestamp(started)
-    h, m = map(int, stop_at.split(":"))
-    stop = start.replace(hour=h, minute=m, second=0, microsecond=0)
-    if stop <= start:
-        stop += timedelta(days=1)
-    return datetime.now() >= stop
+from bbl.runs import past_stop_time, record_config, write_scores  # noqa: E402
 
 
 def main():
@@ -60,7 +33,8 @@ def main():
     ap.add_argument("--subset", default="main")
     ap.add_argument("--pipeline", default="raw")
     ap.add_argument("--limit", type=int, default=None, help="first N question groups only")
-    ap.add_argument("--max-pixels", type=int, default=vlm.PROJECT_MAX_PIXELS)
+    ap.add_argument("--max-pixels", type=int, default=None,
+                    help="default: bbl.vlm.PROJECT_MAX_PIXELS (3.2 MP)")
     ap.add_argument("--source", choices=["wild", "clean"], default="wild")
     ap.add_argument("--stop-at", default=None,
                     help="HH:MM local time; stop cleanly after the current image (resume later)")
@@ -79,12 +53,15 @@ def main():
     done = set()
     if pred_file.exists():
         done = {json.loads(l)["index"] for l in pred_file.read_text(encoding="utf8").splitlines() if l}
-    (out_dir / "config.json").write_text(json.dumps(
-        {**vars(args), "model": vlm.MODEL_ID, "min_pixels": vlm.MIN_PIXELS, **git_state()}, indent=2))
-
     todo = rows[~rows["index"].isin(done)]
     print(f"{len(rows)} rows, {len(done)} done, {len(todo)} to run -> {out_dir}")
     if len(todo):
+        import torch  # the GPU stack is only needed when there is something to run
+        from bbl import vlm
+        if args.max_pixels is None:
+            args.max_pixels = vlm.PROJECT_MAX_PIXELS
+        record_config(out_dir / "config.json",
+                      {**vars(args), "model": vlm.MODEL_ID, "min_pixels": vlm.MIN_PIXELS})
         model = vlm.QwenVL(max_pixels=args.max_pixels)
         t0 = time.time()
         with pred_file.open("a", encoding="utf8") as f:
@@ -111,13 +88,7 @@ def main():
                     print(f"  {k}/{len(todo)}  {el / k:.2f}s/img  eta {el / k * (len(todo) - k) / 60:.0f} min",
                           flush=True)
 
-    preds = pd.read_json(pred_file, lines=True, dtype={"prediction": str})
-    merged = rows.merge(preds[["index", "prediction"]], on="index", how="inner")
-    scored = score_rows(merged)
-    scored.drop(columns=["shard"]).to_csv(out_dir / "scored.csv", index=False)
-    summary = summarize(scored)
-    summary.to_csv(out_dir / "summary.csv", index=False)
-    print(summary.round(2).to_string(index=False))
+    print(write_scores(rows, out_dir).round(2).to_string(index=False))
 
 
 if __name__ == "__main__":

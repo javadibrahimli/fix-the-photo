@@ -12,6 +12,12 @@ For each run X (paired on the same photos as `raw`):
 
 Accuracies here are micro-averaged over photos within each benchmark; the
 official TableVQA number (macro over its 4 subsets) is reported in summary.csv.
+
+  --metric format_robust   use the score that ignores a trailing '%' on ChartQA answers
+  --distinct               drop the duplicate ChartQA capture 3 (distinct photos only)
+
+The table is written to results/<subset>/comparisons/<name>.csv (default name:
+the runs, metric and photo set), so earlier comparisons are not overwritten.
 """
 import argparse
 import sys
@@ -23,11 +29,18 @@ from scipy.stats import binomtest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from bbl.scoring import drop_duplicate_captures  # noqa: E402
+
+METRICS = {"official": "score", "format_robust": "score_format_robust"}
 
 
-def load(subset: str, run: str) -> pd.DataFrame:
+def load(subset: str, run: str, metric: str = "official", distinct: bool = False) -> pd.DataFrame:
     df = pd.read_csv(ROOT / "results" / subset / run / "scored.csv", dtype={"qid": str})
-    return df[["index", "group", "bench", "subset", "capture", "score"]]
+    col = METRICS[metric]
+    if col not in df:
+        raise SystemExit(f"{run}: no '{col}' column, run scripts/rescore.py first")
+    df = df[["index", "group", "bench", "subset", "capture", col]].rename(columns={col: "score"})
+    return drop_duplicate_captures(df) if distinct else df
 
 
 def mcnemar_p(b: int, c: int) -> float:
@@ -45,12 +58,13 @@ def bootstrap_delta(paired: pd.DataFrame, n_boot: int, seed: int) -> tuple[float
     return tuple(np.percentile(d, [2.5, 97.5]))
 
 
-def compare(subset: str, runs: list, baseline: str, clean: str, n_boot: int, seed: int) -> pd.DataFrame:
-    raw = load(subset, baseline)
-    clean_df = load(subset, clean) if (ROOT / "results" / subset / clean).exists() else None
+def compare(subset: str, runs: list, baseline: str, clean: str, n_boot: int, seed: int,
+            metric: str = "official", distinct: bool = False) -> pd.DataFrame:
+    raw = load(subset, baseline, metric, distinct)
+    clean_df = load(subset, clean, metric) if (ROOT / "results" / subset / clean).exists() else None
     rows = []
     for run in runs:
-        x = load(subset, run)
+        x = load(subset, run, metric, distinct)
         paired = raw.merge(x[["index", "score"]], on="index", suffixes=("_raw", "_x"))
         for bench, p in [("all", paired)] + list(paired.groupby("bench")):
             acc_raw, acc_x = p.score_raw.mean() * 100, p.score_x.mean() * 100
@@ -83,10 +97,18 @@ def main():
     ap.add_argument("--clean", default="clean_raw")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--metric", choices=sorted(METRICS), default="official")
+    ap.add_argument("--distinct", action="store_true", help="drop the duplicate ChartQA capture")
+    ap.add_argument("--name", default=None, help="output file name (without .csv)")
     args = ap.parse_args()
-    res = compare(args.subset, args.runs, args.baseline, args.clean, args.n_boot, args.seed)
-    out = ROOT / "results" / args.subset / "comparison.csv"
-    res.to_csv(out, index=False)
+    res = compare(args.subset, args.runs, args.baseline, args.clean, args.n_boot, args.seed,
+                  args.metric, args.distinct)
+    res.insert(1, "metric", args.metric)
+    res.insert(2, "photos", "distinct" if args.distinct else "all")
+    name = args.name or "_".join(["vs", args.baseline, *args.runs, args.metric] + (["distinct"] if args.distinct else []))
+    out = ROOT / "results" / args.subset / "comparisons" / f"{name}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    res.to_csv(out, index=False, lineterminator="\n")
     pd.set_option("display.width", 200)
     print(res.round(3).to_string(index=False))
     print(f"-> {out}")
