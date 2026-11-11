@@ -173,8 +173,8 @@ Never force-push to a branch the other person is also working on.
 ## Setup
 
 ```bash
-git clone --recurse-submodules <repo-url>
-cd BBL-588
+git clone --recurse-submodules https://github.com/javadibrahimli/fix-the-photo.git
+cd fix-the-photo
 pip install -r requirements-dev.txt
 python -m pytest -q
 ```
