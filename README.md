@@ -239,6 +239,7 @@ flowchart LR
 | **6** | Failure analysis and comparison with Adobe Scan | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
 | **7** | Second model (InternVL3.5-8B) | ![optional](https://img.shields.io/badge/-optional-lightgrey?style=flat-square) |
 | **8** | Report, presentation, public release | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
+| **9** | Mobile app integration: run the rectification pipeline on-device, so a photo is corrected on the phone before it is sent to the model | ![nice to have](https://img.shields.io/badge/-nice%20to%20have-8957e5?style=flat-square) |
 
 ## Baseline
 
