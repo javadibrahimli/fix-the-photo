@@ -25,11 +25,26 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Then download the data and build the evaluation subset as described in the
-[README](README.md#reproducing-the-results). Data, images and model weights stay on each machine; they are not
-part of the repository.
+If you cloned without `--recurse-submodules`, run `git submodule update --init` once. The scoring code and the
+tests run on CPU; running the model needs an NVIDIA GPU with 24 GB of memory.
 
-If you cloned without `--recurse-submodules`, run `git submodule update --init` once.
+Then download the data (about 9 GB) and build the evaluation subset. Data, images and model weights stay on each
+machine; they are not part of the repository.
+
+```bash
+python -c "from huggingface_hub import snapshot_download as d; d('ByteDance/WildDoc', repo_type='dataset', local_dir='data/wilddoc')"
+python -c "from huggingface_hub import snapshot_download as d; d('HuggingFaceM4/ChartQA', repo_type='dataset', local_dir='data/clean/chartqa', allow_patterns=['data/test-*']); d('terryoo/TableVQA-Bench', repo_type='dataset', local_dir='data/clean/tablevqa')"
+python scripts/make_subset.py configs/subset_main.json
+```
+
+To reproduce the baseline:
+
+```bash
+python scripts/run_eval.py --subset main --pipeline raw                  # photos as captured
+python scripts/run_eval.py --subset main --pipeline raw --source clean   # clean upper bound
+python scripts/run_eval.py --subset main --pipeline identity             # harness check
+python scripts/compare.py  --subset main --runs identity
+```
 
 ## Branches
 
