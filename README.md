@@ -7,6 +7,7 @@
 [![Status](https://img.shields.io/badge/status-early%20development-orange?style=for-the-badge)](#roadmap)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+[![Tests](https://img.shields.io/github/actions/workflow/status/javadibrahimli/fix-the-photo/tests.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/javadibrahimli/fix-the-photo/actions/workflows/tests.yml)
 
 [![Model](https://img.shields.io/badge/model-Qwen2.5--VL--7B-6f42c1?style=flat-square)](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)
 [![Benchmark](https://img.shields.io/badge/benchmark-WildDoc-0a7bbb?style=flat-square)](https://huggingface.co/datasets/ByteDance/WildDoc)
