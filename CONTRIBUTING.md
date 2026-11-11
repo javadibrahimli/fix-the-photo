@@ -178,7 +178,9 @@ Do not edit result files by hand. If a run was wrong, fix the code and run it ag
 ## What must never be committed
 
 - **WildDoc images or parquet files, or the clean source images.** WildDoc is licensed for academic use only and
-  may not be redistributed. The `.gitignore` covers the `data/` folders; do not force-add them.
+  may not be redistributed. The `.gitignore` covers the `data/` folders; do not force-add them. The only
+  exception is a handful of downscaled example images in `docs/assets/` that illustrate the README, each
+  credited to WildDoc and the original chart source.
 - **Model weights.** They are downloaded from HuggingFace into the local cache.
 - **Tokens, passwords and `.env` files.**
 - **Files unrelated to the project.**

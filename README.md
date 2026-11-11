@@ -48,6 +48,36 @@ of the 20 evaluated models, however, drops sharply.
 
 <div align="center">
 
+**An example from WildDoc.** *What was the 4th most popular emotion?* &nbsp; Correct answer: **Inspired**
+
+<table>
+<tr>
+<td align="center"><img src="docs/assets/example_clean.jpg" height="210" alt="Clean chart"></td>
+<td align="center"><img src="docs/assets/example_photo_a.jpg" height="210" alt="Photo of the printed chart, upside down and tilted"></td>
+<td align="center"><img src="docs/assets/example_photo_b.jpg" height="210" alt="Photo of the printed chart, upside down and bent"></td>
+<td align="center"><img src="docs/assets/example_photo_c.jpg" height="210" alt="Photo of the chart on a screen"></td>
+</tr>
+<tr>
+<td align="center"><sub>Clean image</sub></td>
+<td align="center"><sub>Photo: upside down, tilted</sub></td>
+<td align="center"><sub>Photo: upside down, bent</sub></td>
+<td align="center"><sub>Photo: screen, frontal</sub></td>
+</tr>
+<tr>
+<td align="center"><b>Inspired</b><br><sub>correct</sub></td>
+<td align="center"><b>Connected</b><br><sub>wrong</sub></td>
+<td align="center"><b>Connected</b><br><sub>wrong</sub></td>
+<td align="center"><b>Inspired</b><br><sub>correct</sub></td>
+</tr>
+</table>
+
+<sub>Answers of Qwen2.5-VL-7B in our baseline. The information is visible in every photo; the model fails when the page
+is upside down or distorted. Images: WildDoc (ByteDance, academic use); chart originally by Pew Research Center, via ChartQA.</sub>
+
+</div>
+
+<div align="center">
+
 | Qwen2.5-VL-7B | Clean image | Phone photo | Loss |
 |:---|:---:|:---:|:---:|
 | ChartQA | 87.6 | 64.8 | **-22.8** |
@@ -190,6 +220,7 @@ measurement itself can be trusted.
 | Harness changes nothing by itself (`identity` vs. `raw`) | 2,000 of 2,000 answers identical | ![match](https://img.shields.io/badge/-match-2ea44f?style=flat-square) |
 | TableVQA on photos | 55.5 (95% CI 49.9-60.5) vs. 57.2 in the paper | ![match](https://img.shields.io/badge/-match-2ea44f?style=flat-square) |
 | ChartQA on photos | 56.1 (95% CI 51.7-60.4) vs. 64.8 in the paper | ![explained](https://img.shields.io/badge/-explained-dbab09?style=flat-square) |
+| Four distinct photos per question | TableVQA: yes. ChartQA: capture 3 is a byte-identical copy of capture 1 for every question | ![dataset issue](https://img.shields.io/badge/-dataset%20issue-dbab09?style=flat-square) |
 
 > [!WARNING]
 > **Part of the drop on photos is an answer-format error, not a reading error.** On photos the 7B model appends a
@@ -199,6 +230,14 @@ measurement itself can be trusted.
 > predictions score 63.5 on it against 66.3 overall), this explains the gap to the paper. We report both the
 > official score and a format-robust score, so that a correction that improves reading can be told apart from one
 > that only changes the answer format.
+
+> [!CAUTION]
+> **ChartQA in WildDoc has three distinct photos per question, not four.** In the released dataset, the third
+> capture of every ChartQA question is a byte-identical copy of the first one (2,500 of 2,500 questions; none in
+> TableVQA). The official 72B predictions give identical answers for these two captures in 100% of the cases, so the
+> published results were computed on the same data. ChartQA consistency is therefore measured over three distinct
+> photos, and our 2,000-photo subset contains 1,700 distinct photos. We keep the official setup for comparability
+> and additionally report results with the duplicate removed.
 
 <details>
 <summary><b>Per-subset accuracy</b></summary>
@@ -214,7 +253,7 @@ measurement itself can be trusted.
 | TableVQA / vwtq_syn | 68.0 | 49.5 |
 
 TableVQA accuracy is the mean over its four subsets, as in the official metric. Accuracy also varies across the
-four captures of the same question (ChartQA 49.7 to 63.3, TableVQA 45.0 to 67.5), which is why all comparisons are
+captures of the same question (ChartQA 49.7 to 63.3, TableVQA 45.0 to 67.5), which is why all comparisons are
 paired and confidence intervals resample whole questions.
 
 </details>
@@ -261,42 +300,13 @@ mapping the question and answer text agree for 100% of the rows.
 
 </details>
 
-## Repository
-
-<details>
-<summary><b>Repository layout</b></summary>
-<br>
-
-```
-bbl/                        Python package
-  data.py                   WildDoc index, evaluation subsets, image extraction
-  prompts.py                benchmark prompts, verbatim from VLMEvalKit
-  vlm.py                    Qwen2.5-VL-7B wrapper
-  scoring.py                official WildDoc metrics with per-photo correctness
-  wilddoc_utils.py          metric helpers vendored from the official WildDoc repo
-  preprocess/               image corrections, registered by name and chained with "+"
-configs/                    evaluation subset and experiment queue
-scripts/                    make_subset, run_eval, run_queue, compare
-tests/                      CPU tests for the scoring code
-results/<subset>/<run>/     config.json, predictions.jsonl, scored.csv, summary.csv
-data/subsets/               which WildDoc rows form each subset (no images)
-docs/                       project proposal; later the report and slides
-third_party/wilddoc_official/   official WildDoc repository (git submodule)
-```
-
-</details>
-
 ## Team
 
 <div align="center">
 
-| Javad Ibrahimli | Deniz Karhan |
-|:---:|:---:|
-| Project scaffold, evaluation harness, baseline | *to be defined* |
+**Javad Ibrahimli** &nbsp;&middot;&nbsp; **Deniz Karhan**
 
 </div>
-
-Work is divided through GitHub issues; see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
 
 ## License and citation
 
