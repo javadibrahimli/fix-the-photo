@@ -1,0 +1,12 @@
+{
+  "_comment": "Fixed evaluation subset: whole question groups (4 captures each). 500 groups = 2,000 photos. ChartQA and TableVQA are the focus; TableVQA subsets are equal-sized because the official metric macro-averages them.",
+  "seed": 0,
+  "groups_per_stratum": {
+    "ChartQA/test_human": 150,
+    "ChartQA/test_augmented": 150,
+    "TableVQA/fintabnetqa": 50,
+    "TableVQA/vtabfact": 50,
+    "TableVQA/vwtq": 50,
+    "TableVQA/vwtq_syn": 50
+  }
+}

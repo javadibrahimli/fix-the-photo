@@ -1,0 +1,11 @@
+{
+  "subset": "main",
+  "pipeline": "identity",
+  "limit": null,
+  "max_pixels": 3211264,
+  "source": "wild",
+  "stop_at": "07:30",
+  "tag": "",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "min_pixels": 1003520
+}

@@ -1,0 +1,13 @@
+[project]
+name = "bbl"
+version = "0.1.0"
+description = "Condition-aware classical preprocessing for VLM chart/table QA on phone-captured documents (WildDoc)"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }
+
+[tool.setuptools]
+packages = ["bbl", "bbl.preprocess"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

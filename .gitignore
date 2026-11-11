@@ -1,0 +1,20 @@
+# data and model files (downloaded by the commands in README; WildDoc is academic-use only, never commit images)
+data/wilddoc/
+data/images/
+data/clean/
+data/wilddoc_index.*
+data/*.log
+*.parquet
+
+# logs and scratch
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.env
+
+# reference checkout only, not needed to run anything
+third_party/vlmevalkit/
