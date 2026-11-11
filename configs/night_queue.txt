@@ -1,0 +1,5 @@
+# One run_eval.py argument line per run, executed in order by scripts/run_queue.py.
+# Finished runs are skipped instantly (resume), so this file can just grow.
+--subset main --pipeline raw
+--subset main --pipeline raw --source clean
+--subset main --pipeline identity
