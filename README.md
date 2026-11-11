@@ -31,8 +31,9 @@
 
 ---
 
-> [!NOTE]
-> **This project has just started.** The evaluation harness and the baseline measurements are complete and
+> **Project status**
+>
+> This project has just started. The evaluation harness and the baseline measurements are complete and
 > verified. The rectification pipeline, which is the core of the project, is the next step. Sections marked
 > *planned* describe work that has not been done yet.
 
@@ -222,7 +223,8 @@ flowchart LR
 | Perspective warp | Homography to an upright page, either A4 proportions or the aspect ratio of the detected quadrilateral |
 | Orientation | Dominant text and axis-line directions (Hough transform, projection profiles) |
 
-> [!TIP]
+> **Why a crop-only control**
+>
 > Rectification also crops away the background, so the chart occupies more of the model's input resolution. Every
 > rectification result is therefore compared with a **crop-only control** that cuts the same region without
 > correcting perspective. This separates the effect of geometry from the effect of zoom (RQ2).
@@ -268,8 +270,9 @@ measurement itself can be trusted.
 | ChartQA on photos | 56.1 (95% CI 51.7-60.4) vs. 64.8 in the paper | ![explained](https://img.shields.io/badge/-explained-dbab09?style=flat-square) |
 | Four distinct photos per question | TableVQA: yes. ChartQA: capture 3 is a byte-identical copy of capture 1 for every question | ![dataset issue](https://img.shields.io/badge/-dataset%20issue-dbab09?style=flat-square) |
 
-> [!WARNING]
-> **Part of the drop on photos is an answer-format error, not a reading error.** On photos the 7B model appends a
+> **Finding: part of the drop is an answer-format error**
+>
+> On photos the 7B model appends a
 > `%` sign to 17.8% of its ChartQA answers, against 3.3% on clean images. The official metric reads `62%` as 0.62,
 > so a correctly read value of 62 is scored as wrong. Ignoring a trailing `%` raises ChartQA on photos from 56.1 to
 > **67.1**. Together with our subset being about 3 points harder than the full benchmark (the official 72B
@@ -277,8 +280,9 @@ measurement itself can be trusted.
 > official score and a format-robust score, so that a correction that improves reading can be told apart from one
 > that only changes the answer format.
 
-> [!CAUTION]
-> **ChartQA in WildDoc has three distinct photos per question, not four.** In the released dataset, the third
+> **Dataset issue: duplicate ChartQA captures**
+>
+> In the released dataset, the third
 > capture of every ChartQA question is a byte-identical copy of the first one (2,500 of 2,500 questions; none in
 > TableVQA). The official 72B predictions give identical answers for these two captures in 100% of the cases, so the
 > published results were computed on the same data. ChartQA consistency is therefore measured over three distinct
