@@ -148,3 +148,24 @@ def test_bilateral_reduces_noise_on_flat_paper():
 def test_rgb_api_rejects_invalid_encodings(invalid):
     with pytest.raises(ValueError, match="RGB uint8"):
         scan.preprocess_rgb(invalid)
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ["ChartQA-test_human-1-0.jpg"],
+        [f"ChartQA-test_human-1-{i}.jpg" for i in range(10)],
+        [f"ChartQA-test_human-1-{i}.jpg" for i in range(0, 18, 2)] + ["unrelated.jpg"],
+    ],
+)
+def test_gallery_rejects_any_selection_except_the_ten_preview_photos(tmp_path, names):
+    source = tmp_path / "source"
+    source.mkdir()
+    for name in names:
+        (source / name).write_bytes(b"selection must be checked before decoding")
+    output = tmp_path / "output"
+    assets = tmp_path / "assets"
+    with pytest.raises(ValueError, match="Expected the ten"):
+        scan.generate_examples(output, assets=assets, source=source, orientation="geometry")
+    assert not output.exists()
+    assert not assets.exists()
