@@ -234,25 +234,26 @@ flowchart LR
 ## Document preprocessing prototype
 
 The complete implementation for review and grading is in
-[`src/document_preprocessing.py`](src/document_preprocessing.py). It contains separate functions for
-page detection, robust corner refinement, perspective rectification, orientation, deskew, denoising,
-illumination correction, tone adjustment, sharpening and Sauvola binarization.
+[`src/document_preprocessing.py`](src/document_preprocessing.py). Separate functions implement page
+detection, corner refinement, perspective correction, reading orientation, deskew and conditional enhancement.
 
-[See each algorithm with before/after photos and the final scan-style result](docs/preprocessing.md).
-The color output is intended for Qwen; binary output is a separate text inspection branch. The default
-mode is classical. Optional Tesseract-based reading-direction checks are labeled as a hybrid variant.
+The documented visual test set is the **10 real phone photographs in `WildDoc_preview`**.
+[View all ten inputs and their processed results](docs/assets/preprocessing/README.md), or read the
+[algorithm walkthrough](docs/preprocessing.md). Every case includes actual before/after views at each
+step, an all-steps panel, color and binary outputs, and an execution record. Applied and skipped steps
+are reported separately. Synthetic images are not used in this documentation gallery.
 
 ```bash
 python -m pip install -r requirements-preprocess.txt
-python src/document_preprocessing.py --demo
+python src/document_preprocessing.py --demo \
+  --input ../WildDoc-Datasets/WildDoc_preview \
+  --output results/preprocessing_preview/preview_10 \
+  --assets docs/assets/preprocessing --orientation auto
 ```
 
-![Photo-to-scan illustration](docs/assets/preprocessing/11_final_scan.jpg)
-
-*Original procedural example with a disclosed rotation hint; not a Qwen result or an Adobe Scan output.*
-
-Use [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) to check out the contribution branch, reproduce the
-examples and add subsequent updates. Full datasets and bulk previews remain local.
+The color result is intended for Qwen; binary output is a separate text branch. The optional `auto`
+orientation mode uses installed Tesseract and is a hybrid variant. The `geometry` mode remains purely
+classical. See the [Git workflow](docs/GIT_WORKFLOW.md) for branch-specific update commands.
 
 ## Roadmap
 

@@ -1,208 +1,109 @@
-# Document preprocessing: from photo to scan
+# Document preprocessing on ten real phone photos
 
-The complete implementation is in [`src/document_preprocessing.py`](../src/document_preprocessing.py).
-Each algorithm is a separate function in that file. The pipeline rectifies a supported page boundary,
-straightens it, applies only supported enhancements, and preserves a color scan for Qwen.
-A separate grayscale/binary output is available for text inspection.
+The visual test set consists of these **10 original phone captures** supplied in
+`WildDoc-Datasets/WildDoc_preview`:
 
-## Run it
+`ChartQA-test_human-1-{0,2,4,6,8,10,12,14,16,18}.jpg`.
 
-From the repository root, on Python 3.10 or newer:
+**[Open the ten-photo gallery](assets/preprocessing/README.md).** Each case shows its original input
+preview, actual before/after result at every stage, complete workflow panel, final color scan,
+binary text output and JSON execution record. No synthetic pictures are shown in this gallery.
+
+## Reproduce the results
+
+From the repository root:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -r requirements-preprocess.txt
-python src/document_preprocessing.py --demo
+python src/document_preprocessing.py --demo \
+  --input ../WildDoc-Datasets/WildDoc_preview \
+  --output results/preprocessing_preview/preview_10 \
+  --assets docs/assets/preprocessing --orientation auto
+```
+
+The exact ten filenames are validated before processing. The originals are processed at their
+available resolution, with a 2200-pixel processing limit. Full intermediate PNGs remain locally in
+`results/preprocessing_preview/preview_10/`. Git contains downscaled documentation inputs and results,
+with source hashes and original processing dimensions in the
+[test-set manifest](assets/preprocessing/manifest.json) and [CSV](assets/preprocessing/test_set.csv).
+Each input preview keeps its original filename.
+
+To try the bundled, downscaled inputs without the original dataset:
+
+```bash
+python src/document_preprocessing.py --input docs/assets/preprocessing/inputs \
+  --output results/preprocessing_preview/bundled_10 --limit 10 --orientation auto
+```
+
+Those bundled inputs have already been downscaled, so a rerun is a preview demonstration rather than
+an exact full-resolution reproduction. No manual rotation hints are used for the documented ten-photo run.
+
+## Processing stages
+
+The complete implementation is [`src/document_preprocessing.py`](../src/document_preprocessing.py).
+Algorithms are separate functions in that file. Follow any gallery case to see each stage on that
+same real photograph; filters are not forced simply to make a visible difference.
+
+| Stage | Algorithm and decision |
+|---|---|
+| Input | Apply EXIF orientation and decode an 8-bit color raster. |
+| Corners | Multi-threshold Canny and paper segmentation; validate four-sided proposals; refine with Welsch robust line fits. |
+| Perspective | Map supported corners to a rectangle with a homography; otherwise preserve the unverified page. |
+| Reading direction | Optional installed Tesseract OSD and four-rotation readability comparison; accept sufficient evidence or retain uncertainty. |
+| Deskew | Character-component projection energy with Hough verification; reject conflicting estimates. |
+| Denoising | Estimate weak-gradient noise and apply bilateral filtering only when warranted. |
+| Illumination | Estimate background by closing/median filtering; apply bounded Lab-L gain with color protection. |
+| Tone | Select gamma or mild CLAHE when needed; avoid stacking it after illumination correction. |
+| Sharpening | Apply one mild, thresholded unsharp operation only for supported blur/noise conditions. |
+| Grayscale | Create a separate text branch while retaining the final color image. |
+| Sauvola | Local mean/std thresholding for the separate binary text output. |
+
+Every case records the applied/skipped state, parameters, dimensions and transformation matrix.
+The corner overlay is an annotation only and is never passed into the following image operation.
+The all-steps panel preserves the actual sequence of processing results.
+
+## Classical and hybrid orientation modes
+
+`--orientation geometry` requires only NumPy, OpenCV and Pillow. It reports ambiguous 90/270-degree
+candidates without guessing the upright end. `--orientation auto`, used in the documented gallery,
+checks an already installed Tesseract with `osd` and `eng` data. OSD uses a trained character classifier;
+the readability fallback uses a small LSTM reader. This variant is explicitly hybrid. It does not
+download models or retain recognized text. Missing dependencies or weak evidence leave the direction
+unresolved; this is visible in the case record.
+
+## Integration and validation
+
+The RGB adapters are `scan` (classical), `scan_reading` (optional hybrid) and `scan_crop` (matched crop-only
+control). Qwen receives the color result. The file CLI applies EXIF before analysis; the in-memory API
+uses the decoded RGB raster supplied by the evaluation harness.
+
+```bash
+python -m pytest -q
 python src/document_preprocessing.py --self-test
 ```
 
-The demo creates an original synthetic input and an illustrated scan in
-`results/preprocessing_preview/`. Full-resolution intermediate PNGs, per-step before/after JPEGs,
-a complete `all_steps.jpg`, and a JSON processing record are saved for each input.
+Synthetic fixtures remain useful for mathematical unit tests of known corners, rotations and threshold
+formulas. They are not presented as photo examples in the repository documentation.
 
-For your own photos:
+The ten photos are a **visual test set, not a labeled accuracy benchmark**. No Qwen accuracy gain,
+real corner accuracy, calibrated direction accuracy or commercial scanner comparison is claimed.
+A single homography cannot flatten folded paper. A skipped perspective stage means that the boundary
+was not sufficiently supported; it is not a successful scan. Inspect the output and recorded reasons.
 
-```bash
-python src/document_preprocessing.py --input /path/to/photos --output results/preprocessing_preview
-```
+## Image provenance
 
-The default `geometry` mode uses NumPy, OpenCV and Pillow only. It does not download or run a model.
-If the text axis is vertical but its upright end is unknown, it reports both possible rotations and
-keeps the current direction. For a known clockwise rotation after perspective correction, use
-`--rotate 90`, `180`, or `270`. The synthetic demo explicitly uses its known 180-degree rotation;
-it is not an automatic orientation benchmark.
-
-Optional `--orientation auto` uses an already installed Tesseract with `osd` and `eng` data.
-It first tries orientation/script detection, then compares readable text at four rotations if needed.
-A minimum confidence, evidence count and winner margin are required. This is a **hybrid variant**:
-OSD uses a trained character classifier and the fallback uses a small LSTM reader. No recognized
-text is retained. Missing dependencies or weak evidence leave the direction unresolved.
-
-The file CLI applies EXIF orientation before detecting corners. The RGB evaluation API receives the
-raster supplied by the evaluation harness and does not reinterpret metadata. Coordinates refer to
-the raster used by the corresponding interface.
-
-## Use it with the frozen VLM
-
-The small adapter in `bbl/preprocess/document_scan.py` registers three RGB `uint8` corrections:
-
-| Pipeline | Purpose |
-|---|---|
-| `scan` | Classical geometry and conditional enhancement; no external reader |
-| `scan_crop` | Matched crop-only control using the same accepted page boundary |
-| `scan_reading` | Explicit hybrid variant with optional Tesseract reading-direction checks |
-
-```bash
-python scripts/run_eval.py --subset main --pipeline scan_crop
-python scripts/run_eval.py --subset main --pipeline scan
-python scripts/compare.py --subset main --runs scan_crop scan
-```
-
-These commands require the existing dataset and GPU evaluation setup. They have **not** been run for
-this contribution. No Qwen accuracy gain, Adobe Scan comparison, real corner accuracy or calibrated
-orientation accuracy is claimed. The evaluation API performs no implicit input resizing; the harness
-retains its existing model pixel budget. The scan returns color RGB; the binary branch is not sent to Qwen.
-
-## Local 100-photo selection and committed examples
-
-Your 100 full-resolution WildDoc inputs are available locally in `data/preprocessing_samples/`.
-Their content hashes are listed in [`preprocessing_samples.csv`](preprocessing_samples.csv).
-To prepare the same local selection from an existing directory containing the selected photos:
-
-```bash
-python src/document_preprocessing.py --prepare-samples /path/to/the/selected/100/photos
-python src/document_preprocessing.py --input data/preprocessing_samples
-```
-
-The destination must be empty when preparing samples. Hash-based filenames can be matched to the
-corresponding image bytes in WildDoc. Images, dataset archives and bulk generated outputs stay local,
-as required by `CONTRIBUTING.md`. Only the compact illustrations below are committed.
-
-The algorithm illustrations use an original, deterministic chart-and-table fixture generated by
-`create_demo_page` and `generate_examples`. Noise, perspective, shading and mild blur are controlled
-perturbations. Independent filter examples deliberately use different perturbations: they do not
-claim that every filter should be applied consecutively to every photo.
-
-The two real-photo illustrations reuse the repository's existing `example_photo_a.jpg` and
-`example_photo_c.jpg`. **Photo credit:** WildDoc, ByteDance, academic use. **Original chart:** Pew Research
-Center, via ChartQA. They are downscaled documentation examples, not a redistribution of the dataset.
-See [`assets/preprocessing/manifest.json`](assets/preprocessing/manifest.json) for provenance and parameters.
-
-## Algorithms and illustrated examples
-
-### 1. Boundary detection and corner refinement
-
-`detect_page` combines multi-threshold Canny contours, morphological closing and low-saturation,
-bright-paper segmentation. Four-corner proposals must satisfy area, angle, edge support, boundary fit
-and inside/outside contrast checks. Competing proposals cause abstention. `refine_boundary` fits
-Welsch robust lines to narrow edge bands and intersects adjacent lines. A refinement is accepted
-only when it stays bounded and improves edge agreement. The score is a heuristic, not a probability.
-
-![Page boundary and corner verification](assets/preprocessing/01_corners.jpg)
-
-### 2. Perspective rectification
-
-`perspective` maps the ordered corners to a rectangular output with a four-point homography.
-This removes planar perspective and surrounding background. Opposite observed edge lengths determine
-the output size; no A4 ratio is imposed. Physical aspect ratio cannot be recovered exactly without
-additional information. A curved surface cannot be flattened by this transform.
-
-![Four-corner perspective correction](assets/preprocessing/02_perspective.jpg)
-
-### 3. Reading orientation
-
-`quarter_turn` performs exact 90/180/270-degree pixel permutations without interpolation.
-`reading_orientation` handles explicit hints, mathematical axis evidence and optional hybrid checks.
-The example uses the synthetic fixture's **known 180-degree hint**. Ambiguous automatic cases are logged.
-
-![Known reading-direction correction](assets/preprocessing/03_orientation.jpg)
-
-### 4. Residual deskew
-
-`text_evidence` removes long rules and large fills before analyzing character-like components.
-`projection_skew` searches coarse-to-fine projection energy; `estimate_skew` provides weighted Hough
-consensus. `robust_skew` rejects conflicting strong estimates. `rotate_expand` avoids cutting off the
-page by expanding the canvas and filling new pixels with white.
-
-![Text-line deskew](assets/preprocessing/04_deskew.jpg)
-
-### 5. Edge-preserving denoising
-
-`noise_sigma` estimates noise from weak-gradient pixels using a second-difference response.
-`bilateral_denoise` smooths noisy paper while limiting averaging across text and chart edges.
-The pipeline applies it only when a page is verified and the estimated noise exceeds its threshold.
-
-![Bilateral noise reduction](assets/preprocessing/05_denoise.jpg)
-
-### 6. Illumination normalization
-
-`estimate_background` uses morphological closing and median smoothing on a bounded work grid.
-`normalize_illumination` applies bounded division gain to Lab lightness, with less gain on dark ink
-and saturated chart fills. This reduces shading; it cannot recover text lost to glare or clipping.
-
-![Bounded illumination correction](assets/preprocessing/06_illumination.jpg)
-
-### 7. Tone adjustment
-
-`adjust_tone` applies either gamma or mild CLAHE to Lab lightness. The pipeline skips this extra tone
-operation after illumination normalization. This independent low-contrast example demonstrates CLAHE.
-
-![Local contrast adjustment](assets/preprocessing/07_tone.jpg)
-
-### 8. Conservative sharpening
-
-`unsharp_luminance` uses a small, thresholded unsharp mask for moderate blur with little noise.
-It does not estimate a point-spread function or claim to restore missing detail.
-
-![Thresholded unsharp masking](assets/preprocessing/08_sharpen.jpg)
-
-### 9. Grayscale text branch
-
-The final color scan is retained. Grayscale conversion creates an additional text-oriented output;
-it does not replace the chart image passed to the VLM.
-
-![Separate grayscale output](assets/preprocessing/09_grayscale.jpg)
-
-### 10. Sauvola binarization
-
-`sauvola` uses local mean and standard deviation, computed with box filters:
-`T = m * (1 + k * (s / R - 1))`. The example uses `k=0.2`, `R=128` and a 41-pixel window.
-Binarization discards color and some fill information. Blind erosion and small-component removal
-are avoided because they can delete decimal points and thin lines.
-
-![Sauvola text output](assets/preprocessing/10_sauvola.jpg)
-
-## Review and validation
-
-The CPU test suite covers known corners, homography coordinates, exact rotation matrices, projection
-skew, local threshold mathematics, unchanged fallback behavior, RGB compatibility, mask preservation
-and equality between file and in-memory color outputs. It also retains the official scoring tests.
-These checks do not replace a labeled real-photo evaluation.
-
-A deliberately retained failure illustrates the boundary of this approach: when the outline is not
-supported, the pipeline records the reason instead of inventing a page crop.
-
-![Uncertain real-photo boundary retained for review](assets/preprocessing/real_boundary_rejection.jpg)
-
-*Photo: WildDoc, ByteDance, academic use; original chart: Pew Research Center via ChartQA.*
+Photos: **WildDoc, ByteDance, academic use**, through the ChartQA benchmark. Original chart publishers
+are **Our World in Data** and **Pew Research Center**, identified separately for each case; the original
+chart source labels remain visible in the previews. Source hashes identify the exact supplied files.
+The original-resolution source folder is unchanged. The committed images are documentation previews.
 
 Method references: [OpenCV transforms](https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html),
 [robust line fitting](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html),
 [Sauvola](https://scikit-image.org/docs/stable/api/skimage.filters.html#skimage.filters.threshold_sauvola),
 and [Tesseract orientation estimation](https://tesseract-ocr.github.io/docs/Combined_Orientation_and_Script_Detection_using_the_Tesseract_OCR_Engine.pdf).
 
-## Final scan-style result
+## Final scan-style outputs
 
-The complete synthetic example combines detected corners, perspective rectification, the disclosed
-rotation hint, residual deskew and conditional enhancement. It retains chart colors and numerical labels.
-
-![Complete photo-to-scan example](assets/preprocessing/11_final_scan.jpg)
-
-A real WildDoc screen photograph shows the same geometry-only pipeline on an accepted boundary:
-
-![Real-photo scan-style result](assets/preprocessing/real_scan.jpg)
-
-*Photo: WildDoc, ByteDance, academic use; original chart: Pew Research Center via ChartQA.
-These are outputs of this implementation in the style of a document scanner, not outputs of Adobe Scan
-and not a measured comparison with that application.*
+The gallery ends each case with its actual final color output and a link to the binary text branch.
+[Browse the ten final results alongside their input photographs](assets/preprocessing/README.md).
+These are outputs of this implementation in the style of a document scanner, not Adobe Scan outputs.
