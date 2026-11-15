@@ -35,8 +35,9 @@
 > **Project status**
 >
 > This project has just started. The evaluation harness and the baseline measurements are complete and
-> verified. The rectification pipeline, which is the core of the project, is the next step. Sections marked
-> *planned* describe work that has not been done yet.
+> verified. An executable [document preprocessing prototype](docs/preprocessing.md) and illustrated
+> algorithm examples are available. Evaluation of the corrections with the frozen VLM and annotated
+> corner measurements remain pending. Sections marked *planned* describe work that has not been done yet.
 
 ## The problem
 
@@ -230,13 +231,36 @@ flowchart LR
 > rectification result is therefore compared with a **crop-only control** that cuts the same region without
 > correcting perspective. This separates the effect of geometry from the effect of zoom (RQ2).
 
+## Document preprocessing prototype
+
+The complete implementation for review and grading is in
+[`src/document_preprocessing.py`](src/document_preprocessing.py). It contains separate functions for
+page detection, robust corner refinement, perspective rectification, orientation, deskew, denoising,
+illumination correction, tone adjustment, sharpening and Sauvola binarization.
+
+[See each algorithm with before/after photos and the final scan-style result](docs/preprocessing.md).
+The color output is intended for Qwen; binary output is a separate text inspection branch. The default
+mode is classical. Optional Tesseract-based reading-direction checks are labeled as a hybrid variant.
+
+```bash
+python -m pip install -r requirements-preprocess.txt
+python src/document_preprocessing.py --demo
+```
+
+![Photo-to-scan illustration](docs/assets/preprocessing/11_final_scan.jpg)
+
+*Original procedural example with a disclosed rotation hint; not a Qwen result or an Adobe Scan output.*
+
+Use [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) to check out the contribution branch, reproduce the
+examples and add subsequent updates. Full datasets and bulk previews remain local.
+
 ## Roadmap
 
 | Phase | Work | Status |
 |:---:|:---|:---:|
 | **1** | Project scaffold, data pipeline, fixed 2,000-photo subset | ![done](https://img.shields.io/badge/-done-2ea44f?style=flat-square) |
 | **2** | Evaluation harness, official scoring, statistics; baseline runs | ![done](https://img.shields.io/badge/-done-2ea44f?style=flat-square) |
-| **3** | Rectification pipeline: page detection, warp, orientation | ![next](https://img.shields.io/badge/-next-dbab09?style=flat-square) |
+| **3** | [Rectification prototype](docs/preprocessing.md): page detection, warp, orientation | ![prototype](https://img.shields.io/badge/-prototype-blue?style=flat-square) |
 | **4** | Visual inspection tool and hand-annotated page corners | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
 | **5** | Main experiments: crop-only, rectify (A4 and page aspect), orientation | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
 | **6** | Failure analysis and comparison with Adobe Scan | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
