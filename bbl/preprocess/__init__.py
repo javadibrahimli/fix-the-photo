@@ -36,3 +36,6 @@ def apply_pipeline(img: np.ndarray, pipeline: str) -> tuple[np.ndarray, dict]:
         if step:
             info[name] = step
     return img, info
+
+# Register document corrections without importing OpenCV until a correction runs.
+from . import document_scan  # noqa: E402,F401

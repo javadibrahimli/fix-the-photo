@@ -18,3 +18,9 @@ __pycache__/
 
 # reference checkout only, not needed to run anything
 third_party/vlmevalkit/
+
+# local preprocessing inputs, previews, and Python environments
+.venv/
+.DS_Store
+data/preprocessing_samples/
+results/preprocessing_preview/
