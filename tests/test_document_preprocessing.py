@@ -1,0 +1,150 @@
+"""Geometry, safe fallback and RGB compatibility; no model or dataset required."""
+
+from types import SimpleNamespace
+
+import cv2
+import numpy as np
+import pytest
+
+from bbl.preprocess import apply_pipeline
+from src import document_preprocessing as scan
+
+
+@pytest.fixture(scope="module")
+def photo():
+    page = scan.create_demo_page()
+    source = np.float32([[0, 0], [649, 0], [649, 899], [0, 899]])
+    corners = np.float32([[80, 60], [705, 105], [750, 1000], [35, 1020]])
+    matrix = cv2.getPerspectiveTransform(source, corners)
+    image = cv2.warpPerspective(page, matrix, (800, 1080), borderValue=(40, 55, 65))
+    return image, corners
+
+
+def test_embedded_mathematical_checks(tmp_path):
+    assert scan.self_test(tmp_path) == 0
+    assert (tmp_path / "self_test.json").exists()
+
+
+def test_detected_corners_and_homography(photo):
+    image, expected = photo
+    page, _ = scan.detect_page(image)
+    assert page["found"], page["reason"]
+    corners = np.float32(page["corners"])
+    assert np.mean(np.linalg.norm(corners - expected, axis=1)) < 8
+    output, matrix = scan.perspective(image, corners, 1800)
+    mapped = cv2.perspectiveTransform(corners[None], matrix)[0]
+    h, w = output.shape[:2]
+    assert np.allclose(mapped, [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], atol=0.01)
+
+
+@pytest.mark.parametrize("pipeline", ["scan", "scan_crop", "scan_reading"])
+def test_unsupported_color_image_is_preserved(pipeline, monkeypatch):
+    def unexpected_subprocess(*args, **kwargs):
+        raise AssertionError("No external reader is needed on an empty image")
+
+    monkeypatch.setattr(scan.shutil, "which", lambda _: None)
+    monkeypatch.setattr(scan.subprocess, "run", unexpected_subprocess)
+    image = np.full((96, 150, 3), [190, 215, 240], dtype=np.uint8)
+    saved = image.copy()
+    output, info = apply_pipeline(image, pipeline)
+    assert np.array_equal(output, image)
+    assert np.array_equal(image, saved)
+    assert "skipped" in info[pipeline]
+
+
+def test_rgb_api_matches_file_pipeline(photo, tmp_path):
+    image, _ = photo
+    path = tmp_path / "input.png"
+    scan.write(path, image)
+    options = SimpleNamespace(
+        max_side=1800, rotate=None, orientation="geometry", osd_min_confidence=15.0
+    )
+    report = scan.process(path, tmp_path / "output", options)
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    info = {}
+    result = scan.preprocess_rgb(rgb, info, max_side=1800)
+    saved = cv2.cvtColor(cv2.imread(str(tmp_path / "output/final_color.png")), cv2.COLOR_BGR2RGB)
+    assert np.array_equal(result, saved)
+    assert report["page_detection"]["found"]
+    assert np.array_equal(rgb, cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+    for step in report["stages"]:
+        assert (tmp_path / "output" / step["comparison_file"]).exists()
+    assert (tmp_path / "output/all_steps.jpg").exists()
+
+
+def test_geometry_mode_never_calls_an_external_reader(photo, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Classical mode must not call Tesseract")
+
+    monkeypatch.setattr(scan.subprocess, "run", forbidden)
+    image, _ = photo
+    result, info = apply_pipeline(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), "scan")
+    assert result.dtype == np.uint8 and result.ndim == 3
+    assert info["scan"]["page_detection"]["found"]
+
+
+def test_ambiguous_text_axis_does_not_guess_a_half_turn(monkeypatch):
+    monkeypatch.setattr(
+        scan,
+        "axis_orientation",
+        lambda _: {
+            "accepted": True,
+            "components": 100,
+            "clockwise": 90,
+            "reason": "vertical_axis",
+            "semantic_direction_resolved": False,
+            "method": "component_axis",
+        },
+    )
+    info = scan.reading_orientation(np.full((90, 60, 3), 255, np.uint8), "geometry")
+    assert info["clockwise"] == 0
+    assert info["possible_clockwise_rotations"] == [90, 270]
+    assert not info["semantic_direction_resolved"]
+
+
+def test_crop_control_uses_the_same_accepted_corners(photo):
+    image, _ = photo
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    info = {}
+    cropped = scan.crop_rgb(rgb, info)
+    assert info["page_detection"]["found"]
+    x0, y0, x1, y1 = info["crop_xyxy"]
+    assert np.array_equal(cropped, rgb[y0:y1, x0:x1])
+    assert cropped.shape[0] < rgb.shape[0] and cropped.shape[1] < rgb.shape[1]
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda im, mask: scan.bilateral_denoise(im, mask, 6),
+        lambda im, mask: scan.adjust_tone(im, mask, gamma=0.8),
+        lambda im, mask: scan.adjust_tone(im, mask, clahe=True),
+        lambda im, mask: scan.unsharp_luminance(im, mask),
+        lambda im, mask: scan.normalize_illumination(
+            im, mask, np.full(im.shape[:2], 150, np.float32), 220
+        ),
+    ],
+)
+def test_photometry_preserves_pixels_outside_page_support(operation):
+    rng = np.random.default_rng(7)
+    image = rng.integers(40, 230, (90, 80, 3), dtype=np.uint8)
+    mask = np.zeros(image.shape[:2], bool)
+    mask[15:75, 10:70] = True
+    output = operation(image, mask)
+    assert np.array_equal(output[~mask], image[~mask])
+
+
+def test_bilateral_reduces_noise_on_flat_paper():
+    rng = np.random.default_rng(4)
+    reference = np.full((120, 160, 3), 200, np.uint8)
+    noisy = scan.u8(reference.astype(float) + rng.normal(0, 8, reference.shape))
+    filtered = scan.bilateral_denoise(noisy, np.ones(noisy.shape[:2], bool), 8.0)
+    before = np.mean((noisy.astype(float) - reference) ** 2)
+    after = np.mean((filtered.astype(float) - reference) ** 2)
+    assert after < before * 0.65
+
+
+@pytest.mark.parametrize("invalid", [np.zeros((40, 40), np.uint8), np.zeros((40, 40, 3), float)])
+def test_rgb_api_rejects_invalid_encodings(invalid):
+    with pytest.raises(ValueError, match="RGB uint8"):
+        scan.preprocess_rgb(invalid)
