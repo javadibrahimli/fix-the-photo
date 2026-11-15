@@ -1,0 +1,93 @@
+# Test 10: ChartQA-test_human-1-18
+
+Photo: WildDoc (ByteDance, academic use). Original chart: Our World in Data, via ChartQA.
+
+Perspective: **skipped — boundary unverified**. Clockwise reading rotation: **0 degrees**. Reading-direction evidence: **accepted**.
+
+![Original phone-photo preview](../../inputs/ChartQA-test_human-1-18.jpg)
+
+## Input and final color result
+
+![Input and final color result](comparison.jpg)
+
+## Each preprocessing step
+
+Every pair shows the actual input and output of that stage. Skipped corrections are identified explicitly; a configured size limit may still resize an unverified input. No filter is forced for illustration.
+
+### Input and EXIF orientation — skipped / no change needed
+
+EXIF orientation: 1. Subsequent corner coordinates refer to the oriented raster.
+
+![Input and EXIF orientation: before and after](steps/00_input_exif.jpg)
+
+### Document corners and boundary verification — annotation only
+
+Green: accepted corners. Orange: unverified proposal; no perspective warp. Annotations are never passed to the next operation.
+
+![Document corners and boundary verification: before and after](steps/01_corners.jpg)
+
+### Perspective rectification from the four corners — skipped / no change needed
+
+Insufficient boundary evidence: perspective correction skipped. The preview may be resized only when a size limit is requested.
+
+![Perspective rectification from the four corners: before and after](steps/02_perspective.jpg)
+
+### Rotation into reading orientation — skipped / no change needed
+
+Clockwise rotation: 0 degrees. Method: tesseract_four_rotation_readability. Reading-direction evidence accepted.
+
+![Rotation into reading orientation: before and after](steps/03_orientation.jpg)
+
+### Residual text-line deskew — skipped / no change needed
+
+Text projection and Hough lines checked after perspective correction. Applied deskew: 0.00 degrees.
+
+![Residual text-line deskew: before and after](steps/04_deskew.jpg)
+
+### Edge-preserving denoising — skipped / no change needed
+
+Estimated noise sigma=0.49; threshold=2.00. Bilateral filtering is applied only when sufficient noise is detected.
+
+![Edge-preserving denoising: before and after](steps/05_denoise.jpg)
+
+### Shadow and illumination correction — skipped / no change needed
+
+Estimated background spread=123.0. Bounded illumination gain is applied when needed, with protection for colored fills.
+
+![Shadow and illumination correction: before and after](steps/06_illumination.jpg)
+
+### Brightness or local contrast adjustment — skipped / no change needed
+
+Gamma=1.000; CLAHE=no. Tone adjustment is not stacked after illumination correction.
+
+![Brightness or local contrast adjustment: before and after](steps/07_tone.jpg)
+
+### Conservative sharpening — skipped / no change needed
+
+Laplacian variance=270.9. Thresholded unsharp is used only for moderate blur and low noise.
+
+![Conservative sharpening: before and after](steps/08_sharpen.jpg)
+
+### Text branch: grayscale conversion — applied
+
+A separate grayscale text branch is created. The color document remains available in final_color.png.
+
+![Text branch: grayscale conversion: before and after](steps/09_grayscale.jpg)
+
+### Text branch: Sauvola binarization — applied
+
+Local mean/std Sauvola: window=57, k=0.20, R=128. Use the color output for charts with colored fills.
+
+![Text branch: Sauvola binarization: before and after](steps/10_sauvola.jpg)
+
+## Complete workflow
+
+![All processing steps](all_steps.jpg)
+
+## Final scan-style outputs
+
+![Final color scan](final_color.jpg)
+
+[Binary text output](final_binary.png) · [Execution record](report.json)
+
+The color result retains chart fills. The binary output is a separate text branch. A single homography does not flatten folds; these outputs are not Adobe Scan results.

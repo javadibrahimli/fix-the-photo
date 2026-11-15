@@ -1,0 +1,484 @@
+{
+  "image": "ChartQA-test_human-1-0.jpg",
+  "source_sha256": "656afa277b28e5264358b6134eb76d57bb9219771481a8abb20f9b138497d47c",
+  "input_metrics": {
+    "size_wh": [
+      1079,
+      1218
+    ],
+    "gray_mean": 176.55668848758464,
+    "percentile_range": 168.0,
+    "laplacian_variance": 296.514892578125,
+    "noise_sigma": 0.24710029363632202,
+    "white_clip_fraction": 0.0009706546275395034,
+    "black_clip_fraction": 0.0
+  },
+  "output_metrics": {
+    "size_wh": [
+      1218,
+      1079
+    ],
+    "gray_mean": 176.55668848758464,
+    "percentile_range": 168.0,
+    "laplacian_variance": 296.5146484375,
+    "noise_sigma": 0.24710029363632202,
+    "white_clip_fraction": 0.0009706546275395034,
+    "black_clip_fraction": 0.0
+  },
+  "page_detection": {
+    "found": false,
+    "reason": "insufficient_boundary_evidence",
+    "score": 0.0,
+    "corners": [],
+    "top_candidates": [],
+    "score_is_probability": false,
+    "corner_refinement": {
+      "applied": false,
+      "reason": "no_accepted_page"
+    },
+    "coordinate_frame": "EXIF-oriented input pixel centers; cyclic TL,TR,BR,BL",
+    "limitations": [
+      "Internal rectangular panels can imitate page boundaries.",
+      "Planar homography does not correct curved paper or recover physical aspect ratio."
+    ]
+  },
+  "reading_orientation": {
+    "method": "tesseract_four_rotation_readability",
+    "clockwise": 90,
+    "semantic_direction_resolved": true,
+    "axis": {
+      "method": "connected_components_and_projection",
+      "components": 1266,
+      "semantic_direction_resolved": false,
+      "clockwise": 0,
+      "accepted": false,
+      "horizontal_neighbor_support": 143.66799176919943,
+      "vertical_neighbor_support": 214.21450115014807,
+      "row_energy": 1.3969461917877197,
+      "column_energy": 1.6492269039154053,
+      "vertical_to_horizontal_ratio": 1.4910042833440538,
+      "reason": "horizontal_or_ambiguous_axis"
+    },
+    "reason": "readability_margin_accepted",
+    "osd": {
+      "available": true,
+      "returncode": 0,
+      "result": {
+        "clockwise": 0,
+        "confidence": 0.15,
+        "script": "Arabic"
+      },
+      "minimum_confidence": 15.0
+    },
+    "readability": {
+      "accepted": true,
+      "clockwise": 90,
+      "candidates": [
+        {
+          "clockwise": 90,
+          "returncode": 0,
+          "score": 56.949695093039935,
+          "tokens": 27,
+          "alpha_chars": 69,
+          "numeric_chars": 21
+        },
+        {
+          "clockwise": 0,
+          "returncode": 0,
+          "score": 16.32638882438692,
+          "tokens": 16,
+          "alpha_chars": 31,
+          "numeric_chars": 2
+        },
+        {
+          "clockwise": 270,
+          "returncode": 0,
+          "score": 13.153006851571194,
+          "tokens": 11,
+          "alpha_chars": 24,
+          "numeric_chars": 2
+        },
+        {
+          "clockwise": 180,
+          "returncode": 0,
+          "score": 12.507872689877452,
+          "tokens": 14,
+          "alpha_chars": 27,
+          "numeric_chars": 2
+        }
+      ],
+      "winner_ratio": 3.344591633051409,
+      "method": "tesseract_four_rotation_readability",
+      "text_retained": false,
+      "reason": "readability_margin_accepted"
+    }
+  },
+  "input_to_output_matrix": [
+    [
+      0.0,
+      -1.0,
+      1217.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "stages": [
+    {
+      "name": "input_exif",
+      "title": "Input and EXIF orientation",
+      "applied": false,
+      "visualization": false,
+      "reason": "EXIF orientation applied before analysis",
+      "description": "EXIF orientation: 1. Subsequent corner coordinates refer to the oriented raster.",
+      "parameters": {},
+      "input_size_wh": [
+        1079,
+        1218
+      ],
+      "output_size_wh": [
+        1079,
+        1218
+      ],
+      "comparison_file": "steps/00_input_exif.jpg"
+    },
+    {
+      "name": "corners",
+      "title": "Document corners and boundary verification",
+      "applied": false,
+      "visualization": true,
+      "reason": "insufficient_boundary_evidence",
+      "description": "Green: accepted corners. Orange: unverified proposal; no perspective warp. Annotations are never passed to the next operation.",
+      "parameters": {
+        "accepted": false
+      },
+      "input_size_wh": [
+        1079,
+        1218
+      ],
+      "output_size_wh": [
+        1079,
+        1218
+      ],
+      "comparison_file": "steps/01_corners.jpg"
+    },
+    {
+      "name": "perspective",
+      "title": "Perspective rectification from the four corners",
+      "applied": false,
+      "visualization": false,
+      "reason": "No reliable quadrilateral; resize only if necessary",
+      "description": "Insufficient boundary evidence: perspective correction skipped. The preview may be resized only when a size limit is requested.",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "input_size_wh": [
+        1079,
+        1218
+      ],
+      "output_size_wh": [
+        1079,
+        1218
+      ],
+      "comparison_file": "steps/02_perspective.jpg"
+    },
+    {
+      "name": "orientation",
+      "title": "Rotation into reading orientation",
+      "applied": true,
+      "visualization": false,
+      "reason": "readability_margin_accepted",
+      "description": "Clockwise rotation: 90 degrees. Method: tesseract_four_rotation_readability. Reading-direction evidence accepted.",
+      "parameters": {
+        "estimate": {
+          "method": "tesseract_four_rotation_readability",
+          "clockwise": 90,
+          "semantic_direction_resolved": true,
+          "axis": {
+            "method": "connected_components_and_projection",
+            "components": 1266,
+            "semantic_direction_resolved": false,
+            "clockwise": 0,
+            "accepted": false,
+            "horizontal_neighbor_support": 143.66799176919943,
+            "vertical_neighbor_support": 214.21450115014807,
+            "row_energy": 1.3969461917877197,
+            "column_energy": 1.6492269039154053,
+            "vertical_to_horizontal_ratio": 1.4910042833440538,
+            "reason": "horizontal_or_ambiguous_axis"
+          },
+          "reason": "readability_margin_accepted",
+          "osd": {
+            "available": true,
+            "returncode": 0,
+            "result": {
+              "clockwise": 0,
+              "confidence": 0.15,
+              "script": "Arabic"
+            },
+            "minimum_confidence": 15.0
+          },
+          "readability": {
+            "accepted": true,
+            "clockwise": 90,
+            "candidates": [
+              {
+                "clockwise": 90,
+                "returncode": 0,
+                "score": 56.949695093039935,
+                "tokens": 27,
+                "alpha_chars": 69,
+                "numeric_chars": 21
+              },
+              {
+                "clockwise": 0,
+                "returncode": 0,
+                "score": 16.32638882438692,
+                "tokens": 16,
+                "alpha_chars": 31,
+                "numeric_chars": 2
+              },
+              {
+                "clockwise": 270,
+                "returncode": 0,
+                "score": 13.153006851571194,
+                "tokens": 11,
+                "alpha_chars": 24,
+                "numeric_chars": 2
+              },
+              {
+                "clockwise": 180,
+                "returncode": 0,
+                "score": 12.507872689877452,
+                "tokens": 14,
+                "alpha_chars": 27,
+                "numeric_chars": 2
+              }
+            ],
+            "winner_ratio": 3.344591633051409,
+            "method": "tesseract_four_rotation_readability",
+            "text_retained": false,
+            "reason": "readability_margin_accepted"
+          }
+        }
+      },
+      "input_size_wh": [
+        1079,
+        1218
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/03_orientation.jpg"
+    },
+    {
+      "name": "deskew",
+      "title": "Residual text-line deskew",
+      "applied": false,
+      "visualization": false,
+      "reason": "Text projection plus Hough after perspective; verified page required",
+      "description": "Text projection and Hough lines checked after perspective correction. Applied deskew: 0.00 degrees.",
+      "parameters": {
+        "estimate": {
+          "reason": "insufficient_or_negligible",
+          "projection": {
+            "method": "coarse_to_fine_text_projection",
+            "components": 1249,
+            "accepted": false,
+            "angle": -0.04999999999999988,
+            "baseline_energy": 3.778183265874859,
+            "peak_energy": 3.778183265874859,
+            "improvement_ratio": 1.0,
+            "reason": "weak_or_negligible_peak"
+          },
+          "hough": {
+            "reason": "weak_consensus_or_negligible",
+            "angle": 0.9793196543394842,
+            "consensus": 0.20038178963744227,
+            "lines": 422
+          }
+        }
+      },
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/04_deskew.jpg"
+    },
+    {
+      "name": "denoise",
+      "title": "Edge-preserving denoising",
+      "applied": false,
+      "visualization": false,
+      "reason": "Weak-gradient high-pass noise estimate; bilateral edge preservation",
+      "description": "Estimated noise sigma=0.00; threshold=2.00. Bilateral filtering is applied only when sufficient noise is detected.",
+      "parameters": {
+        "sigma": 0.0,
+        "threshold": 2.0
+      },
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/05_denoise.jpg"
+    },
+    {
+      "name": "illumination",
+      "title": "Shadow and illumination correction",
+      "applied": false,
+      "visualization": false,
+      "reason": "Close/median background division on Lab-L; bounded gain",
+      "description": "Estimated background spread=117.0. Bounded illumination gain is applied when needed, with protection for colored fills.",
+      "parameters": {
+        "background_spread": 117.0,
+        "target": 252.0,
+        "gain_bounds": [
+          0.85,
+          1.7
+        ],
+        "work_side": 600,
+        "kernel": 29,
+        "foreground_protection": "relative_luminance_and_saturation"
+      },
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/06_illumination.jpg"
+    },
+    {
+      "name": "tone",
+      "title": "Brightness or local contrast adjustment",
+      "applied": false,
+      "visualization": false,
+      "reason": "One of gamma/CLAHE; skipped after illumination correction",
+      "description": "Gamma=1.000; CLAHE=no. Tone adjustment is not stacked after illumination correction.",
+      "parameters": {
+        "gamma": 1.0,
+        "clahe": false
+      },
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/07_tone.jpg"
+    },
+    {
+      "name": "sharpen",
+      "title": "Conservative sharpening",
+      "applied": false,
+      "visualization": false,
+      "reason": "Mild thresholded unsharp only for moderate blur and low noise",
+      "description": "Laplacian variance=296.3. Thresholded unsharp is used only for moderate blur and low noise.",
+      "parameters": {
+        "amount": 0.35,
+        "laplacian_variance": 296.32647705078125
+      },
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/08_sharpen.jpg"
+    },
+    {
+      "name": "grayscale",
+      "title": "Text branch: grayscale conversion",
+      "applied": true,
+      "visualization": false,
+      "reason": "Separate text branch; color output retained",
+      "description": "A separate grayscale text branch is created. The color document remains available in final_color.png.",
+      "parameters": {},
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/09_grayscale.jpg"
+    },
+    {
+      "name": "sauvola",
+      "title": "Text branch: Sauvola binarization",
+      "applied": true,
+      "visualization": false,
+      "reason": "Adaptive local mean/std threshold; color graphics retained in final_color",
+      "description": "Local mean/std Sauvola: window=35, k=0.20, R=128. Use the color output for charts with colored fills.",
+      "parameters": {
+        "window": 35,
+        "k": 0.2,
+        "R": 128
+      },
+      "input_size_wh": [
+        1218,
+        1079
+      ],
+      "output_size_wh": [
+        1218,
+        1079
+      ],
+      "comparison_file": "steps/10_sauvola.jpg"
+    }
+  ],
+  "warnings": [
+    "PAGE_UNVERIFIED: full-frame photometric processing; no perspective correction",
+    "Curvature, clipping, glare, strong blur and screen moire may remain; visual review required."
+  ],
+  "skipped_unsafe_operations": {
+    "nonplanar_dewarp": "Single quadrilateral does not provide a reliable curved-page surface model.",
+    "glare_inpainting": "Missing text cannot be reconstructed reliably without inventing content.",
+    "wiener_deconvolution": "No measured point spread function.",
+    "fft_notch": "Periodic table/chart content cannot reliably be separated from screen moire.",
+    "unverified_180_rotation": "Rotate only with sufficient OSD/readability evidence or explicit user override.",
+    "binary_opening_despeckle": "Could delete decimal points, punctuation and thin graphic lines.",
+    "upscale": "Interpolation does not restore missing information; no unconditional upscaling."
+  },
+  "status": "review_required",
+  "credit": "Photo: WildDoc (ByteDance, academic use). Original chart: Our World in Data, via ChartQA.",
+  "note": "Documentation previews are downscaled. Decisions and pixel dimensions refer to the processed source raster."
+}
