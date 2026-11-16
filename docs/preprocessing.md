@@ -54,8 +54,8 @@ same real photograph; filters are not forced simply to make a visible difference
 | Background removal | Mask pixels outside the detected paper silhouette to white after perspective and orientation. |
 | Curved boundary | Fit four anchored cubic boundary offsets and use a Coons patch inverse remap. Require bounded displacement, consistent fits, source bounds and a positive sampled Jacobian. |
 | Denoising | Estimate weak-gradient noise and apply bilateral filtering only when warranted. |
-| Illumination | Estimate background by closing/median filtering; apply bounded Lab-L gain with color protection. |
-| Tone | Select gamma or mild CLAHE when needed; avoid stacking it after illumination correction. |
+| Illumination | Estimate exposure from bright, low-saturation paper pixels. Apply one global gamma lookup table, limited to 0.95–1.00, equally to every pixel and color channel; skip adequately exposed images. No spatial filtering, local gain or shadow reconstruction. |
+| Tone | Additional tone adjustment is disabled: no second gamma, CLAHE or local contrast operation. |
 | Sharpening | Apply one mild, thresholded unsharp operation only for supported blur/noise conditions. |
 | Grayscale | Create a separate text branch while retaining the final color image. |
 | Sauvola | Local mean/std thresholding for the separate binary text output. |
@@ -89,7 +89,7 @@ formulas. They are not presented as photo examples in the repository documentati
 
 The ten photos are a **visual test set, not a labeled accuracy benchmark**. No Qwen accuracy gain,
 real corner accuracy, calibrated direction accuracy or commercial scanner comparison is claimed.
-The boundary correction approximates smooth page curvature. It cannot reconstruct arbitrary internal creases, occluded letters or the physical page aspect ratio. Illumination normalization reduces uneven shading but does not repair geometric folds. A skipped perspective stage means that the boundary
+The boundary correction approximates smooth page curvature. It cannot reconstruct arbitrary internal creases, occluded letters or the physical page aspect ratio. Global exposure adjustment retains local shadows, texture and folds rather than attempting to remove them. A skipped perspective stage means that the boundary
 was not sufficiently supported; it is not a successful scan. Inspect the output and recorded reasons.
 
 ## Image provenance

@@ -18,11 +18,11 @@
       1426,
       878
     ],
-    "gray_mean": 205.57437012987012,
-    "percentile_range": 138.0,
-    "laplacian_variance": 865.1576538085938,
+    "gray_mean": 222.16518993506494,
+    "percentile_range": 111.0,
+    "laplacian_variance": 618.2938232421875,
     "noise_sigma": 0.0,
-    "white_clip_fraction": 0.008842532467532468,
+    "white_clip_fraction": 0.009594155844155844,
     "black_clip_fraction": 0.0
   },
   "page_detection": {
@@ -12540,18 +12540,21 @@
       "title": "Shadow and illumination correction",
       "applied": false,
       "visualization": false,
-      "reason": "Close/median background division on Lab-L; bounded gain",
-      "description": "Estimated background spread=15.0. Bounded illumination gain is applied when needed, with protection for colored fills.",
+      "reason": "exposure_sufficient",
+      "description": "Global automatic exposure only: gamma=1.0000. The same mild pointwise lookup table is used everywhere and for every color channel. Texture, chart structure and visible shadows are retained; no local shadow removal or background reconstruction.",
       "parameters": {
-        "background_spread": 15.0,
-        "target": 251.0,
-        "gain_bounds": [
-          0.85,
-          1.7
+        "gamma": 1.0,
+        "gamma_bounds": [
+          0.95,
+          1.0
         ],
-        "work_side": 600,
-        "kernel": 21,
-        "foreground_protection": "relative_luminance_and_saturation"
+        "estimate": {
+          "reason": "exposure_sufficient",
+          "sample_pixels": 1103743,
+          "paper_reference": 241.0,
+          "target": 225
+        },
+        "spatial_processing": false
       },
       "input_size_wh": [
         1426,
@@ -12566,13 +12569,13 @@
     {
       "name": "tone",
       "title": "Brightness or local contrast adjustment",
-      "applied": true,
+      "applied": false,
       "visualization": false,
-      "reason": "One of gamma/CLAHE; skipped after illumination correction",
-      "description": "Gamma=1.000; CLAHE=yes. Tone adjustment is not stacked after illumination correction.",
+      "reason": "Additional tone adjustment disabled to preserve chart detail",
+      "description": "No additional gamma, CLAHE or local contrast adjustment is applied after the automatic exposure assessment.",
       "parameters": {
         "gamma": 1.0,
-        "clahe": true
+        "clahe": false
       },
       "input_size_wh": [
         1426,
@@ -12590,10 +12593,10 @@
       "applied": false,
       "visualization": false,
       "reason": "Mild thresholded unsharp only for moderate blur and low noise",
-      "description": "Laplacian variance=864.7. Thresholded unsharp is used only for moderate blur and low noise.",
+      "description": "Laplacian variance=618.3. Thresholded unsharp is used only for moderate blur and low noise.",
       "parameters": {
         "amount": 0.35,
-        "laplacian_variance": 864.7203369140625
+        "laplacian_variance": 618.2623291015625
       },
       "input_size_wh": [
         1426,
