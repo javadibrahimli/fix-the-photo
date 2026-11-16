@@ -4,7 +4,7 @@
   "source_resolution": "provided original-resolution photos",
   "implementation": {
     "file": "src/document_preprocessing.py",
-    "sha256": "46e65c8ec7e6e23a5e3cdbb229e42823d2de4c0ef70d27b881c69a2c80271274"
+    "sha256": "b110c0ef99f905619d09373eb25ca8154073ae95d7b09e64577d8ab09592955d"
   },
   "settings": {
     "orientation": "auto",
@@ -21,10 +21,10 @@
   },
   "summary": {
     "images": 10,
-    "page_accepted": 1,
+    "page_accepted": 10,
     "reading_direction_resolved": 10,
     "orientation_rotated": 5,
-    "before_after_pairs": 110
+    "before_after_pairs": 130
   },
   "cases": [
     {
@@ -37,12 +37,15 @@
         1218
       ],
       "case_directory": "cases/ChartQA-test_human-1-0",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 90,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
         "orientation",
+        "background",
+        "dewarp",
         "grayscale",
         "sauvola"
       ],
@@ -58,11 +61,16 @@
         1079
       ],
       "case_directory": "cases/ChartQA-test_human-1-2",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 0,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
+        "deskew",
+        "background",
+        "dewarp",
+        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -78,11 +86,15 @@
         946
       ],
       "case_directory": "cases/ChartQA-test_human-1-4",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 0,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
+        "background",
+        "dewarp",
+        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -98,12 +110,17 @@
         4032
       ],
       "case_directory": "cases/ChartQA-test_human-1-6",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 180,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
         "orientation",
+        "deskew",
+        "background",
+        "dewarp",
+        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -119,12 +136,17 @@
         1079
       ],
       "case_directory": "cases/ChartQA-test_human-1-8",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 180,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
         "orientation",
+        "deskew",
+        "background",
+        "dewarp",
+        "tone",
         "grayscale",
         "sauvola"
       ],
@@ -140,12 +162,16 @@
         815
       ],
       "case_directory": "cases/ChartQA-test_human-1-10",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 90,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
         "orientation",
+        "background",
+        "dewarp",
+        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -161,11 +187,15 @@
         1440
       ],
       "case_directory": "cases/ChartQA-test_human-1-12",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 0,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
+        "deskew",
+        "background",
+        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -181,11 +211,15 @@
         1280
       ],
       "case_directory": "cases/ChartQA-test_human-1-14",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 0,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
+        "deskew",
+        "background",
+        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -209,7 +243,10 @@
         "perspective",
         "orientation",
         "deskew",
+        "background",
+        "dewarp",
         "illumination",
+        "sharpen",
         "grayscale",
         "sauvola"
       ],
@@ -225,11 +262,16 @@
         2359
       ],
       "case_directory": "cases/ChartQA-test_human-1-18",
-      "page_accepted": false,
+      "page_accepted": true,
       "clockwise_rotation": 0,
       "reading_direction_resolved": true,
-      "status": "review_required",
+      "status": "processed",
       "applied_stages": [
+        "perspective",
+        "deskew",
+        "background",
+        "dewarp",
+        "illumination",
         "grayscale",
         "sauvola"
       ],

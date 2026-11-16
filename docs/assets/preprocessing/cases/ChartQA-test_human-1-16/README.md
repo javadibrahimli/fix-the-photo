@@ -44,41 +44,53 @@ Text projection and Hough lines checked after perspective correction. Applied de
 
 ![Residual text-line deskew: before and after](steps/04_deskew.jpg)
 
+### Remove surroundings outside paper — applied
+
+Pixels outside the detected paper silhouette are set to white; printed content inside the page is retained.
+
+![Remove surroundings outside paper: before and after](steps/05_background.jpg)
+
+### Curved boundary flattening — applied
+
+Boundary-guided Coons patch with bounded displacement and positive Jacobian. Internal creases may remain; no detail is synthesized.
+
+![Curved boundary flattening: before and after](steps/06_dewarp.jpg)
+
 ### Edge-preserving denoising — skipped / no change needed
 
 Estimated noise sigma=0.00; threshold=2.00. Bilateral filtering is applied only when sufficient noise is detected.
 
-![Edge-preserving denoising: before and after](steps/05_denoise.jpg)
+![Edge-preserving denoising: before and after](steps/07_denoise.jpg)
 
 ### Shadow and illumination correction — applied
 
-Estimated background spread=48.0. Bounded illumination gain is applied when needed, with protection for colored fills.
+Estimated background spread=49.0. Bounded illumination gain is applied when needed, with protection for colored fills.
 
-![Shadow and illumination correction: before and after](steps/06_illumination.jpg)
+![Shadow and illumination correction: before and after](steps/08_illumination.jpg)
 
 ### Brightness or local contrast adjustment — skipped / no change needed
 
 Gamma=1.000; CLAHE=no. Tone adjustment is not stacked after illumination correction.
 
-![Brightness or local contrast adjustment: before and after](steps/07_tone.jpg)
+![Brightness or local contrast adjustment: before and after](steps/09_tone.jpg)
 
-### Conservative sharpening — skipped / no change needed
+### Conservative sharpening — applied
 
-Laplacian variance=198.1. Thresholded unsharp is used only for moderate blur and low noise.
+Laplacian variance=148.6. Thresholded unsharp is used only for moderate blur and low noise.
 
-![Conservative sharpening: before and after](steps/08_sharpen.jpg)
+![Conservative sharpening: before and after](steps/10_sharpen.jpg)
 
 ### Text branch: grayscale conversion — applied
 
 A separate grayscale text branch is created. The color document remains available in final_color.png.
 
-![Text branch: grayscale conversion: before and after](steps/09_grayscale.jpg)
+![Text branch: grayscale conversion: before and after](steps/11_grayscale.jpg)
 
 ### Text branch: Sauvola binarization — applied
 
 Local mean/std Sauvola: window=35, k=0.20, R=128. Use the color output for charts with colored fills.
 
-![Text branch: Sauvola binarization: before and after](steps/10_sauvola.jpg)
+![Text branch: Sauvola binarization: before and after](steps/12_sauvola.jpg)
 
 ## Complete workflow
 

@@ -6,16 +6,16 @@ Original-resolution processing runs locally. Committed images are downscaled doc
 
 | Test image | Perspective | Reading rotation | Review |
 |---|---|---|---|
-| [ChartQA-test_human-1-0.jpg](cases/ChartQA-test_human-1-0/README.md) | Skipped | 90° | Required |
-| [ChartQA-test_human-1-2.jpg](cases/ChartQA-test_human-1-2/README.md) | Skipped | 0° | Required |
-| [ChartQA-test_human-1-4.jpg](cases/ChartQA-test_human-1-4/README.md) | Skipped | 0° | Required |
-| [ChartQA-test_human-1-6.jpg](cases/ChartQA-test_human-1-6/README.md) | Skipped | 180° | Required |
-| [ChartQA-test_human-1-8.jpg](cases/ChartQA-test_human-1-8/README.md) | Skipped | 180° | Required |
-| [ChartQA-test_human-1-10.jpg](cases/ChartQA-test_human-1-10/README.md) | Skipped | 90° | Required |
-| [ChartQA-test_human-1-12.jpg](cases/ChartQA-test_human-1-12/README.md) | Skipped | 0° | Required |
-| [ChartQA-test_human-1-14.jpg](cases/ChartQA-test_human-1-14/README.md) | Skipped | 0° | Required |
+| [ChartQA-test_human-1-0.jpg](cases/ChartQA-test_human-1-0/README.md) | Applied | 90° | Inspect result |
+| [ChartQA-test_human-1-2.jpg](cases/ChartQA-test_human-1-2/README.md) | Applied | 0° | Inspect result |
+| [ChartQA-test_human-1-4.jpg](cases/ChartQA-test_human-1-4/README.md) | Applied | 0° | Inspect result |
+| [ChartQA-test_human-1-6.jpg](cases/ChartQA-test_human-1-6/README.md) | Applied | 180° | Inspect result |
+| [ChartQA-test_human-1-8.jpg](cases/ChartQA-test_human-1-8/README.md) | Applied | 180° | Inspect result |
+| [ChartQA-test_human-1-10.jpg](cases/ChartQA-test_human-1-10/README.md) | Applied | 90° | Inspect result |
+| [ChartQA-test_human-1-12.jpg](cases/ChartQA-test_human-1-12/README.md) | Applied | 0° | Inspect result |
+| [ChartQA-test_human-1-14.jpg](cases/ChartQA-test_human-1-14/README.md) | Applied | 0° | Inspect result |
 | [ChartQA-test_human-1-16.jpg](cases/ChartQA-test_human-1-16/README.md) | Applied | 90° | Inspect result |
-| [ChartQA-test_human-1-18.jpg](cases/ChartQA-test_human-1-18/README.md) | Skipped | 0° | Required |
+| [ChartQA-test_human-1-18.jpg](cases/ChartQA-test_human-1-18/README.md) | Applied | 0° | Inspect result |
 
 ## 01. ChartQA-test_human-1-0.jpg
 
