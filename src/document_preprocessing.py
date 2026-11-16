@@ -113,15 +113,15 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         sources.append((cv2.morphologyEx(e, cv2.MORPH_CLOSE, kernel), f"canny_{low}_{high}"))
     hsv = cv2.cvtColor(work, cv2.COLOR_BGR2HSV)
     otsu, _ = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    for threshold in [max(70.0, otsu * 0.9), max(100.0, otsu)]:
-        paper = ((gray > threshold) & (hsv[..., 1] < 100)).astype(np.uint8) * 255
+    for threshold in [max(65.0, otsu * f) for f in (0.70, 0.80, 0.90, 1.0, 1.1)]:
+        paper = ((gray > threshold) & (hsv[..., 1] < 65)).astype(np.uint8) * 255
         paper = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
         sources.append((paper, f"paper_{threshold:.1f}"))
     distance = cv2.distanceTransform((edges == 0).astype(np.uint8), cv2.DIST_L2, 3)
     candidates = []
     seen = set()
     for binary, method in sources:
-        contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
         for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:25]:
             if cv2.contourArea(contour) < h * w * 0.15:
                 continue
@@ -140,14 +140,18 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                     if not 0.15 <= area <= 0.985 or min(sides) < 0.16 * d:
                         continue
                     # Check the actual contour against four straight sides.
-                    points = contour.reshape(-1, 2).astype(np.float32)
+                    points = (
+                        (cv2.convexHull(contour) if method.startswith("paper_") else contour)
+                        .reshape(-1, 2)
+                        .astype(np.float32)
+                    )
                     residuals = []
                     for a, b in zip(q, np.roll(q, -1, axis=0)):
                         v = b - a
                         t = np.clip(((points - a) @ v) / max(float(v @ v), 1e-6), 0, 1)
                         residuals.append(np.linalg.norm(points - (a + t[:, None] * v), axis=1))
                     boundary_error = float(np.percentile(np.min(residuals, axis=0), 90) / d)
-                    if boundary_error > 0.025:
+                    if boundary_error > (0.085 if method.startswith("paper_") else 0.025):
                         continue
                     angles = []
                     for i in range(4):
@@ -200,7 +204,26 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                                     )
                                 )
                             )
-                    if min(support) < 0.40 or not contrast or np.median(contrast) < 5:
+                    if method.startswith("paper_"):
+                        # A folded sheet has curved sides: validate its actual silhouette,
+                        # rather than demanding that the corner chords coincide with edges.
+                        silhouette = np.zeros_like(gray)
+                        cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED)
+                        inside = cv2.erode(silhouette, np.ones((11, 11), np.uint8))
+                        outside = cv2.dilate(silhouette, np.ones((11, 11), np.uint8))
+                        inner_ring = (silhouette > 0) & (inside == 0)
+                        outer_ring = (outside > 0) & (silhouette == 0)
+                        if inner_ring.sum() < 50 or outer_ring.sum() < 50:
+                            continue
+                        separation = float(np.median(gray[inner_ring])) - float(
+                            np.median(gray[outer_ring])
+                        )
+                        fill_ratio = cv2.contourArea(contour) / max(cv2.contourArea(q), 1)
+                        if separation < 12 or not 0.80 < fill_ratio < 1.18:
+                            continue
+                        support = [float(np.exp(-boundary_error / 0.25))] * 4
+                        contrast = [separation]
+                    elif min(support) < 0.40 or not contrast or np.median(contrast) < 5:
                         continue
                     # Explicit border penalty reduces image-frame and cropped-page detections.
                     border = np.mean(
@@ -222,6 +245,9 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                             boundary_p90_fraction=boundary_error,
                             side_support=support,
                             contrast=float(np.median(contrast)),
+                            silhouette=contour.reshape(-1, 2)[
+                                :: max(1, len(contour) // 600)
+                            ].tolist(),
                         )
                     )
     candidates.sort(key=lambda c: -c["score"])
@@ -229,7 +255,7 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
     for c in candidates:
         if all(
             np.mean(np.linalg.norm(np.array(c["corners"]) - np.array(old["corners"]), axis=1)) / d
-            > 0.035
+            > 0.065
             for old in distinct
         ):
             distinct.append(c)
@@ -238,11 +264,53 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
     found = bool(best and best["score"] >= 0.64 and not ambiguous)
     refinement = dict(applied=False, reason="no_accepted_page")
     if found:
-        q, refinement = refine_boundary(np.float32(best["corners"]), edges)
+        q = np.float32(best["corners"])
+        if best["method"].startswith("paper_"):
+            refinement = dict(applied=False, reason="curved_silhouette_corners_preserved")
+        else:
+            q, refinement = refine_boundary(q, edges)
         best["corners"] = q.tolist()
+    if found:
+        # Small color graph-cut recovers shadowed paper excluded by a brightness
+        # threshold. The silhouette seeds the cut; no dataset-specific points.
+        gc_image = small(work, 500)
+        gh, gw = gc_image.shape[:2]
+        scale_xy = np.array([gw / w, gh / h])
+        seed = np.zeros((gh, gw), np.uint8)
+        cv2.fillPoly(seed, [np.int32(np.array(best["silhouette"]) * scale_xy)], 255)
+        hull = np.zeros_like(seed)
+        cv2.fillConvexPoly(
+            hull, cv2.convexHull(np.int32(np.array(best["silhouette"]) * scale_xy)), 255
+        )
+        labels = np.full(seed.shape, cv2.GC_BGD, np.uint8)
+        labels[cv2.dilate(hull, np.ones((15, 15), np.uint8)) > 0] = cv2.GC_PR_BGD
+        labels[hull > 0] = cv2.GC_PR_FGD
+        labels[cv2.erode(seed, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_FGD
+        if np.any(labels == cv2.GC_BGD) and np.any(labels == cv2.GC_FGD):
+            cv2.setRNGSeed(0)  # Reproducible GMM initialization in CLI and RGB adapter.
+            cv2.grabCut(
+                gc_image,
+                labels,
+                None,
+                np.zeros((1, 65)),
+                np.zeros((1, 65)),
+                3,
+                cv2.GC_INIT_WITH_MASK,
+            )
+            recovered = np.isin(labels, [cv2.GC_FGD, cv2.GC_PR_FGD]).astype(np.uint8)
+            contours, _ = cv2.findContours(recovered, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            if contours:
+                c = max(contours, key=cv2.contourArea)
+                area_ratio = cv2.contourArea(c) / max(float(np.count_nonzero(seed)), 1)
+                if 0.85 < area_ratio < 1.18:
+                    best["silhouette"] = (
+                        c.reshape(-1, 2)[:: max(1, len(c) // 800)] / scale_xy
+                    ).tolist()
+                    refinement["silhouette"] = "bounded_color_graph_cut_500px_3_iterations"
     factor = np.array([im.shape[1] / w, im.shape[0] / h])
     for c in distinct:
         # OpenCV resize uses pixel-center mapping, rather than a bare scale.
+        c["silhouette"] = ((np.array(c["silhouette"]) + 0.5) * factor - 0.5).tolist()
         c["corners"] = ((np.array(c["corners"]) + 0.5) * factor - 0.5).tolist()
     result = dict(
         found=found,
@@ -254,6 +322,7 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         score=best["score"] if best else 0.0,
         corners=best["corners"] if found else [],
         top_candidates=distinct[:3],
+        silhouette=best["silhouette"] if found else [],
         score_is_probability=False,
         corner_refinement=refinement,
         coordinate_frame="EXIF-oriented input pixel centers; cyclic TL,TR,BR,BL",
@@ -263,6 +332,116 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         ],
     )
     return result, edges
+
+
+def boundary_dewarp(
+    source: np.ndarray, image: np.ndarray, matrix: np.ndarray, contour: list
+) -> tuple[np.ndarray, dict, np.ndarray | None]:
+    """Boundary-guided Coons patch approximation, with no learned model.
+
+    Four cubic boundary offsets vanish at the corners. A positive sampled
+    Jacobian is required; the inverse homography maps the patch into the source.
+    This cannot infer arbitrary internal folds from a single photograph.
+    """
+    skipped = dict(applied=False, reason="insufficient_curved_boundary_evidence")
+    if len(contour) < 16:
+        return image, skipped, None
+    h, w = image.shape[:2]
+    points = cv2.perspectiveTransform(np.float32(contour)[None], matrix)[0]
+    x, y = points[:, 0] / (w - 1), points[:, 1] / (h - 1)
+    distances = np.array([abs(y), abs(x - 1), abs(y - 1), abs(x)])
+    assignments = distances.argmin(axis=0)
+    coefficients = []
+    for side in range(4):
+        t = x if side in (0, 2) else y
+        offset = y - (side == 2) if side in (0, 2) else x - (side == 1)
+        keep = (assignments == side) & (t > 0.03) & (t < 0.97) & (abs(offset) < 0.12)
+        # Bin medians suppress contour teeth caused by printed letters/shadows.
+        ts, values = [], []
+        for a in np.linspace(0.04, 0.88, 13):
+            selected = keep & (t >= a) & (t < a + 0.08)
+            if selected.any():
+                ts.append(float(np.median(t[selected])))
+                values.append(float(np.median(offset[selected])))
+        if len(ts) < 6 or max(ts) - min(ts) < 0.60:
+            return image, skipped, None
+        ts = np.array(ts)
+        basis = np.column_stack([ts * (1 - ts) * ts**k for k in range(3)])
+        coef = np.linalg.lstsq(basis, values, rcond=None)[0]
+        residual = np.median(abs(basis @ coef - values))
+        if residual > 0.018:
+            return image, dict(applied=False, reason="boundary_fit_inconsistent"), None
+        coefficients.append(coef)
+
+    def maps(height, width):
+        v, u = np.mgrid[0 : 1 : complex(height), 0 : 1 : complex(width)].astype(np.float32)
+
+        def curve(t, c):
+            return t * (1 - t) * (c[0] + c[1] * t + c[2] * t * t)
+
+        top, right, bottom, left = coefficients
+        return (
+            u + (1 - u) * curve(v, left) + u * curve(v, right),
+            v + (1 - v) * curve(u, top) + v * curve(u, bottom),
+        )
+
+    mx, my = maps(65, 65)
+    yy, xx = np.mgrid[0:1:65j, 0:1:65j]
+    displacement = float(np.max(np.hypot(mx - xx, my - yy)))
+    dxdy, dxdx = np.gradient(mx, 1 / 64)
+    dydy, dydx = np.gradient(my, 1 / 64)
+    jacobian = dxdx * dydy - dxdy * dydx
+    if displacement < 0.006:
+        return image, dict(applied=False, reason="approximately_planar_boundary"), None
+    if displacement > 0.12 or jacobian.min() < 0.35:
+        return image, dict(applied=False, reason="unsafe_displacement_or_foldover"), None
+    mx, my = maps(h, w)
+    coords = np.stack([mx * (w - 1), my * (h - 1)], axis=-1)
+    source_coords = cv2.perspectiveTransform(coords, np.linalg.inv(matrix)).astype(np.float32)
+    valid = (
+        (source_coords[..., 0] >= 0)
+        & (source_coords[..., 0] <= source.shape[1] - 1)
+        & (source_coords[..., 1] >= 0)
+        & (source_coords[..., 1] <= source.shape[0] - 1)
+    )
+    if valid.mean() < 0.995:
+        return image, dict(applied=False, reason="source_bounds_exceeded"), None
+    result = cv2.remap(
+        source,
+        source_coords[..., 0],
+        source_coords[..., 1],
+        cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+    support = np.zeros(source.shape[:2], np.uint8)
+    cv2.fillPoly(support, [np.rint(contour).astype(np.int32)], 255)
+    valid &= (
+        cv2.remap(
+            support,
+            source_coords[..., 0],
+            source_coords[..., 1],
+            cv2.INTER_NEAREST,
+            borderMode=cv2.BORDER_CONSTANT,
+        )
+        > 0
+    )
+    result[~valid] = 255
+    return (
+        result,
+        dict(
+            applied=True,
+            reason="boundary_guided_coons_patch",
+            coefficients=[c.tolist() for c in coefficients],
+            coefficient_order=["top_y", "right_x", "bottom_y", "left_x"],
+            basis="t*(1-t)*[1,t,t^2]; normalized coordinates",
+            inverse_planar_matrix=np.linalg.inv(matrix).tolist(),
+            output_size_wh=[w, h],
+            maximum_normalized_displacement=displacement,
+            minimum_sampled_jacobian=float(jacobian.min()),
+            limitation="Approximate boundary flattening; internal folds and lost detail remain.",
+        ),
+        valid,
+    )
 
 
 def refine_boundary(q: np.ndarray, edges: np.ndarray) -> tuple[np.ndarray, dict[str, Any]]:
@@ -851,6 +1030,8 @@ def diagnostics(im: np.ndarray) -> dict[str, Any]:
 
 STAGE_TITLES = {
     "input_exif": "Input and EXIF orientation",
+    "dewarp": "Curved boundary flattening",
+    "background": "Remove surroundings outside paper",
     "corners": "Document corners and boundary verification",
     "perspective": "Perspective rectification from the four corners",
     "orientation": "Rotation into reading orientation",
@@ -934,6 +1115,7 @@ def _pipeline_bgr(
     artifact: Callable,
 ) -> tuple[np.ndarray, np.ndarray]:
     """One shared execution path for the file CLI and the RGB evaluation API."""
+    source_image = im.copy()
     initial = report["input_metrics"]
     page, edges = detect_page(im)
     report["page_detection"] = page
@@ -1047,7 +1229,7 @@ def _pipeline_bgr(
     # Geometry is complete. Keep a page-support mask for photometry after rotation.
     source_mask = np.zeros((initial["size_wh"][1], initial["size_wh"][0]), np.uint8)
     if page["found"]:
-        cv2.fillConvexPoly(source_mask, np.rint(page["corners"]).astype(np.int32), 255)
+        cv2.fillPoly(source_mask, [np.rint(page["silhouette"]).astype(np.int32)], 255)
     else:
         source_mask[:] = 255
     valid = (
@@ -1058,6 +1240,31 @@ def _pipeline_bgr(
     )
     lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
     lum = lab[..., 0]
+    if page["found"]:
+        im[~valid] = 255
+    stage(
+        "background",
+        im,
+        page["found"],
+        "Silhouette mask removes non-document pixels",
+        description="Pixels outside the detected paper silhouette are set to white; printed content inside the page is retained.",
+    )
+    dewarp = dict(applied=False, reason="page_unverified")
+    if page["found"]:
+        im, dewarp, dewarp_valid = boundary_dewarp(source_image, im, matrix, page["silhouette"])
+        if dewarp["applied"]:
+            valid = dewarp_valid
+            report["planar_input_to_output_matrix"] = matrix.tolist()
+            report["input_to_output_matrix"] = None
+    report["boundary_dewarp"] = dewarp
+    stage(
+        "dewarp",
+        im,
+        dewarp["applied"],
+        dewarp["reason"],
+        estimate=dewarp,
+        description="Boundary-guided Coons patch with bounded displacement and positive Jacobian. Internal creases may remain; no detail is synthesized.",
+    )
     sigma = noise_sigma(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY))
     denoise = page["found"] and sigma > 2.0
     if denoise:
@@ -1158,7 +1365,7 @@ def _pipeline_bgr(
     # Do not remove punctuation, decimal points, or thin chart lines by automatic opening.
     artifact("final_binary.png", binary)
     report["skipped_unsafe_operations"] = {
-        "nonplanar_dewarp": "Single quadrilateral does not provide a reliable curved-page surface model.",
+        "internal_fold_recovery": "Boundary flattening cannot recover arbitrary internal folds or occluded text.",
         "glare_inpainting": "Missing text cannot be reconstructed reliably without inventing content.",
         "wiener_deconvolution": "No measured point spread function.",
         "fft_notch": "Periodic table/chart content cannot reliably be separated from screen moire.",
@@ -1480,6 +1687,8 @@ def generate_examples(
         private = output / path.stem
         public = target / "cases" / path.stem
         (public / "steps").mkdir(parents=True, exist_ok=True)
+        for old_step in (public / "steps").glob("[0-9][0-9]_*.jpg"):
+            old_step.unlink()
         report = process(path, private, options)
         input_preview = target / "inputs" / path.name
         if path.resolve() != input_preview.resolve():
@@ -1529,7 +1738,7 @@ def generate_examples(
             f"Perspective: {'applied' if page['found'] else 'skipped; boundary unverified'}. "
             f"Reading rotation: {direction['clockwise']} degrees. "
             f"Direction evidence: {'accepted' if direction['semantic_direction_resolved'] else 'unresolved'}. "
-            "Curved paper may remain curved."
+            "Boundary flattening is conditional; internal creases may remain."
         )
         panel = before_after(
             before, after, f"Test {number:02d}: {path.stem}", details, "ACTUAL PHONE-PHOTO RESULT"
@@ -1544,6 +1753,7 @@ def generate_examples(
             "page_detection": page,
             "reading_orientation": sanitize(direction),
             "input_to_output_matrix": report["input_to_output_matrix"],
+            "boundary_dewarp": report["boundary_dewarp"],
             "stages": preview_steps,
             "warnings": report["warnings"],
             "skipped_unsafe_operations": report["skipped_unsafe_operations"],
