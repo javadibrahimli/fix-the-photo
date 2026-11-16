@@ -947,38 +947,38 @@ def bilateral_denoise(image: np.ndarray, valid: np.ndarray, sigma: float) -> np.
     return result
 
 
-def estimate_background(luminance: np.ndarray) -> tuple[np.ndarray, int]:
-    """Bounded-size morphological closing followed by median smoothing."""
-    work = small(luminance, 600)
-    kernel_size = max(15, (min(work.shape) // 18) | 1)
-    background = cv2.morphologyEx(
-        work,
-        cv2.MORPH_CLOSE,
-        cv2.getStructuringElement(cv2.MORPH_RECT, (kernel_size, kernel_size)),
+def exposure_gamma(image: np.ndarray, valid: np.ndarray) -> tuple[float, dict]:
+    """Estimate one mild global adjustment from bright, low-saturation pixels."""
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    paper = valid & (hsv[..., 1] < 45) & (hsv[..., 2] > 100)
+    count = int(paper.sum())
+    if count < max(64, int(valid.sum() * 0.05)):
+        return 1.0, dict(reason="insufficient_paper_samples", sample_pixels=count)
+    reference = float(np.percentile(hsv[..., 2][paper], 75))
+    gamma = float(np.clip(np.log(225 / 255) / np.log(min(reference, 254) / 255), 0.95, 1.0))
+    if gamma > 0.995:
+        gamma = 1.0
+    return gamma, dict(
+        reason="global_exposure_only" if gamma < 1 else "exposure_sufficient",
+        sample_pixels=count,
+        paper_reference=reference,
+        target=225,
     )
-    background = cv2.medianBlur(background, 15)
-    background = cv2.resize(
-        background,
-        (luminance.shape[1], luminance.shape[0]),
-        interpolation=cv2.INTER_LINEAR,
-    ).astype(np.float32)
-    return background, kernel_size
 
 
-def normalize_illumination(
-    image: np.ndarray, valid: np.ndarray, background: np.ndarray, target: float
-) -> np.ndarray:
-    """Apply bounded Lab-L gain, protecting dark ink and saturated colors."""
-    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
-    lum = lab[..., 0].astype(np.float32)
-    gain = np.clip(target / np.maximum(background, 32), 0.85, 1.7)
-    ratio = lum / np.maximum(background, 32)
-    saturation = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32) / 255
-    paper_weight = np.clip((ratio - 0.25) / 0.65, 0, 1) * (1 - 0.9 * saturation)
-    corrected = u8(lum * (1 + (gain - 1) * paper_weight))
-    lab[..., 0][valid] = corrected[valid]
-    result = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
-    result[~valid] = image[~valid]
+def normalize_illumination(image: np.ndarray, valid: np.ndarray, gamma: float) -> np.ndarray:
+    """One pointwise LUT for every channel/pixel; no spatial filtering or local gain.
+
+    Gamma is limited to [0.95, 1]. Black and white endpoints remain unchanged.
+    Shadows and texture are retained rather than reconstructed or locally flattened.
+    """
+    if not 0.95 <= gamma <= 1.0:
+        raise ValueError("Global exposure gamma must be between 0.95 and 1.0")
+    if gamma == 1:
+        return image.copy()
+    lut = np.rint(255 * (np.arange(256, dtype=np.float64) / 255) ** gamma).astype(np.uint8)
+    result = image.copy()
+    result[valid] = cv2.LUT(image, lut)[valid]
     return result
 
 
@@ -1238,8 +1238,6 @@ def _pipeline_bgr(
         )
         > 0
     )
-    lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
-    lum = lab[..., 0]
     if page["found"]:
         im[~valid] = 255
     stage(
@@ -1278,53 +1276,30 @@ def _pipeline_bgr(
         threshold=2.0,
         description=f"Estimated noise sigma={sigma:.2f}; threshold=2.00. Bilateral filtering is applied only when sufficient noise is detected.",
     )
-    lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
-    lum = lab[..., 0]
-    # Background estimation on bounded grid: closing removes dark foreground;
-    # median suppresses residual texture. Bounded gain avoids destructive whitening.
-    background, ksize = estimate_background(lum)
-    artifact("illumination_background.png", u8(background))
-    bg_values = background[valid]
-    spread = float(np.percentile(bg_values, 90) - np.percentile(bg_values, 10))
-    target = float(np.percentile(bg_values, 90))
-    illumination = page["found"] and spread > 22 and target > 70
-    if illumination:
-        im = normalize_illumination(im, valid, background, target)
+    gamma, exposure = (
+        exposure_gamma(im, valid) if page["found"] else (1.0, dict(reason="page_unverified"))
+    )
+    illumination = gamma < 1.0
+    im = normalize_illumination(im, valid, gamma)
     stage(
         "illumination",
         im,
         illumination,
-        "Close/median background division on Lab-L; bounded gain",
-        background_spread=spread,
-        target=target,
-        gain_bounds=[0.85, 1.7],
-        work_side=600,
-        kernel=ksize,
-        foreground_protection="relative_luminance_and_saturation",
-        description=f"Estimated background spread={spread:.1f}. Bounded illumination gain is applied when needed, with protection for colored fills.",
+        exposure["reason"],
+        gamma=gamma,
+        gamma_bounds=[0.95, 1.0],
+        estimate=exposure,
+        spatial_processing=False,
+        description=f"Global automatic exposure only: gamma={gamma:.4f}. The same mild pointwise lookup table is used everywhere and for every color channel. Texture, chart structure and visible shadows are retained; no local shadow removal or background reconstruction.",
     )
-    lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
-    lum = lab[..., 0]
-    p5, p95 = np.percentile(lum[valid], [5, 95])
-    gamma = 1.0
-    contrast = False
-    # Select ONE tonal operation, rather than stacking Retinex/gamma/CLAHE.
-    if page["found"] and not illumination:
-        median_bg = float(np.median(bg_values))
-        if median_bg < 145 and median_bg > 20:
-            gamma = float(np.clip(np.log(0.75) / np.log(median_bg / 255.0), 0.65, 1.0))
-        elif p95 - p5 < 100 and p95 - p5 > 15:
-            contrast = True
-        if gamma != 1.0 or contrast:
-            im = adjust_tone(im, valid, gamma=gamma, clahe=contrast)
     stage(
         "tone",
         im,
-        gamma != 1.0 or contrast,
-        "One of gamma/CLAHE; skipped after illumination correction",
-        gamma=gamma,
-        clahe=contrast,
-        description=f"Gamma={gamma:.3f}; CLAHE={'yes' if contrast else 'no'}. Tone adjustment is not stacked after illumination correction.",
+        False,
+        "Additional tone adjustment disabled to preserve chart detail",
+        gamma=1.0,
+        clahe=False,
+        description="No additional gamma, CLAHE or local contrast adjustment is applied after the automatic exposure assessment.",
     )
     gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
     # Conservative unsharp, masked by intensity difference; never claim deconvolution.
