@@ -120,9 +120,7 @@ def test_crop_control_uses_the_same_accepted_corners(photo):
         lambda im, mask: scan.adjust_tone(im, mask, gamma=0.8),
         lambda im, mask: scan.adjust_tone(im, mask, clahe=True),
         lambda im, mask: scan.unsharp_luminance(im, mask),
-        lambda im, mask: scan.normalize_illumination(
-            im, mask, np.full(im.shape[:2], 150, np.float32), 220
-        ),
+        lambda im, mask: scan.normalize_illumination(im, mask, 0.95),
     ],
 )
 def test_photometry_preserves_pixels_outside_page_support(operation):
@@ -217,3 +215,23 @@ def test_boundary_patch_rejects_unsupported_contour():
     result, info, mask = scan.boundary_dewarp(image, image, np.eye(3), [[0, 0], [99, 0], [99, 99]])
     assert not info["applied"] and mask is None
     assert np.array_equal(result, image)
+
+
+def test_illumination_uses_same_global_mapping_for_identical_chart_pixels():
+    image = np.full((80, 100, 3), [65, 120, 190], np.uint8)
+    image[:40, :50] = [20, 40, 80]
+    image[0, 0] = [0, 128, 255]
+    mask = np.ones(image.shape[:2], bool)
+    output = scan.normalize_illumination(image, mask, 0.95)
+    lut = np.rint(255 * (np.arange(256) / 255) ** 0.95).astype(np.uint8)
+    assert np.array_equal(output, lut[image])
+    assert np.array_equal(output[5, 60], output[70, 10])
+    assert output[0, 0, 0] == 0 and output[0, 0, 2] == 255
+    assert np.array_equal(scan.normalize_illumination(image, mask, 1.0), image)
+
+
+def test_exposure_skips_bright_pages_and_unsupported_color_fields():
+    for color in ([240, 240, 240], [20, 40, 180]):
+        image = np.full((100, 100, 3), color, np.uint8)
+        gamma, _ = scan.exposure_gamma(image, np.ones((100, 100), bool))
+        assert gamma == 1.0
