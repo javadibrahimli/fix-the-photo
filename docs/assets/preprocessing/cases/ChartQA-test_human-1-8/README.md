@@ -64,19 +64,19 @@ Estimated noise sigma=0.00; threshold=2.00. Bilateral filtering is applied only 
 
 ### Shadow and illumination correction — skipped / no change needed
 
-Estimated background spread=15.0. Bounded illumination gain is applied when needed, with protection for colored fills.
+Global automatic exposure only: gamma=1.0000. The same mild pointwise lookup table is used everywhere and for every color channel. Texture, chart structure and visible shadows are retained; no local shadow removal or background reconstruction.
 
 ![Shadow and illumination correction: before and after](steps/08_illumination.jpg)
 
-### Brightness or local contrast adjustment — applied
+### Brightness or local contrast adjustment — skipped / no change needed
 
-Gamma=1.000; CLAHE=yes. Tone adjustment is not stacked after illumination correction.
+No additional gamma, CLAHE or local contrast adjustment is applied after the automatic exposure assessment.
 
 ![Brightness or local contrast adjustment: before and after](steps/09_tone.jpg)
 
 ### Conservative sharpening — skipped / no change needed
 
-Laplacian variance=864.7. Thresholded unsharp is used only for moderate blur and low noise.
+Laplacian variance=618.3. Thresholded unsharp is used only for moderate blur and low noise.
 
 ![Conservative sharpening: before and after](steps/10_sharpen.jpg)
 

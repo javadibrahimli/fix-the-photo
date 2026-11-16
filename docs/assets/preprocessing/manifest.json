@@ -4,7 +4,7 @@
   "source_resolution": "provided original-resolution photos",
   "implementation": {
     "file": "src/document_preprocessing.py",
-    "sha256": "b110c0ef99f905619d09373eb25ca8154073ae95d7b09e64577d8ab09592955d"
+    "sha256": "f31905b0e1b1ecea16d860d36d9fcf56285c57c6605e8be1443cf24b3041182d"
   },
   "settings": {
     "orientation": "auto",
@@ -70,7 +70,6 @@
         "deskew",
         "background",
         "dewarp",
-        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -120,7 +119,6 @@
         "deskew",
         "background",
         "dewarp",
-        "illumination",
         "grayscale",
         "sauvola"
       ],
@@ -146,7 +144,6 @@
         "deskew",
         "background",
         "dewarp",
-        "tone",
         "grayscale",
         "sauvola"
       ],
@@ -271,7 +268,6 @@
         "deskew",
         "background",
         "dewarp",
-        "illumination",
         "grayscale",
         "sauvola"
       ],

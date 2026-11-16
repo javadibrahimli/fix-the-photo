@@ -13180,18 +13180,21 @@
       "title": "Shadow and illumination correction",
       "applied": false,
       "visualization": false,
-      "reason": "Close/median background division on Lab-L; bounded gain",
-      "description": "Estimated background spread=13.0. Bounded illumination gain is applied when needed, with protection for colored fills.",
+      "reason": "exposure_sufficient",
+      "description": "Global automatic exposure only: gamma=1.0000. The same mild pointwise lookup table is used everywhere and for every color channel. Texture, chart structure and visible shadows are retained; no local shadow removal or background reconstruction.",
       "parameters": {
-        "background_spread": 13.0,
-        "target": 253.0,
-        "gain_bounds": [
-          0.85,
-          1.7
+        "gamma": 1.0,
+        "gamma_bounds": [
+          0.95,
+          1.0
         ],
-        "work_side": 600,
-        "kernel": 25,
-        "foreground_protection": "relative_luminance_and_saturation"
+        "estimate": {
+          "reason": "exposure_sufficient",
+          "sample_pixels": 700144,
+          "paper_reference": 242.0,
+          "target": 225
+        },
+        "spatial_processing": false
       },
       "input_size_wh": [
         1173,
@@ -13208,8 +13211,8 @@
       "title": "Brightness or local contrast adjustment",
       "applied": false,
       "visualization": false,
-      "reason": "One of gamma/CLAHE; skipped after illumination correction",
-      "description": "Gamma=1.000; CLAHE=no. Tone adjustment is not stacked after illumination correction.",
+      "reason": "Additional tone adjustment disabled to preserve chart detail",
+      "description": "No additional gamma, CLAHE or local contrast adjustment is applied after the automatic exposure assessment.",
       "parameters": {
         "gamma": 1.0,
         "clahe": false

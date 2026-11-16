@@ -257,6 +257,8 @@ classical. See the [Git workflow](docs/GIT_WORKFLOW.md) for branch-specific upda
 
 ## Ten real phone-photo preprocessing tests
 
+Illumination uses only a mild automatic global exposure adjustment. It retains chart texture and local shadows; spatial shadow removal and additional local contrast adjustment are disabled.
+
 All ten photos have accepted page boundaries and perspective correction in this run. Boundary flattening was applied to 8/10 photos; the remaining fits were rejected by the distortion checks. Accepted detections still require visual inspection.
 
 The current prototype detects page boundaries, corrects perspective and reading direction,
