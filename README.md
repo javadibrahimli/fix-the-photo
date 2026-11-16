@@ -255,6 +255,57 @@ The color result is intended for Qwen; binary output is a separate text branch. 
 orientation mode uses installed Tesseract and is a hybrid variant. The `geometry` mode remains purely
 classical. See the [Git workflow](docs/GIT_WORKFLOW.md) for branch-specific update commands.
 
+## Ten real phone-photo preprocessing tests
+
+All ten photos have accepted page boundaries and perspective correction in this run. Boundary flattening was applied to 8/10 photos; the remaining fits were rejected by the distortion checks. Accepted detections still require visual inspection.
+
+The current prototype detects page boundaries, corrects perspective and reading direction,
+removes the surrounding background, and conditionally flattens smooth boundary curvature.
+Each example links to every algorithm's actual before/after view. Internal creases can remain;
+these visual tests do not establish corner accuracy or Qwen accuracy improvements.
+
+**ChartQA-test_human-1-0** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-0/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-0](docs/assets/preprocessing/cases/ChartQA-test_human-1-0/comparison.jpg)
+
+**ChartQA-test_human-1-2** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-2/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-2](docs/assets/preprocessing/cases/ChartQA-test_human-1-2/comparison.jpg)
+
+**ChartQA-test_human-1-4** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-4/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-4](docs/assets/preprocessing/cases/ChartQA-test_human-1-4/comparison.jpg)
+
+**ChartQA-test_human-1-6** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-6/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-6](docs/assets/preprocessing/cases/ChartQA-test_human-1-6/comparison.jpg)
+
+**ChartQA-test_human-1-8** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-8/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-8](docs/assets/preprocessing/cases/ChartQA-test_human-1-8/comparison.jpg)
+
+**ChartQA-test_human-1-10** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-10/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-10](docs/assets/preprocessing/cases/ChartQA-test_human-1-10/comparison.jpg)
+
+**ChartQA-test_human-1-12** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-12/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-12](docs/assets/preprocessing/cases/ChartQA-test_human-1-12/comparison.jpg)
+
+**ChartQA-test_human-1-14** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-14/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-14](docs/assets/preprocessing/cases/ChartQA-test_human-1-14/comparison.jpg)
+
+**ChartQA-test_human-1-16** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-16/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-16](docs/assets/preprocessing/cases/ChartQA-test_human-1-16/comparison.jpg)
+
+**ChartQA-test_human-1-18** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-18/README.md)
+
+![Raw photograph and final scan: ChartQA-test_human-1-18](docs/assets/preprocessing/cases/ChartQA-test_human-1-18/comparison.jpg)
+
+Photos: WildDoc / ChartQA (ByteDance, academic use). Original chart publishers: Our World in Data and Pew Research Center; individual credits and source hashes are in the [test gallery](docs/assets/preprocessing/README.md).
+
 ## Roadmap
 
 | Phase | Work | Status |

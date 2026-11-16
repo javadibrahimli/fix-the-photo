@@ -47,10 +47,12 @@ same real photograph; filters are not forced simply to make a visible difference
 | Stage | Algorithm and decision |
 |---|---|
 | Input | Apply EXIF orientation and decode an 8-bit color raster. |
-| Corners | Multi-threshold Canny and paper segmentation; validate four-sided proposals; refine with Welsch robust line fits. |
+| Corners | Multi-threshold Canny and low-saturation paper segmentation; check silhouette contrast, area and corner geometry. Curved silhouettes use hull proposals; straight edge proposals use Welsch refinement. A bounded 500-pixel, three-iteration color graph-cut refines the silhouette to retain shadowed paper. |
 | Perspective | Map supported corners to a rectangle with a homography; otherwise preserve the unverified page. |
 | Reading direction | Optional installed Tesseract OSD and four-rotation readability comparison; accept sufficient evidence or retain uncertainty. |
 | Deskew | Character-component projection energy with Hough verification; reject conflicting estimates. |
+| Background removal | Mask pixels outside the detected paper silhouette to white after perspective and orientation. |
+| Curved boundary | Fit four anchored cubic boundary offsets and use a Coons patch inverse remap. Require bounded displacement, consistent fits, source bounds and a positive sampled Jacobian. |
 | Denoising | Estimate weak-gradient noise and apply bilateral filtering only when warranted. |
 | Illumination | Estimate background by closing/median filtering; apply bounded Lab-L gain with color protection. |
 | Tone | Select gamma or mild CLAHE when needed; avoid stacking it after illumination correction. |
@@ -58,7 +60,7 @@ same real photograph; filters are not forced simply to make a visible difference
 | Grayscale | Create a separate text branch while retaining the final color image. |
 | Sauvola | Local mean/std thresholding for the separate binary text output. |
 
-Every case records the applied/skipped state, parameters, dimensions and transformation matrix.
+Every case records the applied/skipped state, parameters and dimensions. Planar results include a transformation matrix. Nonlinear results set that matrix to null and record the inverse planar matrix, normalized boundary coefficients and output dimensions needed to reconstruct the remap.
 The corner overlay is an annotation only and is never passed into the following image operation.
 The all-steps panel preserves the actual sequence of processing results.
 
@@ -87,7 +89,7 @@ formulas. They are not presented as photo examples in the repository documentati
 
 The ten photos are a **visual test set, not a labeled accuracy benchmark**. No Qwen accuracy gain,
 real corner accuracy, calibrated direction accuracy or commercial scanner comparison is claimed.
-A single homography cannot flatten folded paper. A skipped perspective stage means that the boundary
+The boundary correction approximates smooth page curvature. It cannot reconstruct arbitrary internal creases, occluded letters or the physical page aspect ratio. Illumination normalization reduces uneven shading but does not repair geometric folds. A skipped perspective stage means that the boundary
 was not sufficiently supported; it is not a successful scan. Inspect the output and recorded reasons.
 
 ## Image provenance
@@ -96,6 +98,11 @@ Photos: **WildDoc, ByteDance, academic use**, through the ChartQA benchmark. Ori
 are **Our World in Data** and **Pew Research Center**, identified separately for each case; the original
 chart source labels remain visible in the previews. Source hashes identify the exact supplied files.
 The original-resolution source folder is unchanged. The committed images are documentation previews.
+
+Boundary correction follows the boundary-interpolation principle described by Tsoi and Brown in
+[Geometric and Shading Correction for Images of Printed Materials (CVPR 2004)](https://www.cse.yorku.ca/~mbrown/pdf/cvpr04_tsoi.PDF).
+This implementation uses a lightweight polynomial Coons approximation, rather than reproducing their full surface model.
+It is not a claim of state-of-the-art performance.
 
 Method references: [OpenCV transforms](https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html),
 [robust line fitting](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html),
