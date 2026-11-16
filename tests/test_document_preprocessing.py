@@ -169,3 +169,51 @@ def test_gallery_rejects_any_selection_except_the_ten_preview_photos(tmp_path, n
         scan.generate_examples(output, assets=assets, source=source, orientation="geometry")
     assert not output.exists()
     assert not assets.exists()
+
+
+def test_boundary_patch_preserves_planar_page():
+    image = np.full((400, 500, 3), 180, np.uint8)
+    t = np.linspace(0, 1, 80)
+    contour = np.concatenate(
+        [
+            np.column_stack([499 * t, 0 * t]),
+            np.column_stack([499 + 0 * t, 399 * t]),
+            np.column_stack([499 * (1 - t), 399 + 0 * t]),
+            np.column_stack([0 * t, 399 * (1 - t)]),
+        ]
+    )
+    result, info, mask = scan.boundary_dewarp(image, image, np.eye(3), contour.tolist())
+    assert not info["applied"]
+    assert info["reason"] == "approximately_planar_boundary"
+    assert mask is None
+    assert np.array_equal(result, image)
+
+
+def test_boundary_patch_follows_known_bowed_top():
+    # Analytic curved boundary; vertical intensity ramp reveals remap coordinates.
+    height, width = 400, 500
+    image = np.repeat(np.arange(height, dtype=np.float32)[:, None], width, axis=1)
+    image = np.repeat((image / 2).astype(np.uint8)[..., None], 3, axis=2)
+    t = np.linspace(0, 1, 150)
+    contour = np.concatenate(
+        [
+            np.column_stack([499 * t, 399 * 0.20 * t * (1 - t)]),
+            np.column_stack([499 + 0 * t, 399 * t]),
+            np.column_stack([499 * (1 - t), 399 + 0 * t]),
+            np.column_stack([0 * t, 399 * (1 - t)]),
+        ]
+    )
+    result, info, valid = scan.boundary_dewarp(image, image, np.eye(3), contour.tolist())
+    assert info["applied"], info
+    assert info["minimum_sampled_jacobian"] > 0.35
+    assert valid[2:-2, 2:-2].all()
+    assert valid.mean() > 0.995
+    assert abs(int(result[0, width // 2, 0]) - 10) <= 2
+    assert np.array_equal(result[-1], image[-1])
+
+
+def test_boundary_patch_rejects_unsupported_contour():
+    image = np.full((100, 100, 3), 255, np.uint8)
+    result, info, mask = scan.boundary_dewarp(image, image, np.eye(3), [[0, 0], [99, 0], [99, 99]])
+    assert not info["applied"] and mask is None
+    assert np.array_equal(result, image)
