@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 license = { text = "GPL-3.0-only" }
 
 [tool.setuptools]
-packages = ["bbl", "bbl.preprocess", "src"]
+packages = ["bbl", "bbl.preprocess"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
