@@ -34,10 +34,9 @@
 
 > **Project status**
 >
-> This project has just started. The evaluation harness and the baseline measurements are complete and
-> verified. An executable [document preprocessing prototype](docs/preprocessing.md) and illustrated
-> algorithm examples are available. Evaluation of the corrections with the frozen VLM and annotated
-> corner measurements remain pending. Sections marked *planned* describe work that has not been done yet.
+> The evaluation harness and the baseline measurements are complete and verified. The corrections are
+> implemented and measured on their own (orientation and page detection, see [Corrections](#corrections)); their
+> effect on the model has not been measured yet. Sections marked *planned* describe work that has not been done yet.
 
 ## The problem
 
@@ -223,7 +222,7 @@ flowchart LR
 | Page detection | Gaussian smoothing, Canny edges, morphological closing, contour and polygon approximation; colour-based paper segmentation as a fallback |
 | Sanity checks | Convexity, area share, corner angles; otherwise the photo is left unchanged |
 | Perspective warp | Homography to an upright page, either A4 proportions or the aspect ratio of the detected quadrilateral |
-| Orientation | Dominant text and axis-line directions (Hough transform, projection profiles) |
+| Orientation | Text-line axis and the baseline asymmetry of glyphs (connected components): bottoms of letters align, tops do not |
 
 > **Why a crop-only control**
 >
@@ -231,82 +230,39 @@ flowchart LR
 > rectification result is therefore compared with a **crop-only control** that cuts the same region without
 > correcting perspective. This separates the effect of geometry from the effect of zoom (RQ2).
 
-## Document preprocessing prototype
+## Corrections
 
-The complete implementation for review and grading is in
-[`src/document_preprocessing.py`](src/document_preprocessing.py). Separate functions implement page
-detection, corner refinement, perspective correction, reading orientation, deskew and conditional enhancement.
+<div align="center">
 
-The documented visual test set is the **10 real phone photographs in `WildDoc_preview`**.
-[View all ten inputs and their processed results](docs/assets/preprocessing/README.md), or read the
-[algorithm walkthrough](docs/preprocessing.md). Every case includes actual before/after views at each
-step, an all-steps panel, color and binary outputs, and an execution record. Applied and skipped steps
-are reported separately. Synthetic images are not used in this documentation gallery.
+<img src="docs/assets/scan_example.jpg" width="640" alt="Three phone photos, the perspective-corrected page, and the page after orientation correction">
 
-```bash
-python -m pip install -r requirements-preprocess.txt
-python src/document_preprocessing.py --demo \
-  --input ../WildDoc-Datasets/WildDoc_preview \
-  --output results/preprocessing_preview/preview_10 \
-  --assets docs/assets/preprocessing --orientation auto
-```
+<sub>Development photos (not in the evaluation subset). Left to right: the photo as the model receives it,
+<code>rectify</code>, and <code>rectify+orient</code>.</sub>
 
-The color result is intended for Qwen; binary output is a separate text branch. The optional `auto`
-orientation mode uses installed Tesseract and is a hybrid variant. The `geometry` mode remains purely
-classical. See the [Git workflow](docs/GIT_WORKFLOW.md) for branch-specific update commands.
+</div>
 
-## Ten real phone-photo preprocessing tests
+Each correction isolates one effect, so that a change in accuracy can be attributed to it. Corrections chain with
+`+` (for example `rectify+orient`) and leave a photo unchanged when their evidence is weak.
 
-Illumination uses only a mild automatic global exposure adjustment. It retains chart texture and local shadows; spatial shadow removal and additional local contrast adjustment are disabled.
+| Name | What it does |
+|:---|:---|
+| `crop` | Cuts the box around the detected page, no warp. Control for the zoom effect of rectification. |
+| `rectify` | Warps the detected page quadrilateral to a rectangle (perspective only). |
+| `rectify_a4` | As `rectify`, snapped to the A4 ratio when the page looks like a full sheet. |
+| `orient` | Turns the image by a quarter turn so that text is upright, from glyph geometry alone. |
+| `scan` | The full classical pipeline: geometry, orientation, deskew, boundary flattening, conditional photometry. |
+| `scan_ocr` | As `scan`, but may ask an installed Tesseract for the reading direction (not purely classical). |
 
-All ten photos have accepted page boundaries and perspective correction in this run. Boundary flattening was applied to 8/10 photos; the remaining fits were rejected by the distortion checks. Accepted detections still require visual inspection.
+How well the parts work on their own, measured before any model run:
 
-The current prototype detects page boundaries, corrects perspective and reading direction,
-removes the surrounding background, and conditionally flattens smooth boundary curvature.
-Each example links to every algorithm's actual before/after view. Internal creases can remain;
-these visual tests do not establish corner accuracy or Qwen accuracy improvements.
+| Part | Test data | Result |
+|:---|:---|:---|
+| Orientation | 400 clean dev images, each turned by 0, 90, 180, 270 degrees | 89.5% corrected, **0% wrong**, rest left unchanged |
+| Orientation | 296 real dev photos after `rectify`, reference from SIFT registration | 53.0% corrected, 3.4% wrong, rest left unchanged |
+| Page detection | 150 held-out photos with hand-labelled corners (Roboflow) | 72.7% accepted; 36% of the accepted pages are wrong, mostly too large |
 
-**ChartQA-test_human-1-0** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-0/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-0](docs/assets/preprocessing/cases/ChartQA-test_human-1-0/comparison.jpg)
-
-**ChartQA-test_human-1-2** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-2/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-2](docs/assets/preprocessing/cases/ChartQA-test_human-1-2/comparison.jpg)
-
-**ChartQA-test_human-1-4** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-4/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-4](docs/assets/preprocessing/cases/ChartQA-test_human-1-4/comparison.jpg)
-
-**ChartQA-test_human-1-6** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-6/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-6](docs/assets/preprocessing/cases/ChartQA-test_human-1-6/comparison.jpg)
-
-**ChartQA-test_human-1-8** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-8/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-8](docs/assets/preprocessing/cases/ChartQA-test_human-1-8/comparison.jpg)
-
-**ChartQA-test_human-1-10** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-10/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-10](docs/assets/preprocessing/cases/ChartQA-test_human-1-10/comparison.jpg)
-
-**ChartQA-test_human-1-12** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-12/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-12](docs/assets/preprocessing/cases/ChartQA-test_human-1-12/comparison.jpg)
-
-**ChartQA-test_human-1-14** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-14/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-14](docs/assets/preprocessing/cases/ChartQA-test_human-1-14/comparison.jpg)
-
-**ChartQA-test_human-1-16** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-16/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-16](docs/assets/preprocessing/cases/ChartQA-test_human-1-16/comparison.jpg)
-
-**ChartQA-test_human-1-18** · [All preprocessing steps](docs/assets/preprocessing/cases/ChartQA-test_human-1-18/README.md)
-
-![Raw photograph and final scan: ChartQA-test_human-1-18](docs/assets/preprocessing/cases/ChartQA-test_human-1-18/comparison.jpg)
-
-Photos: WildDoc / ChartQA (ByteDance, academic use). Original chart publishers: Our World in Data and Pew Research Center; individual credits and source hashes are in the [test gallery](docs/assets/preprocessing/README.md).
+The algorithms, the reference geometry and all measurement scripts are described in
+[docs/preprocessing.md](docs/preprocessing.md).
 
 ## Roadmap
 
@@ -314,8 +270,8 @@ Photos: WildDoc / ChartQA (ByteDance, academic use). Original chart publishers: 
 |:---:|:---|:---:|
 | **1** | Project scaffold, data pipeline, fixed 2,000-photo subset | ![done](https://img.shields.io/badge/-done-2ea44f?style=flat-square) |
 | **2** | Evaluation harness, official scoring, statistics; baseline runs | ![done](https://img.shields.io/badge/-done-2ea44f?style=flat-square) |
-| **3** | [Rectification prototype](docs/preprocessing.md): page detection, warp, orientation | ![prototype](https://img.shields.io/badge/-prototype-blue?style=flat-square) |
-| **4** | Visual inspection tool and hand-annotated page corners | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
+| **3** | [Corrections](docs/preprocessing.md): page detection, warp, orientation, crop control | ![in progress](https://img.shields.io/badge/-in%20progress-dbab09?style=flat-square) |
+| **4** | Reference geometry from SIFT registration, labelled corners, visual inspection tool | ![in progress](https://img.shields.io/badge/-in%20progress-dbab09?style=flat-square) |
 | **5** | Main experiments: crop-only, rectify (A4 and page aspect), orientation | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
 | **6** | Failure analysis and comparison with Adobe Scan | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
 | **7** | Second model (InternVL3.5-8B) | ![optional](https://img.shields.io/badge/-optional-lightgrey?style=flat-square) |
@@ -358,6 +314,20 @@ measurement itself can be trusted.
 > predictions score 63.5 on it against 66.3 overall), this explains the gap to the paper. We report both the
 > official score and a format-robust score, so that a correction that improves reading can be told apart from one
 > that only changes the answer format.
+
+> **Finding: more than half of the photos are rotated, and rotation explains most of the drop**
+>
+> Registering every photo to its clean image (SIFT features, RANSAC homography; valid for 1,496 of the 2,000
+> photos) shows that **55% of the photos are not upright**: turned by 90, 180 or 270 degrees, with no EXIF tag
+> to undo it. The model reads upright photos far better:
+>
+> | Format-robust accuracy | Upright | Rotated | of which 180 degrees |
+> |:---|:---:|:---:|:---:|
+> | ChartQA | 83.7 | 56.9 | 48.6 |
+> | TableVQA | 73.4 | 50.6 | 49.2 |
+>
+> On upright photos ChartQA loses 8 points against the clean images (91.7); on rotated photos it loses 35. This is a
+> correlation: whether turning the photos back recovers the accuracy is the first experiment to run.
 
 > **Dataset issue: duplicate ChartQA captures**
 >
@@ -413,7 +383,7 @@ Each correction is reported against the uncorrected photos (`raw`) with:
 | Gap recovery | `(Acc_corrected - Acc_raw) / (Acc_clean - Acc_raw)`: share of the photo-induced loss that is recovered |
 | Harm rate | Share of photos answered correctly before the correction and wrongly after it |
 | McNemar's test | Significance of the paired per-photo changes |
-| Corner error | Distance between detected and hand-annotated page corners *(planned)* |
+| Corner error | Distance between detected and hand-labelled page corners, as % of the image diagonal |
 | Run time | Milliseconds per image |
 
 </details>
