@@ -33,11 +33,17 @@ def load_index() -> pd.DataFrame:
     return df
 
 
-def make_subset(groups_per_stratum: dict, seed: int = 0) -> pd.DataFrame:
-    """Sample whole question groups (all 4 captures) per (bench, subset) stratum."""
+def make_subset(groups_per_stratum: dict, seed: int = 0, exclude: set | None = None) -> pd.DataFrame:
+    """Sample whole question groups (all 4 captures) per (bench, subset) stratum.
+
+    `exclude` removes question groups first, e.g. the evaluation subset when
+    drawing a development subset, so that the two never share a question.
+    """
     idx = load_index()
     complete = idx.groupby("group")["capture"].nunique().loc[lambda s: s == 4].index
     idx = idx[idx["group"].isin(complete)]
+    if exclude:
+        idx = idx[~idx["group"].isin(exclude)]
     picked = []
     for stratum, n in groups_per_stratum.items():
         bench, subset = stratum.split("/")
