@@ -1,18 +1,20 @@
-"""Geometry, safe fallback and RGB compatibility; no model or dataset required."""
+"""Scan corrections: geometry, orientation, safe fallback; no model or dataset required."""
 
+import json
 from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import pytest
 
-from bbl.preprocess import apply_pipeline
-from src import document_preprocessing as scan
+from bbl.preprocess import apply_pipeline, scan
+from bbl.preprocess.synthetic import create_demo_page
+from scripts import scan_demo
 
 
 @pytest.fixture(scope="module")
 def photo():
-    page = scan.create_demo_page()
+    page = create_demo_page()
     source = np.float32([[0, 0], [649, 0], [649, 899], [0, 899]])
     corners = np.float32([[80, 60], [705, 105], [750, 1000], [35, 1020]])
     matrix = cv2.getPerspectiveTransform(source, corners)
@@ -21,7 +23,7 @@ def photo():
 
 
 def test_embedded_mathematical_checks(tmp_path):
-    assert scan.self_test(tmp_path) == 0
+    assert scan_demo.self_test(tmp_path) == 0
     assert (tmp_path / "self_test.json").exists()
 
 
@@ -37,7 +39,7 @@ def test_detected_corners_and_homography(photo):
     assert np.allclose(mapped, [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], atol=0.01)
 
 
-@pytest.mark.parametrize("pipeline", ["scan", "scan_crop", "scan_reading"])
+@pytest.mark.parametrize("pipeline", ["scan", "scan_ocr", "crop", "rectify", "rectify_a4", "orient"])
 def test_unsupported_color_image_is_preserved(pipeline, monkeypatch):
     def unexpected_subprocess(*args, **kwargs):
         raise AssertionError("No external reader is needed on an empty image")
@@ -59,7 +61,7 @@ def test_rgb_api_matches_file_pipeline(photo, tmp_path):
     options = SimpleNamespace(
         max_side=1800, rotate=None, orientation="geometry", osd_min_confidence=15.0
     )
-    report = scan.process(path, tmp_path / "output", options)
+    report = scan_demo.process(path, tmp_path / "output", options)
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     info = {}
     result = scan.preprocess_rgb(rgb, info, max_side=1800)
@@ -80,10 +82,11 @@ def test_geometry_mode_never_calls_an_external_reader(photo, monkeypatch):
     image, _ = photo
     result, info = apply_pipeline(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), "scan")
     assert result.dtype == np.uint8 and result.ndim == 3
-    assert info["scan"]["page_detection"]["found"]
+    assert info["scan"]["page"]["found"]
 
 
 def test_ambiguous_text_axis_does_not_guess_a_half_turn(monkeypatch):
+    monkeypatch.setattr(scan, "text_direction", lambda *_: dict(used=0, score=0.0, accepted=False, reason="weak"))
     monkeypatch.setattr(
         scan,
         "axis_orientation",
@@ -107,7 +110,7 @@ def test_crop_control_uses_the_same_accepted_corners(photo):
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     info = {}
     cropped = scan.crop_rgb(rgb, info)
-    assert info["page_detection"]["found"]
+    assert info["page"]["found"]
     x0, y0, x1, y1 = info["crop_xyxy"]
     assert np.array_equal(cropped, rgb[y0:y1, x0:x1])
     assert cropped.shape[0] < rgb.shape[0] and cropped.shape[1] < rgb.shape[1]
@@ -146,27 +149,6 @@ def test_bilateral_reduces_noise_on_flat_paper():
 def test_rgb_api_rejects_invalid_encodings(invalid):
     with pytest.raises(ValueError, match="RGB uint8"):
         scan.preprocess_rgb(invalid)
-
-
-@pytest.mark.parametrize(
-    "names",
-    [
-        ["ChartQA-test_human-1-0.jpg"],
-        [f"ChartQA-test_human-1-{i}.jpg" for i in range(10)],
-        [f"ChartQA-test_human-1-{i}.jpg" for i in range(0, 18, 2)] + ["unrelated.jpg"],
-    ],
-)
-def test_gallery_rejects_any_selection_except_the_ten_preview_photos(tmp_path, names):
-    source = tmp_path / "source"
-    source.mkdir()
-    for name in names:
-        (source / name).write_bytes(b"selection must be checked before decoding")
-    output = tmp_path / "output"
-    assets = tmp_path / "assets"
-    with pytest.raises(ValueError, match="Expected the ten"):
-        scan.generate_examples(output, assets=assets, source=source, orientation="geometry")
-    assert not output.exists()
-    assert not assets.exists()
 
 
 def test_boundary_patch_preserves_planar_page():
@@ -235,3 +217,81 @@ def test_exposure_skips_bright_pages_and_unsupported_color_fields():
         image = np.full((100, 100, 3), color, np.uint8)
         gamma, _ = scan.exposure_gamma(image, np.ones((100, 100), bool))
         assert gamma == 1.0
+
+
+def test_logged_info_is_compact(photo):
+    image, _ = photo
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    for pipeline in ["scan", "crop", "rectify", "rectify_a4", "orient", "rectify+orient"]:
+        _, info = apply_pipeline(rgb, pipeline)
+        assert len(json.dumps(info)) < 2000, pipeline
+
+
+def test_rectify_restores_the_page_rectangle(photo):
+    image, corners = photo
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    info = {}
+    out = scan.rectify_rgb(rgb, info)
+    assert info["aspect"] == "quad"
+    # The synthetic page is 650 x 900; the warp must recover roughly that shape.
+    assert abs(out.shape[1] / out.shape[0] - 650 / 900) < 0.05
+    page = create_demo_page()
+    restored = cv2.resize(cv2.cvtColor(out, cv2.COLOR_RGB2BGR), (650, 900))
+    assert np.mean(np.abs(restored.astype(float) - page)) < 20
+
+
+def test_rectify_a4_snaps_sheets_but_not_strips(photo):
+    image, _ = photo
+    info = {}
+    out = scan.rectify_rgb(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), info, aspect="a4")
+    assert info["aspect"] == "a4"
+    assert abs(out.shape[0] / out.shape[1] - 2 ** 0.5) < 0.01
+    strip = np.full((240, 900, 3), 245, np.uint8)
+    for y in range(40, 220, 30):
+        cv2.putText(strip, "Revenue 2019 2020 2021 total", (30, y), 0, 0.7, (30, 30, 30), 2)
+    source = np.float32([[0, 0], [899, 0], [899, 239], [0, 239]])
+    quad = np.float32([[60, 80], [930, 120], [920, 380], [50, 330]])
+    photo_strip = cv2.warpPerspective(
+        strip, cv2.getPerspectiveTransform(source, quad), (1000, 460), borderValue=(40, 55, 65)
+    )
+    info = {}
+    scan.rectify_rgb(cv2.cvtColor(photo_strip, cv2.COLOR_BGR2RGB), info, aspect="a4")
+    if info["page"]["found"]:
+        assert info["aspect"] == "quad"
+
+
+@pytest.mark.parametrize("turn", [0, 90, 180, 270])
+def test_orientation_undoes_quarter_turns(turn):
+    page = create_demo_page()
+    rotated, _ = scan.quarter_turn(page, turn)
+    result = scan.classical_orientation(rotated)
+    assert result["resolved"]
+    assert (result["clockwise"] + turn) % 360 == 0
+    info = {}
+    fixed = scan.orient_rgb(cv2.cvtColor(rotated, cv2.COLOR_BGR2RGB), info)
+    assert np.array_equal(cv2.cvtColor(fixed, cv2.COLOR_RGB2BGR), page)
+
+
+def test_orientation_abstains_without_text():
+    blank = np.full((400, 300, 3), 250, np.uint8)
+    cv2.rectangle(blank, (50, 80), (250, 300), (200, 120, 40), -1)
+    result = scan.classical_orientation(blank)
+    assert not result["resolved"] and result["clockwise"] == 0
+
+
+def test_direction_score_flips_with_a_half_turn():
+    page = create_demo_page()
+    up = scan.text_direction(page)["score"]
+    down = scan.text_direction(scan.quarter_turn(page, 180)[0])["score"]
+    assert up > 0.2 and abs(up + down) < 0.05
+
+
+def test_corrections_chain_in_order(photo):
+    image, _ = photo
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    turned, _ = scan.quarter_turn(rgb, 90)
+    out, info = apply_pipeline(turned, "rectify+orient")
+    assert set(info) == {"rectify", "orient"}
+    assert info["rectify"]["page"]["found"]
+    assert info["orient"]["orientation"]["clockwise"] == 270
+    assert out.shape[0] > out.shape[1]  # portrait page upright again

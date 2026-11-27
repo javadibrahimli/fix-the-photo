@@ -1,32 +1,24 @@
-#!/usr/bin/env python3
-"""Classical document preprocessing with per-stage before/after illustrations.
+"""Classical document scanning: page detection, perspective, orientation, enhancement.
 
-Run from the repository root:
-    python src/document_preprocessing.py --demo --input /path/to/WildDoc_preview
-    python src/document_preprocessing.py --input docs/assets/preprocessing/inputs
-    python src/document_preprocessing.py --self-test
+Author of the algorithms: Deniz Karhan. Everything here is classical image
+processing (OpenCV / NumPy); no learned model is used. The optional Tesseract
+reader in `reading_orientation(mode="auto")` is the only exception and is kept
+out of the purely classical corrections.
 
-The default geometry mode needs only NumPy, OpenCV and Pillow. Optional auto
-orientation uses an already installed Tesseract; nothing is downloaded.
+Corrections registered for the evaluation harness live in
+bbl/preprocess/document_scan.py; scripts/scan_demo.py renders per-stage
+before/after panels for visual inspection.
 """
 
 from __future__ import annotations
 
-import argparse
 import csv
-import hashlib
-import html
-import json
 import math
 import os
-import platform
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
-import textwrap
-import time
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -34,12 +26,6 @@ from typing import Any
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
-
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT = ROOT / "docs/assets/preprocessing/inputs"
-DEFAULT_OUTPUT = ROOT / "results/preprocessing_preview"
-EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp"}
 
 
 def u8(a: np.ndarray) -> np.ndarray:
@@ -60,28 +46,6 @@ def write(path: Path, im: np.ndarray) -> None:
         raise OSError(f"Cannot write {path}")
 
 
-def save_json(path: Path, obj: Any) -> None:
-    path.write_text(
-        json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
-    )
-
-
-def read(path: Path) -> tuple[np.ndarray, int]:
-    # EXIF is applied BEFORE corner detection. JSON coordinates refer to this raster.
-    with Image.open(path) as src:
-        if src.width * src.height > 45_000_000:
-            raise ValueError("Input exceeds 45 megapixels")
-        exif = int(src.getexif().get(274, 1))
-        oriented = ImageOps.exif_transpose(src)
-        if oriented.mode in ("RGBA", "LA") or "transparency" in oriented.info:
-            rgba = oriented.convert("RGBA")
-            bg = Image.new("RGBA", rgba.size, "white")
-            oriented = Image.alpha_composite(bg, rgba)
-        im = cv2.cvtColor(np.asarray(oriented.convert("RGB")), cv2.COLOR_RGB2BGR)
-    if min(im.shape[:2]) < 32:
-        raise ValueError("Input shorter side must be >=32 pixels")
-    return im, exif
-
 
 def order_quad(points: np.ndarray) -> np.ndarray:
     q = np.asarray(points, np.float32).reshape(4, 2)
@@ -91,6 +55,16 @@ def order_quad(points: np.ndarray) -> np.ndarray:
     if (q[1, 0] - q[0, 0]) * (q[2, 1] - q[1, 1]) - (q[1, 1] - q[0, 1]) * (q[2, 0] - q[1, 0]) < 0:
         q = q[[0, 3, 2, 1]]
     return q.copy()
+
+
+# Candidate page quadrilaterals are ranked by a weighted sum of these features
+# (each roughly in [0, 1]); the best one is accepted above PAGE_ACCEPT_SCORE unless
+# a distinct runner-up is within PAGE_AMBIGUITY_MARGIN. Weights are tuned on the
+# train split of the Roboflow corner labels (scripts/eval_corners.py), never on WildDoc.
+PAGE_SCORE_WEIGHTS = dict(support=0.48, contrast=0.27, area=0.25, border=-0.15, paper=0.0)
+PAGE_ACCEPT_SCORE = 0.64
+PAGE_AMBIGUITY_MARGIN = 0.035
+CANDIDATE_LOG: list | None = None  # set to [] to record every candidate (tuning only)
 
 
 def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
@@ -118,6 +92,8 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         paper = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
         sources.append((paper, f"paper_{threshold:.1f}"))
     distance = cv2.distanceTransform((edges == 0).astype(np.uint8), cv2.DIST_L2, 3)
+    # Paper-like pixels (bright, unsaturated) for the inner-band check of each side.
+    paper_like = (gray > max(65.0, otsu * 0.9)) & (hsv[..., 1] < 65)
     candidates = []
     seen = set()
     for binary, method in sources:
@@ -171,7 +147,7 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                         )
                     if min(angles) < 28 or max(angles) > 152:
                         continue
-                    support, contrast = [], []
+                    support, contrast, paper_band = [], [], []
                     center = q.mean(axis=0)
                     for a, b in zip(q, np.roll(q, -1, axis=0)):
                         xy = a + (b - a) * np.linspace(0.05, 0.95, 100)[:, None]
@@ -185,6 +161,12 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                         )
                         normal = center - (a + b) / 2
                         normal /= max(np.linalg.norm(normal), 1e-6)
+                        # Just inside a true page edge there is paper; inside an edge
+                        # that belongs to the background (a table, a wall) there is not.
+                        band = np.rint(xy + normal * max(6, 0.03 * d)).astype(int)
+                        band[:, 0] = band[:, 0].clip(0, w - 1)
+                        band[:, 1] = band[:, 1].clip(0, h - 1)
+                        paper_band.append(float(np.mean(paper_like[band[:, 1], band[:, 0]])))
                         inner = np.rint(xy + normal * max(4, 0.015 * d)).astype(int)
                         outer = np.rint(xy - normal * max(4, 0.015 * d)).astype(int)
                         valid = (
@@ -229,17 +211,20 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                     border = np.mean(
                         (q[:, 0] < 3) | (q[:, 0] > w - 4) | (q[:, 1] < 3) | (q[:, 1] > h - 4)
                     )
-                    score = (
-                        0.48 * np.mean(support)
-                        + 0.27 * np.clip(np.median(contrast) / 65, 0, 1)
-                        + 0.25 * np.sqrt(area)
-                        - 0.15 * border
+                    features = dict(
+                        support=float(np.mean(support)),
+                        contrast=float(np.clip(np.median(contrast) / 65, 0, 1)),
+                        area=float(np.sqrt(area)),
+                        border=float(border),
+                        paper=float(min(paper_band)),
                     )
+                    score = sum(PAGE_SCORE_WEIGHTS[k] * v for k, v in features.items())
                     seen.add(key)
                     candidates.append(
                         dict(
                             corners=q.tolist(),
                             score=float(score),
+                            features=features,
                             method=method,
                             area_fraction=float(area),
                             boundary_p90_fraction=boundary_error,
@@ -250,6 +235,11 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                             ].tolist(),
                         )
                     )
+    if CANDIDATE_LOG is not None:
+        CANDIDATE_LOG.append(
+            dict(scale=[im.shape[1] / w, im.shape[0] / h], d=d,
+                 candidates=[dict(corners=c["corners"], features=c["features"]) for c in candidates])
+        )
     candidates.sort(key=lambda c: -c["score"])
     distinct = []
     for c in candidates:
@@ -260,8 +250,10 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         ):
             distinct.append(c)
     best = distinct[0] if distinct else None
-    ambiguous = bool(best and len(distinct) > 1 and best["score"] - distinct[1]["score"] < 0.035)
-    found = bool(best and best["score"] >= 0.64 and not ambiguous)
+    ambiguous = bool(
+        best and len(distinct) > 1 and best["score"] - distinct[1]["score"] < PAGE_AMBIGUITY_MARGIN
+    )
+    found = bool(best and best["score"] >= PAGE_ACCEPT_SCORE and not ambiguous)
     refinement = dict(applied=False, reason="no_accepted_page")
     if found:
         q = np.float32(best["corners"])
@@ -513,9 +505,9 @@ def quarter_turn(im: np.ndarray, clockwise: int) -> tuple[np.ndarray, np.ndarray
     return np.rot90(im, -(clockwise // 90)).copy(), matrices[clockwise]
 
 
-def text_evidence(im: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def text_evidence(im: np.ndarray, side: int = 1300) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Reject long rules and large chart fills before estimating text direction."""
-    work = small(im, 1300)
+    work = small(im, side)
     gray = cv2.cvtColor(work, cv2.COLOR_BGR2GRAY) if work.ndim == 3 else work
     binary, _ = sauvola(gray, 41, 0.15)
     ink = (binary == 0).astype(np.uint8) * 255
@@ -602,6 +594,95 @@ def axis_orientation(im: np.ndarray) -> dict[str, Any]:
         else "horizontal_or_ambiguous_axis",
     )
     return info
+
+
+# Minimum |direction score| and number of characters with same-line neighbours
+# before an up/down decision is taken. Tuned on rotated clean images outside the
+# evaluation subset (scripts/eval_orientation.py), not on the test photos.
+DIRECTION_MIN_SCORE = 0.20
+DIRECTION_MIN_CHARS = 30
+DIRECTION_SIDE = 1300  # analysis resolution (longer side, pixels)
+
+
+def text_direction(im: np.ndarray) -> dict[str, Any]:
+    """Upright versus upside-down for horizontal text lines, from glyph geometry only.
+
+    Latin letters and digits stand on a common baseline: their bottoms are
+    aligned, while ascenders, capitals, digits and the low tops of punctuation
+    make the top edge of a line ragged. Descenders (g, j, p, q, y) are rarer.
+    So, among characters on the same line, tops scatter more than bottoms; a half
+    turn swaps the two. score = (top scatter - bottom scatter) / (sum), in
+    [-1, 1]; positive means upright.
+    """
+    _, centers, stats = text_evidence(im, DIRECTION_SIDE)
+    n = len(stats)
+    out = dict(components=n, used=0, score=0.0, accepted=False)
+    if n < DIRECTION_MIN_CHARS:
+        return dict(out, reason="insufficient_character_components")
+    if n > 1500:
+        keep = np.linspace(0, n - 1, 1500).astype(int)
+        centers, stats = centers[keep], stats[keep]
+    # i/j dots, periods, commas and hyphens float between the guide lines; drop them.
+    unit = float(np.median(stats[:, 3]))
+    glyph = stats[:, 3] >= 0.6 * unit
+    centers, stats = centers[glyph], stats[glyph]
+    top = stats[:, 1].astype(float)
+    height = stats[:, 3].astype(float)
+    bottom = top + height
+    cx = centers[:, 0]
+    # Same line: strong vertical overlap and horizontally close (the character itself included).
+    overlap = np.minimum(bottom[:, None], bottom[None, :]) - np.maximum(top[:, None], top[None, :])
+    same = (np.abs(cx[:, None] - cx[None, :]) < 4 * unit) & (
+        overlap > 0.5 * np.minimum(height[:, None], height[None, :])
+    )
+    used = same.sum(axis=1) >= 4
+    if used.sum() < DIRECTION_MIN_CHARS:
+        return dict(out, used=int(used.sum()), reason="too_few_characters_on_shared_lines")
+    same = same[used]
+    ref_top = np.nanmedian(np.where(same, top[None, :], np.nan), axis=1)
+    ref_bottom = np.nanmedian(np.where(same, bottom[None, :], np.nan), axis=1)
+    top_scatter = np.minimum(np.abs(top[used] - ref_top), unit).sum()
+    bottom_scatter = np.minimum(np.abs(bottom[used] - ref_bottom), unit).sum()
+    score = float((top_scatter - bottom_scatter) / max(top_scatter + bottom_scatter, 1e-6))
+    accepted = abs(score) >= DIRECTION_MIN_SCORE
+    return dict(
+        out,
+        used=int(used.sum()),
+        score=score,
+        accepted=bool(accepted),
+        reason=("upright" if score > 0 else "upside_down") if accepted else "weak_direction_evidence",
+    )
+
+
+def classical_orientation(im: np.ndarray) -> dict[str, Any]:
+    """Quarter-turn needed to make text upright, from glyph geometry only (no OCR).
+
+    text_direction is measured as the image stands and after a 90 degree turn.
+    Characters only group into lines along the true text axis, so the axis with
+    more evidence (characters on shared lines x |score|) is taken; the sign of its
+    score then picks between that turn and the opposite one. Weak evidence leaves
+    the image unrotated.
+    """
+    as_is = text_direction(im)
+    turned = text_direction(quarter_turn(im, 90)[0])
+    evidence = [d["used"] * abs(d["score"]) for d in (as_is, turned)]
+    vertical = evidence[1] > evidence[0]
+    base, direction = (90, turned) if vertical else (0, as_is)
+    resolved = bool(direction["accepted"])
+    clockwise = (base if direction["score"] > 0 else (base + 180) % 360) if resolved else 0
+    if resolved:
+        reason = "upright" if clockwise == 0 else f"rotate_{clockwise}"
+    else:
+        reason = direction["reason"]
+    return dict(
+        clockwise=clockwise,
+        resolved=resolved,
+        reason=reason,
+        vertical_axis=bool(vertical),
+        direction_score=round(direction["score"], 3),
+        axis_evidence=[round(e, 1) for e in evidence],
+        direction=direction,
+    )
 
 
 def parse_osd(output: str) -> dict[str, Any] | None:
@@ -796,10 +877,18 @@ def reading_orientation(
                 return result
         except OSError as e:
             result["readability"] = dict(accepted=False, diagnostic=str(e))
-    if axis["accepted"]:
+    classical = classical_orientation(im)
+    result["classical"] = {k: v for k, v in classical.items() if k != "direction"}
+    if classical["resolved"]:
+        result.update(
+            method="classical_text_direction",
+            clockwise=classical["clockwise"],
+            semantic_direction_resolved=True,
+            reason=classical["reason"],
+        )
+    elif axis["accepted"]:
         # Do not silently choose between upright and upside down text.
         # Expose both candidates without choosing a potentially upside-down result.
-
         result["possible_clockwise_rotations"] = [90, 270]
         result.update(
             method=axis["method"],
@@ -1028,85 +1117,6 @@ def diagnostics(im: np.ndarray) -> dict[str, Any]:
     )
 
 
-STAGE_TITLES = {
-    "input_exif": "Input and EXIF orientation",
-    "dewarp": "Curved boundary flattening",
-    "background": "Remove surroundings outside paper",
-    "corners": "Document corners and boundary verification",
-    "perspective": "Perspective rectification from the four corners",
-    "orientation": "Rotation into reading orientation",
-    "deskew": "Residual text-line deskew",
-    "denoise": "Edge-preserving denoising",
-    "illumination": "Shadow and illumination correction",
-    "tone": "Brightness or local contrast adjustment",
-    "sharpen": "Conservative sharpening",
-    "grayscale": "Text branch: grayscale conversion",
-    "sauvola": "Text branch: Sauvola binarization",
-}
-
-
-def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for path in [
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "DejaVuSans.ttf",
-    ]:
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
-
-
-def rgb_image(array: np.ndarray) -> Image.Image:
-    return Image.fromarray(
-        cv2.cvtColor(array, cv2.COLOR_BGR2RGB) if array.ndim == 3 else array
-    ).convert("RGB")
-
-
-def before_after(
-    before: np.ndarray, after: np.ndarray, title: str, detail: str, status: str
-) -> Image.Image:
-    """Same-size panels preserve aspect ratio; original dimensions are displayed."""
-    canvas = Image.new("RGB", (1440, 590), "#eef2f6")
-    draw = ImageDraw.Draw(canvas)
-    draw.text((24, 15), title, font=font(25), fill="#162b42")
-    draw.text((24, 53), status, font=font(18), fill="#225b76")
-    for i, (label, array) in enumerate([("BEFORE", before), ("AFTER", after)]):
-        x = 24 + i * 716
-        draw.rounded_rectangle((x, 85, x + 692, 510), radius=8, fill="white")
-        draw.text(
-            (x + 14, 94),
-            f"{label}  |  {array.shape[1]} × {array.shape[0]} px",
-            font=font(19),
-            fill="#283d50",
-        )
-        panel = rgb_image(array)
-        panel.thumbnail((660, 365), Image.Resampling.LANCZOS)
-        canvas.paste(panel, (x + 346 - panel.width // 2, 133 + (365 - panel.height) // 2))
-    for j, line in enumerate(textwrap.wrap(detail, width=133)[:2]):
-        draw.text((24, 528 + j * 24), line, font=font(18), fill="#3c4c5e")
-    return canvas
-
-
-def overview(folder: Path, steps: list[dict[str, Any]], input_name: str) -> None:
-    width, row_height = 1440, 590
-    canvas = Image.new("RGB", (width, 110 + row_height * len(steps)), "#dce4ed")
-    draw = ImageDraw.Draw(canvas)
-    draw.text(
-        (24, 16),
-        "DOCUMENT PREPROCESSING — BEFORE / AFTER AT EVERY STEP",
-        font=font(28),
-        fill="#162b42",
-    )
-    draw.text((24, 63), input_name[:110], font=font(18), fill="#3c4c5e")
-    for i, step in enumerate(steps):
-        with Image.open(folder / step["comparison_file"]) as panel:
-            panel = panel.resize((1440, row_height), Image.Resampling.LANCZOS)
-            canvas.paste(panel, (0, 110 + i * row_height))
-    canvas.save(folder / "all_steps.jpg", quality=92, subsampling=0)
-
-
 def _pipeline_bgr(
     im: np.ndarray,
     args: SimpleNamespace,
@@ -1218,6 +1228,7 @@ def _pipeline_bgr(
         im,
         bool(angle and page["found"]),
         "Text projection plus Hough after perspective; verified page required",
+        angle=float(angle) if page["found"] else 0.0,
         estimate=skew,
         description=f"Text projection and Hough lines checked after perspective correction. Applied deskew: {angle if page['found'] else 0:.2f} degrees.",
     )
@@ -1355,21 +1366,7 @@ def _pipeline_bgr(
     return im, binary
 
 
-def preprocess_rgb(
-    image: np.ndarray,
-    info: dict | None = None,
-    *,
-    orientation: str = "geometry",
-    max_side: int = 0,
-    rotate: int | None = None,
-    osd_min_confidence: float = 15.0,
-) -> np.ndarray:
-    """Return a color RGB scan without files, OCR downloads or VLM inference.
-
-    No page and no accepted orientation correction: return the original pixels.
-    Geometry mode reports ambiguous 90/270 candidates rather than guessing.
-    max_side=0 avoids an implicit resolution change in benchmark experiments.
-    """
+def _as_rgb(image: np.ndarray) -> np.ndarray:
     if (
         not isinstance(image, np.ndarray)
         or image.dtype != np.uint8
@@ -1379,6 +1376,146 @@ def preprocess_rgb(
         raise ValueError("Expected an H x W x 3 RGB uint8 array")
     if min(image.shape[:2]) < 32:
         raise ValueError("Input shorter side must be >=32 pixels")
+    return image
+
+
+def page_summary(page: dict[str, Any]) -> dict[str, Any]:
+    """Compact record of a page detection, small enough to log for every photo."""
+    out = dict(
+        found=bool(page["found"]), reason=page["reason"], score=round(float(page["score"]), 3)
+    )
+    if page["found"]:
+        out["method"] = page["top_candidates"][0]["method"]
+        out["corners"] = np.round(np.asarray(page["corners"], float), 1).tolist()
+    return out
+
+
+def _detect_rgb(image: np.ndarray, info: dict | None) -> dict[str, Any]:
+    page, _ = detect_page(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+    if info is not None:
+        info["page"] = page_summary(page)
+        if not page["found"]:
+            info["skipped"] = page["reason"]
+    return page
+
+
+def crop_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
+    """Crop-only control: the axis-aligned box around the accepted page corners.
+
+    Same page detection as rectify_rgb, but no homography, so comparing the two
+    separates the effect of geometry from the effect of zooming in on the page.
+    """
+    image = _as_rgb(image)
+    page = _detect_rgb(image, info)
+    if not page["found"]:
+        return image
+    q = np.asarray(page["corners"])
+    h, w = image.shape[:2]
+    x0, y0 = np.maximum(np.floor(q.min(axis=0)).astype(int), 0)
+    x1, y1 = np.minimum(np.ceil(q.max(axis=0)).astype(int) + 1, [w, h])
+    if info is not None:
+        info["crop_xyxy"] = [int(x0), int(y0), int(x1), int(y1)]
+    return image[y0:y1, x0:x1].copy()
+
+
+A4_RATIO = math.sqrt(2)
+
+
+def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad") -> np.ndarray:
+    """Perspective correction only: warp the accepted page quadrilateral to a rectangle.
+
+    aspect="quad": output sides follow the longer of each pair of opposite sides.
+    aspect="a4":   output snaps to the A4 ratio (sqrt 2) when the measured quad is
+                   plausibly a full sheet (long/short between 1.15 and 1.75);
+                   other shapes (torn strips, screens) keep the quad aspect.
+    No orientation, deskew, dewarp or photometric change is applied.
+    """
+    if aspect not in ("quad", "a4"):
+        raise ValueError("aspect must be 'quad' or 'a4'")
+    image = _as_rgb(image)
+    page = _detect_rgb(image, info)
+    if not page["found"]:
+        return image
+    q = order_quad(page["corners"])
+    lengths = np.linalg.norm(q - np.roll(q, -1, axis=0), axis=1)
+    w, h = max(lengths[0], lengths[2]), max(lengths[1], lengths[3])
+    used = "quad"
+    if aspect == "a4" and 1.15 <= max(w, h) / min(w, h) <= 1.75:
+        long_side = max(w, h)
+        w, h = (long_side, long_side / A4_RATIO) if w >= h else (long_side / A4_RATIO, long_side)
+        used = "a4"
+    w, h = max(2, round(w)), max(2, round(h))
+    dst = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
+    matrix = cv2.getPerspectiveTransform(q, dst)
+    out = cv2.warpPerspective(
+        image, matrix, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
+    )
+    if info is not None:
+        info["aspect"] = used
+        info["size_wh"] = [w, h]
+    return out
+
+
+def orient_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
+    """Classical reading-orientation correction (quarter turns only), no OCR.
+
+    The text axis comes from axis_orientation and the up/down direction from
+    text_direction; when the evidence is weak the image is returned unchanged.
+    """
+    image = _as_rgb(image)
+    result = classical_orientation(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+    if info is not None:
+        info["orientation"] = {
+            k: result[k] for k in ("clockwise", "reason", "vertical_axis", "direction_score")
+        }
+    if not result["clockwise"]:
+        if info is not None:
+            info["skipped"] = result["reason"]
+        return image
+    rotated, _ = quarter_turn(image, result["clockwise"])
+    return rotated
+
+
+def _compact_scan_report(report: dict[str, Any]) -> dict[str, Any]:
+    o = report["reading_orientation"]
+    out = dict(
+        page=page_summary(report["page_detection"]),
+        applied=[
+            s["name"]
+            for s in report["stages"]
+            if s["applied"] and s["name"] not in ("corners", "grayscale", "sauvola")
+        ],
+        clockwise=o["clockwise"],
+        orientation=o["reason"],
+    )
+    for s in report["stages"]:
+        if s["name"] == "deskew" and s["applied"]:
+            out["deskew_deg"] = round(float(s["parameters"]["angle"]), 2)
+        if s["name"] == "illumination" and s["applied"]:
+            out["gamma"] = round(float(s["parameters"]["gamma"]), 4)
+    return out
+
+
+def preprocess_rgb(
+    image: np.ndarray,
+    info: dict | None = None,
+    *,
+    orientation: str = "geometry",
+    max_side: int = 0,
+    rotate: int | None = None,
+    osd_min_confidence: float = 15.0,
+    full_report: bool = False,
+) -> np.ndarray:
+    """The full scan pipeline on an RGB array, without files or VLM inference.
+
+    Geometry (perspective, orientation, deskew, background, dewarp) followed by the
+    conditional photometric steps (denoise, global exposure, sharpening).
+    orientation="geometry" is purely classical; "auto" may call an installed
+    Tesseract. No page and no accepted correction: the original pixels come back.
+    `info` receives a compact summary; full_report=True stores the complete report.
+    max_side=0 avoids an implicit resolution change in benchmark experiments.
+    """
+    image = _as_rgb(image)
     if orientation not in ("geometry", "auto", "osd", "off"):
         raise ValueError("Unsupported orientation mode")
     if rotate not in (None, 0, 90, 180, 270) or max_side < 0:
@@ -1387,13 +1524,7 @@ def preprocess_rgb(
     report = dict(input_metrics=diagnostics(bgr), stages=[], warnings=[])
 
     def record(
-        name,
-        output,
-        applied=True,
-        reason="",
-        visualization=False,
-        description="",
-        **parameters,
+        name, output, applied=True, reason="", visualization=False, description="", **parameters
     ):
         report["stages"].append(
             dict(
@@ -1415,766 +1546,10 @@ def preprocess_rgb(
     )
     corrected, _ = _pipeline_bgr(bgr, args, report, record, lambda *unused: None)
     if info is not None:
-        info.update(report)
+        info.update(report if full_report else _compact_scan_report(report))
         if not any(
-            step["applied"] and step["name"] not in ("grayscale", "sauvola")
+            step["applied"] and step["name"] not in ("corners", "grayscale", "sauvola")
             for step in report["stages"]
         ):
             info["skipped"] = "No supported color correction; input pixels preserved"
     return cv2.cvtColor(corrected, cv2.COLOR_BGR2RGB)
-
-
-def crop_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
-    """Crop-only control using the same accepted page proposal as the scan."""
-    if image.dtype != np.uint8 or image.ndim != 3 or image.shape[2] != 3:
-        raise ValueError("Expected an H x W x 3 RGB uint8 array")
-    page, _ = detect_page(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
-    if info is not None:
-        info["page_detection"] = page
-    if not page["found"]:
-        if info is not None:
-            info["skipped"] = page["reason"]
-        return image
-    q = np.asarray(page["corners"])
-    h, w = image.shape[:2]
-    x0, y0 = np.maximum(np.floor(q.min(axis=0)).astype(int), 0)
-    x1, y1 = np.minimum(np.ceil(q.max(axis=0)).astype(int) + 1, [w, h])
-    if info is not None:
-        info["crop_xyxy"] = [int(x0), int(y0), int(x1), int(y1)]
-    return image[y0:y1, x0:x1].copy()
-
-
-def process(path: Path, folder: Path, args: SimpleNamespace) -> dict[str, Any]:
-    start = time.perf_counter()
-    folder.mkdir(parents=True, exist_ok=True)
-    im, exif = read(path)
-    initial = diagnostics(im)
-    report = dict(
-        input=path.name,
-        sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-        exif_orientation=exif,
-        input_metrics=initial,
-        stages=[],
-        warnings=[],
-    )
-    steps = report["stages"]
-    with Image.open(path) as raw:
-        previous = cv2.cvtColor(np.asarray(raw.convert("RGB")), cv2.COLOR_RGB2BGR)
-
-    def stage(
-        name,
-        image,
-        applied=True,
-        reason="",
-        visualization=False,
-        description="",
-        **params,
-    ):
-        nonlocal previous
-        filename = f"{len(steps):02d}_{name}.png"
-        comparison_file = f"before_after/{len(steps):02d}_{name}.jpg"
-        write(folder / filename, image)
-        title = f"{len(steps):02d}. {STAGE_TITLES[name]}"
-        status = (
-            "ANNOTATION ONLY"
-            if visualization
-            else "APPLIED"
-            if applied
-            else "SKIPPED / NO CHANGE NEEDED"
-        )
-        panel = before_after(previous, image, title, description or reason, status)
-        (folder / "before_after").mkdir(exist_ok=True)
-        panel.save(folder / comparison_file, quality=91, subsampling=0)
-        steps.append(
-            dict(
-                name=name,
-                title=STAGE_TITLES[name],
-                file=filename,
-                comparison_file=comparison_file,
-                applied=bool(applied),
-                visualization=visualization,
-                reason=reason,
-                description=description,
-                parameters=params,
-                input_size_wh=[previous.shape[1], previous.shape[0]],
-                size_wh=[image.shape[1], image.shape[0]],
-            )
-        )
-        if not visualization:
-            previous = image.copy()
-
-    stage(
-        "input_exif",
-        im,
-        exif != 1,
-        "EXIF orientation applied before analysis",
-        description=f"EXIF orientation: {exif}. Subsequent corner coordinates refer to the oriented raster.",
-    )
-    im, binary = _pipeline_bgr(
-        im, args, report, stage, lambda name, image: write(folder / name, image)
-    )
-    overview(folder, steps, path.name)
-    report["seconds"] = time.perf_counter() - start
-    report["status"] = (
-        "processed"
-        if report["page_detection"]["found"]
-        and report["reading_orientation"]["semantic_direction_resolved"]
-        else "review_required"
-    )
-    # Small 3-panel contact sheet; original / corrected color / binary.
-    canvas = np.full((320, 3 * 300, 3), 240, np.uint8)
-    original, _ = read(path)
-    for i, (label, panel) in enumerate(
-        [
-            ("INPUT", original),
-            ("COLOR", im),
-            ("BINARY", cv2.cvtColor(binary, cv2.COLOR_GRAY2BGR)),
-        ]
-    ):
-        panel = small(panel, 280)
-        ph, pw = panel.shape[:2]
-        canvas[30 : 30 + ph, i * 300 : i * 300 + pw] = panel
-        cv2.putText(canvas, label, (i * 300 + 5, 22), 0, 0.6, (0, 0, 0), 1)
-    write(folder / "comparison.png", canvas)
-    save_json(folder / "report.json", report)
-    return report
-
-
-def prepare_samples(source: Path, target: Path) -> None:
-    files = sorted(p for p in source.iterdir() if p.suffix.lower() in EXTENSIONS and p.is_file())
-    if len(files) < 100:
-        raise ValueError(f"100 samples required, found {len(files)}")
-    if any(target.iterdir()):
-        raise ValueError("Sample destination must be empty to avoid mixing selections")
-    # Existing 100-image set is preserved; larger sets use seeded sampling.
-    if len(files) > 100:
-        rng = np.random.default_rng(20261115)
-        files = [files[i] for i in sorted(rng.choice(len(files), 100, replace=False).tolist())]
-    manifest = []
-    for p in files:
-        dest = target / p.name
-        shutil.copy2(p, dest)
-        manifest.append(
-            dict(
-                source=p.name,
-                file=p.name,
-                sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),
-            )
-        )
-    save_json(target / "manifest.json", manifest)
-    print(f"Copied {len(files)} samples to {target}")
-
-
-def create_demo_page() -> np.ndarray:
-    """An original procedural chart-and-table page; no dataset material."""
-    page = np.full((900, 650, 3), 245, np.uint8)
-    cv2.putText(page, "DOCUMENT SCAN EXAMPLE", (38, 58), 0, 0.85, (35, 35, 35), 2, cv2.LINE_AA)
-    cv2.putText(
-        page,
-        "Classical geometry and document preprocessing",
-        (38, 92),
-        0,
-        0.53,
-        (60, 60, 60),
-        1,
-        cv2.LINE_AA,
-    )
-    for i, value in enumerate([42, 67, 51, 83, 60, 74]):
-        x = 76 + i * 84
-        top = 390 - value * 3
-        cv2.rectangle(page, (x, top), (x + 43, 390), (155, 100 + i * 9, 30), -1)
-        cv2.putText(page, str(value), (x + 2, top - 12), 0, 0.52, (40, 40, 40), 1, cv2.LINE_AA)
-        cv2.putText(page, str(2021 + i), (x - 3, 418), 0, 0.45, (40, 40, 40), 1, cv2.LINE_AA)
-    cv2.line(page, (56, 390), (602, 390), (70, 70, 70), 1)
-    cv2.putText(
-        page,
-        "Yearly measurements (illustrative values)",
-        (38, 460),
-        0,
-        0.57,
-        (40, 40, 40),
-        1,
-        cv2.LINE_AA,
-    )
-    for i, line in enumerate(
-        [
-            "A straight page supports reliable reading.",
-            "Preserve the chart colors and numerical labels.",
-            "Apply only the corrections supported by evidence.",
-            "Keep uncertain geometry available for review.",
-        ]
-    ):
-        cv2.putText(page, line, (38, 505 + i * 33), 0, 0.57, (40, 40, 40), 1, cv2.LINE_AA)
-    for y in range(670, 832, 40):
-        cv2.line(page, (38, y), (610, y), (100, 100, 100), 1)
-    for x in [38, 220, 420, 610]:
-        cv2.line(page, (x, 670), (x, 830), (100, 100, 100), 1)
-    for j, line in enumerate(
-        [
-            "Item          Value          Status",
-            "Sample A      42.50          Ready",
-            "Sample B      67.25          Ready",
-            "Sample C      51.75          Ready",
-        ]
-    ):
-        cv2.putText(page, line, (48, 697 + j * 40), 0, 0.50, (35, 35, 35), 1, cv2.LINE_AA)
-    return page
-
-
-def generate_examples(
-    output: Path, *, assets: Path | None = None, source: Path, orientation: str = "auto"
-) -> dict:
-    """Publish the ten real WildDoc preview photos and their actual pipeline steps.
-
-    Full-resolution processing stays in output; only downscaled documentation
-    previews and execution metadata are published. No rotation hints are used.
-    """
-    paths = [p for p in source.iterdir() if p.is_file() and p.suffix.lower() in EXTENSIONS]
-    expected = {f"ChartQA-test_human-1-{i}.jpg" for i in range(0, 20, 2)}
-    if len(paths) != 10 or {p.name for p in paths} != expected:
-        raise ValueError("Expected the ten ChartQA-test_human-1-{0,2,...,18}.jpg preview photos")
-    paths.sort(key=lambda p: int(p.stem.rsplit("-", 1)[-1]))
-    target = assets if assets is not None else output / "illustrations"
-    if source.resolve() == target.resolve():
-        raise ValueError("The documentation destination must differ from the source directory")
-    output.mkdir(parents=True, exist_ok=True)
-    (target / "inputs").mkdir(parents=True, exist_ok=True)
-    options = SimpleNamespace(
-        max_side=2200, rotate=None, orientation=orientation, osd_min_confidence=15.0
-    )
-    cases = []
-    source_is_bundled = source.resolve() == (target / "inputs").resolve()
-
-    def sanitize(value):
-        if isinstance(value, dict):
-            return {key: sanitize(item) for key, item in value.items() if key != "diagnostic"}
-        if isinstance(value, list):
-            return [sanitize(item) for item in value]
-        return value
-
-    def jpeg_preview(source_file, destination, max_side=1200):
-        with Image.open(source_file) as image:
-            image = image.convert("RGB")
-            image.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-            image.save(destination, quality=90, subsampling=0)
-
-    for number, path in enumerate(paths, 1):
-        private = output / path.stem
-        public = target / "cases" / path.stem
-        (public / "steps").mkdir(parents=True, exist_ok=True)
-        for old_step in (public / "steps").glob("[0-9][0-9]_*.jpg"):
-            old_step.unlink()
-        report = process(path, private, options)
-        input_preview = target / "inputs" / path.name
-        if path.resolve() != input_preview.resolve():
-            oriented, _ = read(path)
-            rgb_image(small(oriented, 1200)).save(input_preview, quality=92, subsampling=0)
-        original_chart = (
-            "Pew Research Center"
-            if int(path.stem.rsplit("-", 1)[-1]) in (4, 6, 8, 12, 14)
-            else "Our World in Data"
-        )
-        credit = f"Photo: WildDoc (ByteDance, academic use). Original chart: {original_chart}, via ChartQA."
-        applied = [step["name"] for step in report["stages"] if step["applied"]]
-        preview_steps = []
-        for step in report["stages"]:
-            relative = Path("steps") / (Path(step["comparison_file"]).stem + ".jpg")
-            jpeg_preview(private / step["comparison_file"], public / relative)
-            preview_steps.append(
-                {
-                    "name": step["name"],
-                    "title": step["title"],
-                    "applied": step["applied"],
-                    "visualization": step["visualization"],
-                    "reason": step["reason"],
-                    "description": step["description"],
-                    "parameters": sanitize(step["parameters"]),
-                    "input_size_wh": step["input_size_wh"],
-                    "output_size_wh": step["size_wh"],
-                    "comparison_file": relative.as_posix(),
-                }
-            )
-        jpeg_preview(private / "all_steps.jpg", public / "all_steps.jpg", 6600)
-        # Reduce the complete panel uniformly to 1080 pixels wide, retaining all rows.
-        with Image.open(public / "all_steps.jpg") as image:
-            image = image.resize(
-                (1080, round(image.height * 1080 / image.width)), Image.Resampling.LANCZOS
-            )
-            image.save(public / "all_steps.jpg", quality=88, subsampling=0)
-        jpeg_preview(private / "final_color.png", public / "final_color.jpg")
-        with Image.open(private / "final_binary.png") as image:
-            image.thumbnail((1200, 1200), Image.Resampling.NEAREST)
-            image.save(public / "final_binary.png", optimize=True)
-        before, _ = read(path)
-        after = cv2.imread(str(private / "final_color.png"))
-        page = report["page_detection"]
-        direction = report["reading_orientation"]
-        details = (
-            f"Perspective: {'applied' if page['found'] else 'skipped; boundary unverified'}. "
-            f"Reading rotation: {direction['clockwise']} degrees. "
-            f"Direction evidence: {'accepted' if direction['semantic_direction_resolved'] else 'unresolved'}. "
-            "Boundary flattening is conditional; internal creases may remain."
-        )
-        panel = before_after(
-            before, after, f"Test {number:02d}: {path.stem}", details, "ACTUAL PHONE-PHOTO RESULT"
-        )
-        panel.thumbnail((1200, 492), Image.Resampling.LANCZOS)
-        panel.save(public / "comparison.jpg", quality=92, subsampling=0)
-        public_report = {
-            "image": path.name,
-            "source_sha256": report["sha256"],
-            "input_metrics": report["input_metrics"],
-            "output_metrics": report["output_metrics"],
-            "page_detection": page,
-            "reading_orientation": sanitize(direction),
-            "input_to_output_matrix": report["input_to_output_matrix"],
-            "boundary_dewarp": report["boundary_dewarp"],
-            "stages": preview_steps,
-            "warnings": report["warnings"],
-            "skipped_unsafe_operations": report["skipped_unsafe_operations"],
-            "status": report["status"],
-            "credit": credit,
-            "note": "Documentation previews are downscaled. Decisions and pixel dimensions refer to the processed source raster.",
-        }
-        save_json(public / "report.json", public_report)
-        lines = [
-            f"# Test {number:02d}: {path.stem}",
-            "",
-            credit,
-            "",
-            f"Perspective: **{'applied' if page['found'] else 'skipped — boundary unverified'}**. "
-            f"Clockwise reading rotation: **{direction['clockwise']} degrees**. "
-            f"Reading-direction evidence: **{'accepted' if direction['semantic_direction_resolved'] else 'unresolved'}**.",
-            "",
-            f"![Original phone-photo preview](../../inputs/{path.name})",
-            "",
-            "## Input and final color result",
-            "",
-            "![Input and final color result](comparison.jpg)",
-            "",
-            "## Each preprocessing step",
-            "",
-            "Every pair shows the actual input and output of that stage. Skipped corrections are identified explicitly; a configured size limit may still resize an unverified input. No filter is forced for illustration.",
-            "",
-        ]
-        for step in preview_steps:
-            state = (
-                "annotation only"
-                if step["visualization"]
-                else "applied"
-                if step["applied"]
-                else "skipped / no change needed"
-            )
-            lines += [
-                f"### {step['title']} — {state}",
-                "",
-                step["description"] or step["reason"],
-                "",
-                f"![{step['title']}: before and after]({step['comparison_file']})",
-                "",
-            ]
-        lines += [
-            "## Complete workflow",
-            "",
-            "![All processing steps](all_steps.jpg)",
-            "",
-            "## Final scan-style outputs",
-            "",
-            "![Final color scan](final_color.jpg)",
-            "",
-            "[Binary text output](final_binary.png) · [Execution record](report.json)",
-            "",
-            "The color result retains chart fills. The binary output is a separate text branch. "
-            "A single homography does not flatten folds; these outputs are not Adobe Scan results.",
-            "",
-        ]
-        (public / "README.md").write_text("\n".join(lines), encoding="utf-8")
-        cases.append(
-            {
-                "image": path.name,
-                "source_sha256": report["sha256"],
-                "input_preview": f"inputs/{path.name}",
-                "preview_sha256": hashlib.sha256(input_preview.read_bytes()).hexdigest(),
-                "source_size_wh": report["input_metrics"]["size_wh"],
-                "case_directory": f"cases/{path.stem}",
-                "page_accepted": page["found"],
-                "clockwise_rotation": direction["clockwise"],
-                "reading_direction_resolved": direction["semantic_direction_resolved"],
-                "status": report["status"],
-                "applied_stages": applied,
-                "credit": credit,
-            }
-        )
-        print(
-            f"[{number}/10] {path.name}: perspective={page['found']}, rotation={direction['clockwise']}",
-            flush=True,
-        )
-    summary = {
-        "images": 10,
-        "page_accepted": sum(c["page_accepted"] for c in cases),
-        "reading_direction_resolved": sum(c["reading_direction_resolved"] for c in cases),
-        "orientation_rotated": sum(c["clockwise_rotation"] != 0 for c in cases),
-        "before_after_pairs": sum(
-            len(list((target / c["case_directory"] / "steps").glob("*.jpg"))) for c in cases
-        ),
-    }
-    manifest = {
-        "test_set": "WildDoc_preview — ten real phone photographs",
-        "source_family": "WildDoc / ChartQA",
-        "source_resolution": "bundled downscaled previews"
-        if source_is_bundled
-        else "provided original-resolution photos",
-        "implementation": {
-            "file": "src/document_preprocessing.py",
-            "sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        },
-        "settings": {
-            "orientation": orientation,
-            "rotation_hints": None,
-            "max_processing_side": 2200,
-            "max_published_photo_side": 1200,
-            "before_after_width": 1200,
-            "all_steps_width": 1080,
-        },
-        "versions": {
-            "python": platform.python_version(),
-            "opencv": cv2.__version__,
-            "numpy": np.__version__,
-        },
-        "summary": summary,
-        "cases": cases,
-        "limitations": "Visual test set, not a labeled accuracy benchmark. Accepted decisions are not proof of correctness. No Qwen or Adobe Scan comparison was run.",
-    }
-    save_json(target / "manifest.json", manifest)
-    with (target / "test_set.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = [
-            "image",
-            "source_sha256",
-            "source_size_wh",
-            "page_accepted",
-            "clockwise_rotation",
-            "reading_direction_resolved",
-            "status",
-            "credit",
-        ]
-        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows({key: case[key] for key in fields} for case in cases)
-    lines = [
-        "# WildDoc preview: ten real phone-photo tests",
-        "",
-        "These are the ten real photos supplied in `WildDoc-Datasets/WildDoc_preview`. "
-        "Each case includes the input preview, actual per-stage before/after views, the complete workflow, final color/binary outputs and an execution record.",
-        "",
-        "Original-resolution processing runs locally. Committed images are downscaled documentation previews. "
-        "No synthetic images or manual rotation hints are used in this gallery.",
-        "",
-        "| Test image | Perspective | Reading rotation | Review |",
-        "|---|---|---|---|",
-    ]
-    for case in cases:
-        lines.append(
-            f"| [{case['image']}]({case['case_directory']}/README.md) | "
-            f"{'Applied' if case['page_accepted'] else 'Skipped'} | {case['clockwise_rotation']}° | "
-            f"{'Required' if case['status'] == 'review_required' else 'Inspect result'} |"
-        )
-    for number, case in enumerate(cases, 1):
-        lines += [
-            "",
-            f"## {number:02d}. {case['image']}",
-            "",
-            case["credit"],
-            "",
-            f"![Input and preprocessing result]({case['case_directory']}/comparison.jpg)",
-            "",
-            f"[Each step]({case['case_directory']}/README.md) · [All steps in one image]({case['case_directory']}/all_steps.jpg) · "
-            f"[Color scan]({case['case_directory']}/final_color.jpg) · [Binary output]({case['case_directory']}/final_binary.png)",
-        ]
-    lines += [
-        "",
-        "A skipped stage is reported explicitly. Curved paper, clipped text and unverified boundaries can remain; "
-        "a processed image is not a claim of perfect rectification or measured model improvement.",
-        "",
-    ]
-    (target / "README.md").write_text("\n".join(lines), encoding="utf-8")
-    return manifest
-
-
-def self_test(output: Path = DEFAULT_OUTPUT) -> int:
-    """Known geometry, threshold math, skew sign, safe rejection; no real-label leakage."""
-    results = []
-
-    def check(name, passed, **data):
-        results.append(dict(test=name, passed=bool(passed), **data))
-
-    q = np.float32([[70, 80], [520, 45], [550, 650], [50, 670]])
-    for perm in [q, q[[2, 0, 3, 1]], q[::-1]]:
-        check("corner_order", np.allclose(order_quad(perm), q))
-    page = np.full((600, 450, 3), 235, np.uint8)
-    for y in range(55, 550, 28):
-        cv2.putText(page, "Document 123.45 test", (25, y), 0, 0.55, (25, 25, 25), 1)
-    m = cv2.getPerspectiveTransform(np.float32([[0, 0], [449, 0], [449, 599], [0, 599]]), q)
-    photo = cv2.warpPerspective(page, m, (620, 730), borderValue=(45, 60, 70))
-    det, _ = detect_page(photo)
-    err = (
-        float(np.mean(np.linalg.norm(np.array(det["corners"]) - q, axis=1)))
-        if det["found"]
-        else 999.0
-    )
-    check("synthetic_corner_detection", det["found"] and err < 8, mean_corner_error_px=err)
-    if det["found"]:
-        rectified, matrix = perspective(photo, det["corners"], 1600)
-        mapped = cv2.perspectiveTransform(np.float32(det["corners"]).reshape(1, 4, 2), matrix)[0]
-        expected = np.float32(
-            [
-                [0, 0],
-                [rectified.shape[1] - 1, 0],
-                [rectified.shape[1] - 1, rectified.shape[0] - 1],
-                [0, rectified.shape[0] - 1],
-            ]
-        )
-        check("homography_mapping", np.max(np.abs(mapped - expected)) < 0.01)
-    for val in [0, 127, 255]:
-        b, _ = sauvola(np.full((64, 80), val, np.uint8), 25)
-        check(f"sauvola_constant_{val}", np.all(b == (0 if val == 0 else 255)))
-    rng = np.random.default_rng(7)
-    g = rng.integers(0, 256, (37, 43), dtype=np.uint8)
-    b, _ = sauvola(g, 9)
-    # Independent direct local-window moments at interior pixels.
-    passed = True
-    for y, x in [(10, 10), (20, 30), (12, 17)]:
-        block = g[y - 4 : y + 5, x - 4 : x + 5].astype(float)
-        t = block.mean() * (1 + 0.2 * (block.std() / 128 - 1))
-        passed &= b[y, x] == (255 if g[y, x] > t else 0)
-    check("sauvola_direct_formula", passed)
-    ruled = page.copy()
-    for y in range(70, 560, 40):
-        cv2.line(ruled, (25, y), (425, y), (40, 40, 40), 1)
-    for angle in [-4.0, 4.0]:
-        tilted, _ = rotate_expand(ruled, angle)
-        correction, info = estimate_skew(cv2.cvtColor(tilted, cv2.COLOR_BGR2GRAY))
-        check(f"deskew_sign_{angle}", abs(correction + angle) < 1, estimated=correction)
-    blank, _ = detect_page(np.full((400, 300, 3), 255, np.uint8))
-    check("blank_abstention", not blank["found"])
-    sample = np.arange(7 * 11, dtype=np.uint8).reshape(7, 11)
-    for turn in [0, 90, 180, 270]:
-        rotated, transform = quarter_turn(sample, turn)
-        ok = True
-        for y, x in [(0, 0), (6, 10), (2, 8)]:
-            xx, yy, _ = np.rint(transform @ np.array([x, y, 1])).astype(int)
-            ok &= rotated[yy, xx] == sample[y, x]
-        check(f"quarter_turn_matrix_{turn}", ok)
-    check(
-        "osd_output_parsing",
-        parse_osd(
-            "Orientation in degrees: 90\nRotate: 270\nOrientation confidence: 22.5\nScript: Latin\n"
-        )
-        == dict(clockwise=270, confidence=22.5, script="Latin"),
-    )
-    check("osd_invalid_output", parse_osd("Too few characters") is None)
-    text_page = np.full((900, 650, 3), 255, np.uint8)
-    for y in range(45, 860, 33):
-        cv2.putText(
-            text_page,
-            "This is a sample document line of text.",
-            (25, y),
-            0,
-            0.65,
-            (0, 0, 0),
-            1,
-            cv2.LINE_AA,
-        )
-    for turn in [0, 90]:
-        rotated, _ = quarter_turn(text_page, turn)
-        evidence = axis_orientation(rotated)
-        check(f"text_axis_{turn}", evidence["accepted"] == bool(turn), estimate=evidence)
-    for angle in [-3.7, 3.7]:
-        tilted, _ = rotate_expand(text_page, angle)
-        correction, info = robust_skew(cv2.cvtColor(tilted, cv2.COLOR_BGR2GRAY))
-        check(
-            f"projection_skew_{angle}",
-            abs(correction + angle) < 0.35,
-            estimated=correction,
-        )
-    header = "level\tconf\ttext\n"
-    meaningful = score_ocr_tsv(header + "5\t90\tdocument\n5\t95\t2026\n")
-    junk = score_ocr_tsv(header + "5\t95\t|\n5\t99\t6\n5\t20\twrong\n")
-    check(
-        "readability_tokens",
-        meaningful["tokens"] == 2
-        and meaningful["alpha_chars"] == 8
-        and meaningful["numeric_chars"] == 4,
-    )
-    check("readability_reject_symbols_single_digits", junk["score"] == 0)
-    output.mkdir(parents=True, exist_ok=True)
-    save_json(output / "self_test.json", results)
-    print(json.dumps(results, indent=2))
-    return 0 if all(r["passed"] for r in results) else 2
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument("--input", type=Path)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--prepare-samples", type=Path)
-    parser.add_argument("--limit", type=int, default=100)
-    parser.add_argument("--max-side", type=int, default=2200)
-    parser.add_argument(
-        "--rotate",
-        type=int,
-        choices=[0, 90, 180, 270],
-        default=None,
-        help="Override automatic reading direction; clockwise after perspective, all inputs",
-    )
-    parser.add_argument(
-        "--orientation", choices=["auto", "geometry", "osd", "off"], default="geometry"
-    )
-    parser.add_argument("--osd-min-confidence", type=float, default=15.0)
-    parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Build the real ten-photo test gallery; requires --input",
-    )
-    parser.add_argument(
-        "--assets",
-        type=Path,
-        help="Destination for downscaled real-photo test illustrations",
-    )
-    parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
-    cv2.setNumThreads(1)
-    cv2.setRNGSeed(0)
-    if args.self_test:
-        return self_test(args.output)
-    if args.demo:
-        if args.input is None:
-            parser.error("--demo requires --input pointing to WildDoc_preview")
-        generate_examples(
-            args.output, assets=args.assets, source=args.input, orientation=args.orientation
-        )
-        return 0
-    if args.input is None:
-        args.input = DEFAULT_INPUT
-    if args.limit < 1 or not 256 <= args.max_side <= 5000:
-        parser.error("--limit >=1 and 256 <= --max-side <=5000 required")
-    args.input.mkdir(parents=True, exist_ok=True)
-    if args.prepare_samples:
-        prepare_samples(args.prepare_samples, args.input)
-        return 0
-    if (
-        args.input.resolve() == args.output.resolve()
-        or args.input.resolve() in args.output.resolve().parents
-    ):
-        parser.error("Output must be outside input")
-    paths = sorted(
-        p for p in args.input.rglob("*") if p.suffix.lower() in EXTENSIONS and p.is_file()
-    )[: args.limit]
-    if not paths:
-        parser.error("No images found; use --prepare-samples first")
-    args.output.mkdir(parents=True, exist_ok=True)
-    run_start = time.perf_counter()
-    rows, cards = [], []
-    for i, path in enumerate(paths, 1):
-        rel = path.relative_to(args.input).as_posix()
-        ident = f"{i:03d}_{hashlib.sha256(rel.encode()).hexdigest()[:12]}"
-        folder = args.output / ident
-        try:
-            report = process(path, folder, args)
-            row = dict(
-                image=rel,
-                folder=ident,
-                status=report["status"],
-                page_found=report["page_detection"]["found"],
-                page_score=report["page_detection"]["score"],
-                clockwise=report["reading_orientation"]["clockwise"],
-                orientation_method=report["reading_orientation"]["method"],
-                reading_direction_resolved=report["reading_orientation"][
-                    "semantic_direction_resolved"
-                ],
-                seconds=report["seconds"],
-                error="",
-            )
-            links = "".join(
-                f'<details><summary>{html.escape(s["title"])}</summary><img loading="lazy" src="{ident}/{s["comparison_file"]}"><p>{html.escape(s["description"] or s["reason"])}</p><a href="{ident}/{s["file"]}">Full-resolution stage</a></details>'
-                for s in report["stages"]
-            )
-            cards.append(
-                f'<article><h2>{i}: {html.escape(rel)}</h2><p>{row["status"]} | score {row["page_score"]:.3f} | {row["seconds"]:.2f}s</p><img loading="lazy" src="{ident}/comparison.png"><p><a href="{ident}/all_steps.jpg">All steps in one image</a> · Rotation: {row["clockwise"]}° ({html.escape(row["orientation_method"])})</p>{links}<a href="{ident}/report.json">JSON</a> · <a href="{ident}/final_color.png">Color</a> · <a href="{ident}/final_binary.png">Binary</a></article>'
-            )
-        except Exception as e:
-            row = dict(
-                image=rel,
-                folder=ident,
-                status="error",
-                page_found=False,
-                page_score=0.0,
-                clockwise=0,
-                orientation_method="error",
-                reading_direction_resolved=False,
-                seconds=0.0,
-                error=f"{type(e).__name__}: {e}",
-            )
-            folder.mkdir(parents=True, exist_ok=True)
-            save_json(folder / "error.json", row)
-            cards.append(
-                f"<article><h2>{html.escape(rel)}</h2><p>{html.escape(row['error'])}</p></article>"
-            )
-        rows.append(row)
-        print(
-            f"[{i}/{len(paths)}] {row['status']}: {rel[:32]} ({row['seconds']:.2f}s)",
-            flush=True,
-        )
-    with (args.output / "summary.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
-    elapsed = time.perf_counter() - run_start
-    summary = dict(
-        images=len(rows),
-        processed=sum(r["status"] != "error" for r in rows),
-        page_accepted=sum(r["page_found"] for r in rows),
-        review_required=sum(r["status"] == "review_required" for r in rows),
-        errors=sum(r["status"] == "error" for r in rows),
-        orientation_rotated=sum(r["clockwise"] != 0 for r in rows),
-        reading_direction_resolved=sum(r["reading_direction_resolved"] for r in rows),
-        elapsed_seconds=elapsed,
-        mean_seconds=elapsed / len(rows),
-        versions=dict(
-            python=platform.python_version(),
-            opencv=cv2.__version__,
-            numpy=np.__version__,
-        ),
-        settings=dict(
-            max_side=args.max_side,
-            rotate=args.rotate,
-            orientation=args.orientation,
-            osd_min_confidence=args.osd_min_confidence,
-            tesseract=shutil.which("tesseract"),
-            opencv_threads=1,
-        ),
-        accuracy="Unknown: accepted-page count is coverage, not detection accuracy; no real corner labels used.",
-    )
-    save_json(args.output / "run_summary.json", summary)
-    save_json(
-        args.output / "run_manifest.json",
-        dict(
-            script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            inputs=rows,
-        ),
-    )
-    doc = (
-        '<!doctype html><html lang="en"><meta charset="utf-8"><title>Document preprocessing</title><style>body{font:15px system-ui;margin:25px;background:#eee}article{padding:20px;margin:20px 0;background:white}img{max-width:100%;height:auto}details{margin:12px 0;border:1px solid #ddd;padding:10px}summary{cursor:pointer}a{display:inline-block;margin:4px}h2{overflow-wrap:anywhere}</style><h1>Document preprocessing: illustrated results</h1><p>Each document includes a complete workflow image and expandable before/after views. Green corners are accepted; orange proposals are not applied. Acceptance is coverage, not measured accuracy. Curved pages and uncertain reading directions require review.</p><pre>'
-        + html.escape(json.dumps(summary, ensure_ascii=False, indent=2))
-        + "</pre>"
-        + "".join(cards)
-        + "</html>"
-    )
-    (args.output / "index.html").write_text(doc, encoding="utf-8")
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return 2 if summary["errors"] else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

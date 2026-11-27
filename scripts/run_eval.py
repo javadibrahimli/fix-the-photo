@@ -5,6 +5,9 @@
 
 "raw" feeds the decoded photo straight to the model (no numpy round trip);
 "identity" goes through the preprocessing path and must give identical answers.
+"oracle_orient" (first step only, e.g. "oracle_orient" or "oracle_orient+rectify")
+turns each photo upright with the reference rotation from scripts/match_clean.py:
+the upper bound of any orientation correction. Unregistered photos stay as they are.
 --source clean evaluates the original (scanned / born-digital) image once per
 question instead of the 4 photos: the clean upper bound.
 Predictions are appended to results/<subset>/<pipeline>/predictions.jsonl, so an
@@ -55,6 +58,14 @@ def main():
         done = {json.loads(l)["index"] for l in pred_file.read_text(encoding="utf8").splitlines() if l}
     todo = rows[~rows["index"].isin(done)]
     print(f"{len(rows)} rows, {len(done)} done, {len(todo)} to run -> {out_dir}")
+    steps = args.pipeline.split("+")
+    oracle = None
+    if "oracle_orient" in steps:
+        if steps[0] != "oracle_orient" or args.source != "wild":
+            raise SystemExit("oracle_orient must be the first step and needs --source wild")
+        match = pd.read_csv(ROOT / "results" / args.subset / "clean_match.csv")
+        oracle = {i: int(r) for i, r, v in zip(match["index"], match["rotation_cw"], match["valid"]) if v}
+        steps = steps[1:]
     if len(todo):
         import torch  # the GPU stack is only needed when there is something to run
         from bbl import vlm
@@ -73,7 +84,15 @@ def main():
                 img = Image.open(src).convert("RGB")
                 info = {}
                 if args.pipeline != "raw":
-                    arr, info = apply_pipeline(np.asarray(img), args.pipeline)
+                    arr = np.asarray(img)
+                    if oracle is not None:
+                        turn = oracle.get(r.index)
+                        info["oracle_orient"] = {"clockwise": turn} if turn is not None else {"skipped": "not_registered"}
+                        if turn:
+                            arr = np.rot90(arr, -(turn // 90)).copy()
+                    if steps:
+                        arr, more = apply_pipeline(arr, "+".join(steps))
+                        info.update(more)
                     img = Image.fromarray(arr)
                 torch.cuda.reset_peak_memory_stats()
                 t = time.time()
