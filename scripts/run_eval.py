@@ -19,6 +19,9 @@ import sys
 import time
 from pathlib import Path
 
+# On Windows torch must be loaded before pandas: once pyarrow's DLLs are loaded,
+# torch's c10.dll fails to initialise (OSError WinError 1114).
+import torch  # noqa: I001
 import numpy as np
 import pandas as pd
 from PIL import Image
@@ -67,7 +70,6 @@ def main():
         oracle = {i: int(r) for i, r, v in zip(match["index"], match["rotation_cw"], match["valid"]) if v}
         steps = steps[1:]
     if len(todo):
-        import torch  # the GPU stack is only needed when there is something to run
         from bbl import vlm
         if args.max_pixels is None:
             args.max_pixels = vlm.PROJECT_MAX_PIXELS
