@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--stop-at", default=None,
                     help="HH:MM local time; stop cleanly after the current image (resume later)")
     ap.add_argument("--tag", default="", help="suffix for the output directory")
+    ap.add_argument("--image-dir", default=None, help="read <index>.png from here when present")
     args = ap.parse_args()
 
     rows = pd.read_csv(SUBSET_DIR / f"{args.subset}.csv", dtype={"answer": str, "qid": str})
@@ -83,6 +84,8 @@ def main():
                     print(f"stop time {args.stop_at} reached after {k - 1} images; rerun to resume")
                     return
                 src = clean_image_path(r.group) if args.source == "clean" else image_path(r.index)
+                if args.image_dir and (Path(args.image_dir) / f"{r.index}.png").exists():
+                    src = Path(args.image_dir) / f"{r.index}.png"
                 img = Image.open(src).convert("RGB")
                 info = {}
                 if args.pipeline != "raw":

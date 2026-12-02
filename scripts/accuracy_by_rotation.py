@@ -28,7 +28,8 @@ def table(subset: str, run: str, metric: str) -> pd.DataFrame:
     col = METRICS[metric]
     rows = []
     for bench, part in [("all", df)] + list(df.groupby("bench")):
-        for key, g in [("upright", part[part.upright == "upright"]), ("rotated", part[part.upright == "rotated"])] + \
+        for key, g in [("registered", part), ("upright", part[part.upright == "upright"]),
+                       ("rotated", part[part.upright == "rotated"])] + \
                 [(f"{int(r)} cw", part[part.rotation_cw == r]) for r in (90, 180, 270)]:
             rows.append(dict(run=run, bench=bench, photos=key, n=len(g), accuracy=g[col].mean() * 100))
     return pd.DataFrame(rows)
