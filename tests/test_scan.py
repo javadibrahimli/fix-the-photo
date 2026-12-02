@@ -286,6 +286,52 @@ def test_direction_score_flips_with_a_half_turn():
     assert up > 0.2 and abs(up + down) < 0.05
 
 
+def decimal_table():
+    table = np.full((520, 760, 3), 250, np.uint8)
+    rng = np.random.default_rng(0)
+    for y in range(60, 500, 44):
+        row = "   ".join(f"{v:.2f}" for v in rng.uniform(0, 900, 4))
+        cv2.putText(table, row, (30, y), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (20, 20, 20), 2, cv2.LINE_AA)
+    return table
+
+
+def test_punctuation_votes_flip_with_a_half_turn():
+    table = decimal_table()
+    up = scan.punctuation_votes(table)
+    down = scan.punctuation_votes(scan.quarter_turn(table, 180)[0])
+    assert up["up"] >= 20 and up["down"] == 0
+    assert down == {"up": up["down"], "down": up["up"]}
+
+
+@pytest.mark.parametrize("turn", [0, 90, 180, 270])
+def test_punctuation_decides_when_glyphs_abstain(turn, monkeypatch):
+    weak = dict(used=0, score=0.0, accepted=False, reason="weak_direction_evidence")
+    monkeypatch.setattr(scan, "text_direction", lambda im: weak)
+    result = scan.classical_orientation(scan.quarter_turn(decimal_table(), turn)[0])
+    assert result["cue"] == "punctuation"
+    assert (result["clockwise"] + turn) % 360 == 0
+
+
+def bar_chart():
+    chart = np.full((500, 700, 3), 250, np.uint8)
+    for k, height in enumerate([120, 260, 190, 340, 80, 300]):
+        cv2.rectangle(chart, (60 + k * 100, 440 - height), (120 + k * 100, 440), (200, 120, 30), -1)
+    return chart
+
+
+def test_bar_direction_flips_with_a_half_turn():
+    up = scan.bar_direction(bar_chart())
+    down = scan.bar_direction(scan.quarter_turn(bar_chart(), 180)[0])
+    assert up["accepted"] and up["score"] > 0.5 and up["bars"] == 6
+    assert down["accepted"] and down["score"] < -0.5
+
+
+def test_bars_decide_when_text_is_missing():
+    result = scan.classical_orientation(scan.quarter_turn(bar_chart(), 180)[0])
+    assert result["cue"] == "bars" and result["clockwise"] == 180
+    assert scan.classical_orientation(bar_chart())["clockwise"] == 0
+
+
 def test_corrections_chain_in_order(photo):
     image, _ = photo
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
