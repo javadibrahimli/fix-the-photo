@@ -40,7 +40,7 @@ def evaluate(subset: str, limit: int | None = None) -> pd.DataFrame:
             out.append(dict(
                 group=r.group, bench=r.bench, subset=r.subset, turn=turn,
                 vertical_axis=o["vertical_axis"], score=o["direction"]["score"],
-                used=o["direction"]["used"], predicted=o["clockwise"], resolved=o["resolved"],
+                used=o["direction"]["used"], predicted=o["clockwise"], resolved=o["resolved"], cue=o["cue"],
                 axis_right=o["vertical_axis"] == (turn in (90, 270)),
             ))
     return pd.DataFrame(out)
@@ -59,7 +59,7 @@ def evaluate_photos(subset: str, pipeline: str) -> pd.DataFrame:
         out.append(dict(
             index=r.index, bench=r.bench, subset=r.subset, turn=(360 - int(r.rotation_cw)) % 360,
             vertical_axis=o["vertical_axis"], score=o["direction"]["score"], used=o["direction"]["used"],
-            predicted=o["clockwise"], resolved=o["resolved"],
+            predicted=o["clockwise"], resolved=o["resolved"], cue=o["cue"],
             axis_right=o["vertical_axis"] == (int(r.rotation_cw) in (90, 270)),
         ))
     return pd.DataFrame(out)
@@ -90,13 +90,17 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(out, index=False, lineterminator="\n")
 
-    df["outcome"] = outcome(df, scan.DIRECTION_MIN_SCORE)
-    print(f"threshold {scan.DIRECTION_MIN_SCORE}: share of rotated images (%)")
+    right = (df.predicted + df.turn) % 360 == 0
+    df["outcome"] = np.where(~df.resolved, "abstain", np.where(right, "correct", "wrong"))
+    df["rotated"] = np.where(df.turn == 0, "upright", "rotated")
+    print("all cues: share of images (%)")
     table = pd.crosstab([df.bench, df.turn], df.outcome, normalize="index").mul(100).round(1)
     print(table.to_string())
-    print("\noverall:", df.outcome.value_counts(normalize=True).mul(100).round(1).to_dict())
+    print(pd.crosstab(df.rotated, df.outcome, normalize="index").mul(100).round(1).to_string())
+    print("\noverall:", df.outcome.value_counts(normalize=True).mul(100).round(1).to_dict(), "n", len(df))
+    print("decided by:", df.cue.value_counts(dropna=False).to_dict())
     print("text axis right:", round(df.axis_right.mean() * 100, 1), "%")
-    print("\nthreshold sweep (overall %):")
+    print(f"\nglyph cue alone, threshold sweep (overall %, {scan.DIRECTION_MIN_SCORE} is used):")
     for t in [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]:
         print(f"  {t:.2f}", outcome(df, t).value_counts(normalize=True).mul(100).round(1).to_dict())
     print(f"-> {out}")
