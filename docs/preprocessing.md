@@ -1,9 +1,7 @@
 # Corrections: algorithms and measurements
 
 All corrections are classical image processing (OpenCV and NumPy); no learned model is used, except in the
-explicitly marked `scan_ocr` variant. The page detection, perspective, deskew, boundary-flattening and
-photometric stages were written by Deniz Karhan; the orientation step, the separate corrections and the
-measurement tools were added on top.
+explicitly marked `scan_ocr` variant.
 
 | File | Contents |
 |:---|:---|
@@ -14,6 +12,7 @@ measurement tools were added on top.
 | [`scripts/eval_orientation.py`](../scripts/eval_orientation.py) | Orientation accuracy on turned clean images and on real photos |
 | [`scripts/eval_corners.py`](../scripts/eval_corners.py), [`scripts/tune_page_detector.py`](../scripts/tune_page_detector.py) | Page detection against hand-labelled corners |
 | [`scripts/accuracy_by_rotation.py`](../scripts/accuracy_by_rotation.py) | Model accuracy split by photo rotation |
+| [`scripts/oracle_warp.py`](../scripts/oracle_warp.py) | Perfect-geometry upper bound: each photo warped onto its clean image |
 
 ## The corrections
 
@@ -25,7 +24,7 @@ evidence (no page, no clear text direction) it returns the image unchanged and r
 | `crop` | page detection, axis-aligned crop | How much does zooming in on the page help? |
 | `rectify` | page detection, homography to a rectangle with the quad's aspect ratio | How much does removing perspective help, beyond the zoom? |
 | `rectify_a4` | as `rectify`, output snapped to 1 : 1.414 when the quad's long/short ratio is 1.15 to 1.75 | Does the true page aspect matter? |
-| `orient` | quarter-turn so that text is upright | How much does the orientation alone help? |
+| `orient` | quarter-turn so that the content is upright, from three classical cues (below) | How much does the orientation alone help? |
 | `scan` | all geometric and photometric stages below, orientation by `orient`'s method | What does a complete scan app give? |
 | `scan_ocr` | as `scan`, reading direction from Tesseract when installed | Upper reference for orientation (hybrid, not classical) |
 
@@ -53,9 +52,17 @@ with a lightweight polynomial Coons approximation instead of their full surface 
 
 ## Orientation without OCR
 
-Latin letters and digits stand on a common baseline: their bottoms line up, while ascenders (b, d, h, l, t),
-capitals and digits make the top edge of a text line ragged; descenders (g, j, p, q, y) are rarer. Among the
-characters of one line, tops therefore scatter more than bottoms, and a half turn swaps the two.
+The quarter turn is decided from three cues, all computed on connected components and none of them reading any
+text. They are tried in order; the first cue with clear evidence decides, and when none has, the image is left
+unchanged.
+
+**Text axis.** Characters group into lines only along the true text axis. The first two cues are computed as the
+image stands and after a 90 degree turn, and the axis with more evidence is taken (characters on shared lines x
+|glyph score| + 5 x |decimal votes up - down|). The cues then pick between the two directions on that axis.
+
+**1. Glyph baselines.** Latin letters and digits stand on a common baseline: their bottoms line up, while
+ascenders (b, d, h, l, t), capitals and digits make the top edge of a text line ragged; descenders (g, j, p, q, y)
+are rarer. Among the characters of one line, tops therefore scatter more than bottoms, and a half turn swaps the two.
 
 1. Character-sized connected components are taken from a Sauvola binarisation; long rules and large chart fills
    are removed first, and dots, commas and hyphens are dropped.
@@ -63,12 +70,33 @@ characters of one line, tops therefore scatter more than bottoms, and a half tur
    half and lie within four character heights horizontally.
 3. `score = (top scatter - bottom scatter) / (top scatter + bottom scatter)` against the neighbours' median top and
    bottom; positive means upright.
-4. The score is computed as the image stands and after a 90 degree turn. Characters group into lines only along the
-   true text axis, so the axis with more evidence (characters on shared lines x |score|) is taken, and the sign
-   picks between the two directions on that axis.
-5. The image is turned only if |score| >= 0.20 with at least 30 characters on shared lines.
+4. Decides when |score| >= 0.20 with at least 30 characters on shared lines.
 
-The threshold was chosen on the development subset only.
+**2. Decimal points and commas.** A point or comma between two characters of a line sits at the bottom of the
+line; after a half turn it sits at the top. Charts and tables are full of numbers such as `12.5` and `1,250`, so
+this cue often decides when the glyph cue is too weak.
+
+1. The image is brought to 1,300 pixels on its longer side (enlarged if smaller, so that small labels survive the
+   binarisation) and binarised with Sauvola; long rules are removed.
+2. A mark is a component 0.12 to 0.5 times the median character height, not wider than about twice its height.
+   Marks with another component directly above or below them (the dots of i and j, colons, the circles of %) are
+   ignored.
+3. A mark counts only with a character on each side, at most one character height away, the two characters
+   overlapping each other vertically. Its position is `(mark centre - line top) / line height`: above 0.65 is a vote
+   for upright, below 0.35 a vote for upside down.
+4. Decides with at least 3 votes, 80% of them agreeing.
+
+**3. Bar anchoring.** In a bar chart every bar starts at the same baseline and ends at a different height.
+
+1. Saturated colour regions (HSV saturation > 60, value > 40) are opened with a 5 x 5 kernel; rectangular
+   components (filling more than 70% of their box) are kept as bars.
+2. Bars are vertical when their widths vary less than their heights, otherwise horizontal.
+3. The anchored end has a small spread and the free end a large one (median absolute deviation of the end
+   coordinates): `score = (free spread - anchored spread) / (free spread + anchored spread)`; anchored at the
+   bottom or left means upright.
+4. Decides when |score| >= 0.5 with at least 3 bars whose lengths differ by at least a tenth of the median length.
+
+All thresholds were chosen on the development subset only.
 
 ## Reference geometry without hand labels
 
@@ -89,18 +117,43 @@ quadrilateral is the printed content, not the paper edge.
 ## Measurements
 
 **Orientation, clean images.** The 100 clean dev images, each turned by 0, 90, 180 and 270 degrees
-(`eval_orientation.py --subset dev`):
+(`eval_orientation.py --subset dev`), all three cues:
 
-| | Corrected | Wrong | Left unchanged |
+| | Correct | Wrong | Left unchanged |
 |:---|:---:|:---:|:---:|
 | ChartQA | 100.0% | 0% | 0% |
-| TableVQA | 73.8% | 0% | 26.2% |
-| All | 89.5% | 0% | 10.5% |
+| TableVQA | 77.5% | 1.3% | 21.3% |
+| All | 91.0% | 0.5% | 8.5% |
+
+With the glyph cue alone the result was 89.5% / 0% / 10.5%. Clean tables are the hard case: many contain few
+letters on shared lines and no decimal numbers.
 
 **Orientation, real photos.** The 296 registered dev photos after `rectify`
-(`eval_orientation.py --subset dev --photos rectify`): 53.0% corrected, 3.4% wrong, 43.6% left unchanged; the text
-axis is right for 89.2%. Without `rectify` only 31% are corrected, so rectification should come first. A lower
-threshold corrects more photos but turns more of them wrongly (0.10: 67.6% / 5.7%).
+(`eval_orientation.py --subset dev --photos rectify`):
+
+| | Correct | Wrong | Left unchanged |
+|:---|:---:|:---:|:---:|
+| Rotated photos (163) | 73.6% | 6.1% | 20.2% |
+| Upright photos (133) | 98.5% stay upright | 1.5% | |
+| All 296, three cues | 66.6% | 4.1% | 29.4% |
+| All 296, glyph cue alone | 53.0% | 2.7% | 44.3% |
+
+The glyph cue decides 165 photos, decimal points 22, bars 22, and 87 are left unchanged; the text axis is right
+for 90.5%. Rectification comes first because the cues work on a fronto-parallel page.
+
+**Orientation, held-out photos.** The 1,496 registered photos of the main subset after `rectify`
+(`eval_orientation.py --subset main --photos rectify`), measured once with the frozen code:
+
+| | Correct | Wrong | Left unchanged |
+|:---|:---:|:---:|:---:|
+| Rotated photos (821) | 65.5% | 6.7% | 27.8% |
+| Upright photos (675) | 93.6% stay upright | 6.4% | |
+| ChartQA, rotated (566) | 69.4% | 6.9% | 23.7% |
+| TableVQA, rotated (255) | 56.9% | 6.3% | 36.9% |
+
+The glyph cue decides 810 photos, decimal points 186, bars 113, and 387 are left unchanged; the text axis is right
+for 89.0%. The held-out results are clearly below the development results (73.6% corrected, 1.5% of upright photos
+turned), so the thresholds are somewhat fitted to the development photos.
 
 **Page detection.** 150 held-out photos of the Roboflow
 [Paper Corner Detection](https://universe.roboflow.com/yolov8-paper/paper-corner-detection-axcjx/dataset/2)
@@ -114,6 +167,30 @@ Most wrong detections are too large: the detector follows an edge in the backgro
 the true page lies inside (over all 850 labelled photos, 78% of the wrong detections keep at least 95% of the page
 and 6% cut off more than a fifth of it).
 `tune_page_detector.py` re-weights the candidate score on the train split of the same labels.
+
+**Perfect geometry.** How much accuracy is left for better geometry? `oracle_warp.py` warps each registered dev
+photo onto its clean image using the SIFT matches: once with the homography, once with the homography plus a
+thin-plate spline fitted to the remaining match offsets, which also removes page curvature (the spline is kept
+only where it matches the clean image better). The model then answers these images
+(`run_eval.py --pipeline raw --image-dir data/oracle/dev/tps`). On the 296 registered dev photos
+(`accuracy_by_rotation.py`, column `registered`):
+
+| Input | Accuracy |
+|:---|:---:|
+| Raw photo | 72.0 |
+| `rectify+orient` (three cues) | 84.8 |
+| Perfect quarter turn, no page correction (`oracle_orient`) | 85.1 |
+| Perfect homography | 87.5 |
+| Perfect homography and curvature | 87.5 |
+| Clean image | 90.0 |
+
+Our corrections come within 2.7 points of perfect geometry. Removing page curvature adds nothing over a homography,
+so a learned dewarping model would not help on these photos; the last 2.5 points to the clean image are photo
+quality (blur, lighting, resolution), not geometry.
+
+**The full scan pipeline.** Deskew, background whitening, boundary flattening, denoising, illumination and
+sharpening on top of the same geometry and orientation (`scan`) give 76.8 on the 400 dev photos, against 78.5
+without them (`rectify+orient`, glyph and decimal cues). They are therefore not part of the evaluated system.
 
 ## Development and evaluation discipline
 
@@ -132,6 +209,9 @@ python scripts/eval_orientation.py --subset dev --photos rectify
 python scripts/eval_corners.py --data "<Roboflow export>" --split valid test
 python scripts/scan_demo.py --input data/images --limit 40    # visual inspection, writes results/scan_demo/
 python scripts/run_eval.py --subset dev --pipeline rectify+orient
+python scripts/accuracy_by_rotation.py --subset dev --runs raw rectify+orient
+python scripts/oracle_warp.py --subset dev                    # perfect geometry, writes data/oracle/dev/
+python scripts/run_eval.py --subset dev --pipeline raw --image-dir data/oracle/dev/tps --tag _oracle_tps
 ```
 
 `scan_demo.py` writes, for each photo, every intermediate stage, a before/after panel per stage and an

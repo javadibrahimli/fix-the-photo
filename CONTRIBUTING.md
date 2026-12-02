@@ -241,8 +241,9 @@ with `+` on the command line, for example `--pipeline rectify+orient`. The exist
 1. **Merge the code first, then run.** Numbers that go into the report must come from code that is on `main`.
    Each run records the git commit and whether the working tree had uncommitted changes in `config.json`.
    Exploratory runs on a branch are fine, but rerun them from `main` before reporting them.
-2. **Use the fixed subset.** All reported results use `--subset main`, so every run is evaluated on the same photos
-   and comparisons are paired.
+2. **Use the fixed subsets.** Ideas are tuned on `--subset dev` and checked on `--subset main`, which is never used
+   for tuning. The final system is run once on `--subset full`, the complete WildDoc ChartQA and TableVQA test data.
+   Within a subset every run uses the same photos, so comparisons are paired.
 3. **Run**, either directly or overnight through the queue:
 
    ```bash
