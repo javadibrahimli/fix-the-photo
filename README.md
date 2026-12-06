@@ -341,6 +341,34 @@ page detector sometimes cuts off part of a table and the orientation sometimes t
 the rotated photos, turns 6.7% of them wrongly and leaves 27.8% unchanged, and it turns 6.4% of the upright photos.
 On the development photos the same code corrects 73.6%, so the development numbers are optimistic here too.
 
+### Improved orientation (`orient_auto`)
+
+An OCR-assisted alternative was added without changing the existing classical `orient` behavior. `orient_auto`
+uses local Tesseract orientation detection and compares text readability across four rotations; when the evidence
+is insufficient, it falls back to the conservative classical method. The classical fallback now abstains when
+text-axis evidence is ambiguous, uses a component-alignment hint only to identify the text axis, and requires
+stronger punctuation evidence. The full hybrid pipeline is available as `scan_ocr`; the results above still refer
+to the classical `rectify+orient` pipeline.
+
+On photos registered to their clean references, the hybrid method reduced incorrect turns:
+
+| Set (registered photos) | Classical wrong turns | `orient_auto` wrong turns | `orient_auto` outcomes |
+|:---|---:|---:|:---|
+| Dev (296 of 400) | 6 | **5** | 285 correct, 6 unchanged |
+| Main (1,496 of 2,000) | 63 | **20** | 1,432 correct, 44 unchanged |
+
+On the main set this is 43 fewer wrong turns (68% fewer than the classical fallback). `orient_auto` correctly
+fixed 95.7% of rotated dev photos and 96.5% of rotated main photos; 98.5% and 98.2% of upright photos, respectively,
+stayed upright. These measurements cover only photos with a valid reference registration. Tesseract is optional;
+without it the auto variant uses the classical fallback. The main OCR-assisted evaluation took about 53 minutes
+locally.
+
+The implementation and validation are in [scan.py](bbl/preprocess/scan.py) (orientation algorithm),
+[document_scan.py](bbl/preprocess/document_scan.py) (the `orient_auto`/`scan_ocr` corrections),
+[eval_orientation.py](scripts/eval_orientation.py) (selectable evaluation mode), and
+[test_scan.py](tests/test_scan.py) (orientation regression tests). Algorithm details and reproducible commands are
+in [docs/preprocessing.md](docs/preprocessing.md).
+
 **Better geometry has little left to win.** On the registered development photos, warping each photo onto its clean
 image with the SIFT registration gives 87.5, against 84.8 for our corrections and 90.0 for the clean image. A
 thin-plate spline that also removes page curvature gives the same 87.5 as a plain homography, so a learned

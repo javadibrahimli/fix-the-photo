@@ -654,9 +654,10 @@ def text_direction(im: np.ndarray) -> dict[str, Any]:
     )
 
 
-PUNCT_MIN_VOTES = 3
+PUNCT_MIN_VOTES = 4
 PUNCT_MIN_AGREEMENT = 0.8
 PUNCT_AXIS_WEIGHT = 5.0
+AXIS_MIN_RELATIVE_MARGIN = 0.30
 
 
 def punctuation_votes(im: np.ndarray) -> dict[str, int]:
@@ -762,16 +763,38 @@ def bar_direction(im: np.ndarray) -> dict[str, Any]:
     return dict(out, score=round(float(score), 3), spread=round(float(spread), 3), accepted=accepted)
 
 
-def classical_orientation(im: np.ndarray) -> dict[str, Any]:
+def classical_orientation(
+    im: np.ndarray, *, axis_hint: dict[str, Any] | None = None
+) -> dict[str, Any]:
     turned_im = quarter_turn(im, 90)[0]
     as_is, turned = text_direction(im), text_direction(turned_im)
     p_as_is, p_turned = punctuation_votes(im), punctuation_votes(turned_im)
+    axis_info = axis_orientation(im) if axis_hint is None else axis_hint
+    axis_hint_used = bool(axis_info["accepted"])
     evidence = [
         d["used"] * abs(d["score"]) + PUNCT_AXIS_WEIGHT * abs(p["up"] - p["down"])
         for d, p in ((as_is, p_as_is), (turned, p_turned))
     ]
-    vertical = evidence[1] > evidence[0]
+    vertical = (
+        axis_info["clockwise"] == 90 if axis_hint_used else evidence[1] > evidence[0]
+    )
     base, direction, punct = (90, turned, p_turned) if vertical else (0, as_is, p_as_is)
+    evidence_total = sum(evidence)
+    axis_margin = abs(evidence[0] - evidence[1]) / evidence_total if evidence_total else 0.0
+    if not axis_hint_used and evidence_total and axis_margin < AXIS_MIN_RELATIVE_MARGIN:
+        return dict(
+            clockwise=0,
+            resolved=False,
+            reason="ambiguous_orientation_axis",
+            cue=None,
+            vertical_axis=bool(vertical),
+            direction_score=round(direction["score"], 3),
+            punctuation=[punct["up"], punct["down"]],
+            bars=None,
+            axis_evidence=[round(e, 1) for e in evidence],
+            axis_hint_used=False,
+            direction=direction,
+        )
     if direction["accepted"]:
         cue, upright = "glyphs", direction["score"] > 0
     elif punctuation_decides(punct):
@@ -798,6 +821,7 @@ def classical_orientation(im: np.ndarray) -> dict[str, Any]:
         punctuation=[punct["up"], punct["down"]],
         bars=bars["score"] if cue == "bars" else None,
         axis_evidence=[round(e, 1) for e in evidence],
+        axis_hint_used=axis_hint_used,
         direction=direction,
     )
 
@@ -994,8 +1018,9 @@ def reading_orientation(
                 return result
         except OSError as e:
             result["readability"] = dict(accepted=False, diagnostic=str(e))
-    classical = classical_orientation(im)
+    classical = classical_orientation(im, axis_hint=axis)
     result["classical"] = {k: v for k, v in classical.items() if k != "direction"}
+    result["classical"]["direction_used"] = classical["direction"]["used"]
     if classical["resolved"]:
         result.update(
             method="classical_text_direction",
@@ -1573,14 +1598,31 @@ def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad
     return out
 
 
-def orient_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
+def orient_rgb(
+    image: np.ndarray, info: dict | None = None, *, orientation_mode: str = "geometry"
+) -> np.ndarray:
     image = _as_rgb(image)
-    result = classical_orientation(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+    if orientation_mode not in ("auto", "geometry"):
+        raise ValueError("Unsupported orientation mode")
+    result = reading_orientation(
+        cv2.cvtColor(image, cv2.COLOR_RGB2BGR), mode=orientation_mode
+    )
+    classical = result.get("classical", {})
     if info is not None:
-        info["orientation"] = {
-            k: result[k]
-            for k in ("clockwise", "reason", "cue", "vertical_axis", "direction_score", "punctuation", "bars")
-        }
+        info["orientation"] = dict(
+            clockwise=result["clockwise"],
+            reason=result["reason"],
+            method=result["method"],
+            semantic_direction_resolved=result["semantic_direction_resolved"],
+            cue=classical.get("cue"),
+            vertical_axis=classical.get(
+                "vertical_axis", result["axis"]["clockwise"] == 90
+            ),
+            direction_score=classical.get("direction_score", 0.0),
+            punctuation=classical.get("punctuation", [0, 0]),
+            bars=classical.get("bars"),
+            axis_hint_used=classical.get("axis_hint_used", False),
+        )
     if not result["clockwise"]:
         if info is not None:
             info["skipped"] = result["reason"]

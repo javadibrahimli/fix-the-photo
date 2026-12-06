@@ -39,7 +39,9 @@ def test_detected_corners_and_homography(photo):
     assert np.allclose(mapped, [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], atol=0.01)
 
 
-@pytest.mark.parametrize("pipeline", ["scan", "scan_ocr", "crop", "rectify", "rectify_a4", "orient"])
+@pytest.mark.parametrize(
+    "pipeline", ["scan", "scan_ocr", "crop", "rectify", "rectify_a4", "orient", "orient_auto"]
+)
 def test_unsupported_color_image_is_preserved(pipeline, monkeypatch):
     def unexpected_subprocess(*args, **kwargs):
         raise AssertionError("No external reader is needed on an empty image")
@@ -219,10 +221,13 @@ def test_exposure_skips_bright_pages_and_unsupported_color_fields():
         assert gamma == 1.0
 
 
-def test_logged_info_is_compact(photo):
+def test_logged_info_is_compact(photo, monkeypatch):
+    monkeypatch.setattr(scan.shutil, "which", lambda _: None)
     image, _ = photo
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-    for pipeline in ["scan", "crop", "rectify", "rectify_a4", "orient", "rectify+orient"]:
+    for pipeline in [
+        "scan", "crop", "rectify", "rectify_a4", "orient", "orient_auto", "rectify+orient"
+    ]:
         _, info = apply_pipeline(rgb, pipeline)
         assert len(json.dumps(info)) < 2000, pipeline
 
@@ -268,7 +273,9 @@ def test_orientation_undoes_quarter_turns(turn):
     assert result["resolved"]
     assert (result["clockwise"] + turn) % 360 == 0
     info = {}
-    fixed = scan.orient_rgb(cv2.cvtColor(rotated, cv2.COLOR_BGR2RGB), info)
+    fixed = scan.orient_rgb(
+        cv2.cvtColor(rotated, cv2.COLOR_BGR2RGB), info, orientation_mode="geometry"
+    )
     assert np.array_equal(cv2.cvtColor(fixed, cv2.COLOR_RGB2BGR), page)
 
 
@@ -277,6 +284,84 @@ def test_orientation_abstains_without_text():
     cv2.rectangle(blank, (50, 80), (250, 300), (200, 120, 40), -1)
     result = scan.classical_orientation(blank)
     assert not result["resolved"] and result["clockwise"] == 0
+
+
+def test_orientation_abstains_when_text_axis_evidence_is_ambiguous(monkeypatch):
+    weak = dict(used=100, score=0.1, accepted=False, reason="weak_direction_evidence")
+    monkeypatch.setattr(scan, "text_direction", lambda _: weak)
+    monkeypatch.setattr(scan, "punctuation_votes", lambda _: {"up": 0, "down": 0})
+    monkeypatch.setattr(scan, "bar_direction", lambda _: pytest.fail("Ambiguous text axis must abstain"))
+
+    result = scan.classical_orientation(np.full((100, 160, 3), 255, np.uint8))
+
+    assert not result["resolved"] and result["clockwise"] == 0
+    assert result["reason"] == "ambiguous_orientation_axis"
+
+
+def test_orientation_uses_accepted_text_axis_hint(monkeypatch):
+    strong = dict(used=100, score=0.5, accepted=True, reason="upright")
+    monkeypatch.setattr(scan, "axis_orientation", lambda _: {"accepted": True, "clockwise": 90})
+    monkeypatch.setattr(scan, "text_direction", lambda _: strong)
+    monkeypatch.setattr(scan, "punctuation_votes", lambda _: {"up": 0, "down": 0})
+
+    result = scan.classical_orientation(np.full((100, 160, 3), 255, np.uint8))
+
+    assert result["resolved"] and result["clockwise"] == 90
+    assert result["axis_hint_used"]
+
+
+def test_orient_rgb_uses_auto_orientation_when_requested(monkeypatch):
+    monkeypatch.setattr(
+        scan,
+        "reading_orientation",
+        lambda *_args, **_kwargs: {
+            "clockwise": 90,
+            "reason": "readability_margin_accepted",
+            "method": "tesseract_four_rotation_readability",
+            "semantic_direction_resolved": True,
+            "axis": {"clockwise": 90},
+        },
+    )
+    image = np.full((40, 80, 3), 255, np.uint8)
+    info = {}
+
+    result = scan.orient_rgb(image, info, orientation_mode="auto")
+
+    assert result.shape[:2] == (80, 40)
+    assert info["orientation"]["method"] == "tesseract_four_rotation_readability"
+
+
+def test_orient_correction_uses_auto_orientation(monkeypatch):
+    monkeypatch.setattr(
+        scan,
+        "reading_orientation",
+        lambda *_args, **_kwargs: {
+            "clockwise": 90,
+            "reason": "readability_margin_accepted",
+            "method": "tesseract_four_rotation_readability",
+            "semantic_direction_resolved": True,
+            "axis": {"clockwise": 90},
+        },
+    )
+    image = np.full((40, 80, 3), 255, np.uint8)
+
+    result, info = apply_pipeline(image, "orient_auto")
+
+    assert result.shape[:2] == (80, 40)
+    assert info["orient_auto"]["orientation"]["clockwise"] == 90
+
+
+def test_text_axis_hint_does_not_resolve_reading_direction(monkeypatch):
+    weak = dict(used=100, score=0.1, accepted=False, reason="weak_direction_evidence")
+    monkeypatch.setattr(scan, "axis_orientation", lambda _: {"accepted": True, "clockwise": 90})
+    monkeypatch.setattr(scan, "text_direction", lambda _: weak)
+    monkeypatch.setattr(scan, "punctuation_votes", lambda _: {"up": 0, "down": 0})
+    monkeypatch.setattr(scan, "bar_direction", lambda _: {"accepted": False, "score": 0.0})
+
+    result = scan.classical_orientation(np.full((100, 160, 3), 255, np.uint8))
+
+    assert not result["resolved"] and result["clockwise"] == 0
+    assert result["axis_hint_used"]
 
 
 def test_direction_score_flips_with_a_half_turn():
@@ -301,6 +386,11 @@ def test_punctuation_votes_flip_with_a_half_turn():
     down = scan.punctuation_votes(scan.quarter_turn(table, 180)[0])
     assert up["up"] >= 20 and up["down"] == 0
     assert down == {"up": up["down"], "down": up["up"]}
+
+
+def test_punctuation_needs_four_agreeing_votes():
+    assert not scan.punctuation_decides({"up": 3, "down": 0})
+    assert scan.punctuation_decides({"up": 4, "down": 0})
 
 
 @pytest.mark.parametrize("turn", [0, 90, 180, 270])
