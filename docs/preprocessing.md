@@ -1,7 +1,8 @@
 # Corrections: algorithms and measurements
 
-All corrections are classical image processing (OpenCV and NumPy); no learned model is used, except in the
-explicitly marked `scan_ocr` variant.
+Most corrections are classical image processing (OpenCV and NumPy). The `orient_auto` and `scan_ocr` variants use
+installed Tesseract locally when available, then fall back to the classical orientation cues; `orient` and `scan`
+remain entirely classical.
 
 | File | Contents |
 |:---|:---|
@@ -24,9 +25,10 @@ evidence (no page, no clear text direction) it returns the image unchanged and r
 | `crop` | page detection, axis-aligned crop | How much does zooming in on the page help? |
 | `rectify` | page detection, homography to a rectangle with the quad's aspect ratio | How much does removing perspective help, beyond the zoom? |
 | `rectify_a4` | as `rectify`, output snapped to 1 : 1.414 when the quad's long/short ratio is 1.15 to 1.75 | Does the true page aspect matter? |
-| `orient` | quarter-turn so that the content is upright, from three classical cues (below) | How much does the orientation alone help? |
-| `scan` | all geometric and photometric stages below, orientation by `orient`'s method | What does a complete scan app give? |
-| `scan_ocr` | as `scan`, reading direction from Tesseract when installed | Upper reference for orientation (hybrid, not classical) |
+| `orient` | quarter-turn from three classical cues (below), no OCR | What does the OCR-free orientation method achieve? |
+| `orient_auto` | Tesseract OSD/readability when installed, with classical fallback | How much does the best local orientation method help? |
+| `scan` | all geometric and photometric stages below, classical orientation | What does a fully classical scan pipeline give? |
+| `scan_ocr` | as `scan`, but reading direction may come from installed Tesseract | What does the hybrid full pipeline achieve? |
 
 `crop` and `rectify` use the same page detection, so their difference is the effect of the geometry alone
 (research question 2). The per-photo log (`info` in `predictions.jsonl`) stays below 2 KB.
@@ -50,15 +52,20 @@ The boundary correction follows the boundary-interpolation idea of Tsoi and Brow
 [Geometric and Shading Correction for Images of Printed Materials (CVPR 2004)](https://www.cse.yorku.ca/~mbrown/pdf/cvpr04_tsoi.PDF),
 with a lightweight polynomial Coons approximation instead of their full surface model.
 
-## Orientation without OCR
+## Classical orientation fallback
 
-The quarter turn is decided from three cues, all computed on connected components and none of them reading any
-text. They are tried in order; the first cue with clear evidence decides, and when none has, the image is left
-unchanged.
+When Tesseract is unavailable or its confidence is insufficient, the quarter turn combines a text-axis estimate
+with three semantic direction cues, all computed from connected components without reading any text. The axis
+estimate can identify vertical text but cannot resolve which end is up; glyphs, punctuation, or bar anchoring must
+still provide direction evidence. If the axis or direction is uncertain, the image is left unchanged.
 
 **Text axis.** Characters group into lines only along the true text axis. The first two cues are computed as the
 image stands and after a 90 degree turn, and the axis with more evidence is taken (characters on shared lines x
-|glyph score| + 5 x |decimal votes up - down|). The cues then pick between the two directions on that axis.
+|glyph score| + 5 x |decimal votes up - down|). The winning axis must exceed the other by at least 30% of total
+axis evidence; if nonzero evidence is too close, orientation is left unchanged rather than guessing. The cues then
+pick between the two directions on that axis. A separate component-neighbor/projection check may supply a
+confident vertical-axis hint; it is used only to select the axis and never to guess the reading direction. The
+accepted hints matched the reference axis on all 42 dev photos and all 229 main photos where this check accepted.
 
 **1. Glyph baselines.** Latin letters and digits stand on a common baseline: their bottoms line up, while
 ascenders (b, d, h, l, t), capitals and digits make the top edge of a text line ragged; descenders (g, j, p, q, y)
@@ -84,7 +91,7 @@ this cue often decides when the glyph cue is too weak.
 3. A mark counts only with a character on each side, at most one character height away, the two characters
    overlapping each other vertically. Its position is `(mark centre - line top) / line height`: above 0.65 is a vote
    for upright, below 0.35 a vote for upside down.
-4. Decides with at least 3 votes, 80% of them agreeing.
+4. Decides with at least 4 votes, 80% of them agreeing.
 
 **3. Bar anchoring.** In a bar chart every bar starts at the same baseline and ends at a different height.
 
@@ -116,8 +123,8 @@ quadrilateral is the printed content, not the paper edge.
 
 ## Measurements
 
-**Orientation, clean images.** The 100 clean dev images, each turned by 0, 90, 180 and 270 degrees
-(`eval_orientation.py --subset dev`), all three cues:
+**Orientation, clean images (historical baseline).** Before adding the conservative axis gate, the 100 clean dev
+images, each turned by 0, 90, 180 and 270 degrees (`eval_orientation.py --subset dev`), all three cues:
 
 | | Correct | Wrong | Left unchanged |
 |:---|:---:|:---:|:---:|
@@ -127,33 +134,38 @@ quadrilateral is the printed content, not the paper edge.
 
 With the glyph cue alone the result was 89.5% / 0% / 10.5%. Clean tables are the hard case: many contain few
 letters on shared lines and no decimal numbers.
+These figures are historical; the clean reference images were unavailable for a fresh run after the axis gate.
 
-**Orientation, real photos.** The 296 registered dev photos after `rectify`
-(`eval_orientation.py --subset dev --photos rectify`):
+**Classical orientation fallback, real photos.** The existing axis check was evaluated on the 400-photo dev
+folder, then frozen before checking the 2,000-photo folder. Only registered photos are scored:
 
-| | Correct | Wrong | Left unchanged |
-|:---|:---:|:---:|:---:|
-| Rotated photos (163) | 73.6% | 6.1% | 20.2% |
-| Upright photos (133) | 98.5% stay upright | 1.5% | |
-| All 296, three cues | 66.6% | 4.1% | 29.4% |
-| All 296, glyph cue alone | 53.0% | 2.7% | 44.3% |
+| Set / photos | Rotated: fixed correctly | Rotated: wrong turn | Rotated: left unchanged | Upright: stayed upright |
+|:---|:---:|:---:|:---:|:---:|
+| Dev (296; 163 rotated, 133 upright) | 71.8% | 2.5% | 25.8% | 98.5% |
+| Main (1,496; 821 rotated, 675 upright) | 63.1% | 4.0% | 32.9% | 95.6% |
 
-The glyph cue decides 165 photos, decimal points 22, bars 22, and 87 are left unchanged; the text axis is right
-for 90.5%. Rectification comes first because the cues work on a fronto-parallel page.
+On the dev set, the fresh pre-change baseline had 14 wrong turns; the final rule has 6. The earlier evidence gate
+alone had 7, so the component-alignment hint removed one more wrong turn without changing the abstention count.
+The all-photo outcomes are 63.5% correct, 2.0% wrong, and 34.5% unchanged on dev; on main they are 65.1%
+correct, 4.2% wrong, and 30.7% unchanged. The main result is validation only; no thresholds were tuned on it.
+Rectification comes first because the cues work on a fronto-parallel page.
 
-**Orientation, held-out photos.** The 1,496 registered photos of the main subset after `rectify`
-(`eval_orientation.py --subset main --photos rectify`), measured once with the frozen code:
+The historical main baseline reported 6.7% wrong turns on rotated photos and 6.4% on upright photos. The
+classical fallback reduces wrong turns to 4.0% and 4.4%, respectively, while leaving more rotated photos
+unchanged. The OCR-assisted `orient_auto` results are reported separately below.
 
-| | Correct | Wrong | Left unchanged |
-|:---|:---:|:---:|:---:|
-| Rotated photos (821) | 65.5% | 6.7% | 27.8% |
-| Upright photos (675) | 93.6% stay upright | 6.4% | |
-| ChartQA, rotated (566) | 69.4% | 6.9% | 23.7% |
-| TableVQA, rotated (255) | 56.9% | 6.3% | 36.9% |
+**OCR-assisted orientation, real photos.** `orient_auto` tries installed Tesseract OSD and four-rotation text
+readability, then falls back to the classical method:
 
-The glyph cue decides 810 photos, decimal points 186, bars 113, and 387 are left unchanged; the text axis is right
-for 89.0%. The held-out results are clearly below the development results (73.6% corrected, 1.5% of upright photos
-turned), so the thresholds are somewhat fitted to the development photos.
+| Set / photos | Rotated: fixed correctly | Rotated: wrong turn | Rotated: left unchanged | Upright: stayed upright |
+|:---|:---:|:---:|:---:|:---:|
+| Dev (296; 163 rotated, 133 upright) | 95.7% | 1.8% | 2.5% | 98.5% |
+| Main (1,496; 821 rotated, 675 upright) | 96.5% | 1.0% | 2.6% | 98.2% |
+
+The all-photo outcomes are 285 correct, 5 wrong, and 6 unchanged on dev; on main they are 1,432 correct, 20 wrong,
+and 44 unchanged. Compared with the classical fallback, wrong turns fell from 6 to 5 on dev and from 63 to 20 on
+main; the historical pre-gate main baseline was about 98 wrong turns, inferred from its rounded rates. The OCR
+method is slower and depends on local Tesseract; without it, `orient_auto` safely uses the classical fallback.
 
 **Page detection.** 150 held-out photos of the Roboflow
 [Paper Corner Detection](https://universe.roboflow.com/yolov8-paper/paper-corner-detection-axcjx/dataset/2)
@@ -206,6 +218,10 @@ python scripts/make_subset.py configs/subset_dev.json         # dev subset, disj
 python scripts/match_clean.py --subset dev                    # reference geometry
 python scripts/eval_orientation.py --subset dev               # turned clean images
 python scripts/eval_orientation.py --subset dev --photos rectify
+python scripts/eval_orientation.py --subset dev --photos rectify --image-dir WildDoc_images_400 --output results/dev/orientation_photos_rectify_400_table_axis.csv
+python scripts/eval_orientation.py --subset main --photos rectify --image-dir WildDoc_images_2000 --output results/main/orientation_photos_rectify_2000_table_axis.csv
+python scripts/eval_orientation.py --subset dev --photos rectify --image-dir WildDoc_images_400 --orientation-mode auto --output results/dev/orientation_photos_rectify_400_auto.csv
+python scripts/eval_orientation.py --subset main --photos rectify --image-dir WildDoc_images_2000 --orientation-mode auto --output results/main/orientation_photos_rectify_2000_auto.csv
 python scripts/eval_corners.py --data "<Roboflow export>" --split valid test
 python scripts/scan_demo.py --input data/images --limit 40    # visual inspection, writes results/scan_demo/
 python scripts/run_eval.py --subset dev --pipeline rectify+orient
