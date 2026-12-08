@@ -15,6 +15,15 @@ Javad Ibrahimli &nbsp;&middot;&nbsp; Deniz Karhan
 <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.10+"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-555555?style=flat&logo=gnu&logoColor=white" alt="GPL-3.0 license"></a>
 
+<table>
+<tr>
+<td align="center">
+<b>Status: under active development.</b> The results on this page are intermediate and will change as the work continues.<br>
+The final evaluation, on all 16,000 ChartQA and TableVQA photos of WildDoc, is still to come.
+</td>
+</tr>
+</table>
+
 </div>
 
 <br>
