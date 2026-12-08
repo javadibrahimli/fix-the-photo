@@ -202,29 +202,32 @@ python scripts/compare.py  --subset main --runs identity
 
 ## Adding a correction
 
-A correction is a function from an RGB `uint8` image to an RGB `uint8` image. It lives in its own file under
-`bbl/preprocess/` and is registered by name:
+A correction is a function from an RGB `uint8` image to an RGB `uint8` image. The algorithm lives in its own
+module under `bbl/preprocess/`, and a thin wrapper registers it by name in
+[`bbl/preprocess/pipelines.py`](bbl/preprocess/pipelines.py):
 
 ```python
 # bbl/preprocess/glare.py
-import numpy as np
-
-from . import register
-
-
-@register("glare")
-def glare(img: np.ndarray, info: dict) -> np.ndarray:
+def remove_glare(img: np.ndarray, info: dict) -> np.ndarray:
     mask = find_glare(img)
     if mask is None:
         info["skipped"] = "no glare found"
         return img
     info["glare_fraction"] = round(float(mask.mean()), 4)
     return fill_glare(img, mask)
+
+
+# bbl/preprocess/pipelines.py
+@register("glare")
+def glare(image: np.ndarray, info: dict) -> np.ndarray:
+    from .glare import remove_glare
+
+    return remove_glare(image, info)
 ```
 
-Import the module at the bottom of `bbl/preprocess/__init__.py` so that it is registered. Corrections are chained
-with `+` on the command line, for example `--pipeline rectify+orient`. The existing corrections (`crop`, `rectify`,
-`rectify_a4`, `orient`, `scan`, `scan_ocr`) are described in [docs/preprocessing.md](docs/preprocessing.md).
+Corrections are chained with `+` on the command line, for example `--pipeline rectify+orient`. A step can read
+what earlier steps recorded through `info["_earlier"]`; `orient` uses it to know whether `rectify` found a page.
+The existing corrections are described in [docs/preprocessing.md](docs/preprocessing.md).
 
 1. **When in doubt, do nothing.** If the correction cannot act reliably, it returns the input unchanged and writes
    the reason into `info`. A wrong correction is worse than none.
@@ -289,6 +292,9 @@ fix the code and run it again.
   still reproduced.
 
 Code style: Python 3.10 or newer, PEP 8, type hints on public functions, and the style of the surrounding code.
+Name functions and constants after the algorithm they implement so that the code reads on its own; comments are
+short, one line where the code is not obvious, and there are no docstrings. Learned parameters are stored as
+NumPy arrays in the repository together with the script that trains them.
 
 ## What must never be committed
 

@@ -1,262 +1,229 @@
-# Corrections: algorithms and measurements
+# Method details and measurements
 
-Most corrections are classical image processing (OpenCV and NumPy). The `orient_auto` and `scan_ocr` variants use
-installed Tesseract locally when available, then fall back to the classical orientation cues; `orient` and `scan`
-remain entirely classical.
+All corrections are classical image processing with OpenCV and NumPy. The only exception is the optional
+`orient_auto` variant, which asks a locally installed Tesseract for the reading direction; it is a reference, not
+part of the evaluated system (`rectify+orient`).
 
 | File | Contents |
 |:---|:---|
-| [`bbl/preprocess/scan.py`](../bbl/preprocess/scan.py) | All algorithms, and the RGB functions the harness calls |
-| [`bbl/preprocess/document_scan.py`](../bbl/preprocess/document_scan.py) | The corrections registered for `run_eval.py` |
-| [`scripts/scan_demo.py`](../scripts/scan_demo.py) | Per-stage before/after panels for visual inspection |
-| [`scripts/match_clean.py`](../scripts/match_clean.py) | Reference geometry for each photo, by registration to its clean image |
-| [`scripts/eval_orientation.py`](../scripts/eval_orientation.py) | Orientation accuracy on turned clean images and on real photos |
-| [`scripts/eval_corners.py`](../scripts/eval_corners.py), [`scripts/tune_page_detector.py`](../scripts/tune_page_detector.py) | Page detection against hand-labelled corners |
-| [`scripts/accuracy_by_rotation.py`](../scripts/accuracy_by_rotation.py) | Model accuracy split by photo rotation |
-| [`scripts/oracle_warp.py`](../scripts/oracle_warp.py) | Perfect-geometry upper bound: each photo warped onto its clean image |
+| [`bbl/preprocess/pipelines.py`](../bbl/preprocess/pipelines.py) | The corrections registered for `run_eval.py` |
+| [`bbl/preprocess/geometry.py`](../bbl/preprocess/geometry.py) | Page detection, rectification, crop, skew estimation, boundary flattening |
+| [`bbl/preprocess/fallback.py`](../bbl/preprocess/fallback.py) | Analysis view for photos without a detected page |
+| [`bbl/preprocess/orientation/evidence.py`](../bbl/preprocess/orientation/evidence.py) | Character-sized connected components |
+| [`bbl/preprocess/orientation/cues.py`](../bbl/preprocess/orientation/cues.py) | Text axis, glyph baselines, decimal points, bar anchoring, and the rule-based cascade |
+| [`bbl/preprocess/orientation/charshape.py`](../bbl/preprocess/orientation/charshape.py) | Character-shape vote |
+| [`bbl/preprocess/orientation/fusion.py`](../bbl/preprocess/orientation/fusion.py) | Features and the two-stage decision |
+| [`bbl/preprocess/orientation/ocr.py`](../bbl/preprocess/orientation/ocr.py) | Optional Tesseract variant and the adapter of the rule-based cascade |
+| [`bbl/preprocess/photometric.py`](../bbl/preprocess/photometric.py), [`scan.py`](../bbl/preprocess/scan.py) | Photometric stages and the full scan pipeline (measured, not used) |
 
-## The corrections
+## Corrections
 
-Each correction isolates one effect. Corrections chain with `+` and run left to right; when one finds no reliable
-evidence (no page, no clear text direction) it returns the image unchanged and records why.
+Corrections chain with `+` and run left to right. When one finds no reliable evidence it returns the image
+unchanged and records why in the per-photo log (`info` in `predictions.jsonl`). A later step can read what an
+earlier one found: `orient` knows whether `rectify` found a page.
 
 | Name | Steps | Question it answers |
 |:---|:---|:---|
 | `crop` | page detection, axis-aligned crop | How much does zooming in on the page help? |
-| `rectify` | page detection, homography to a rectangle with the quad's aspect ratio | How much does removing perspective help, beyond the zoom? |
-| `rectify_a4` | as `rectify`, output snapped to 1 : 1.414 when the quad's long/short ratio is 1.15 to 1.75 | Does the true page aspect matter? |
-| `orient` | quarter-turn from three classical cues (below), no OCR | What does the OCR-free orientation method achieve? |
-| `orient_auto` | Tesseract OSD/readability when installed, with classical fallback | How much does the best local orientation method help? |
-| `scan` | all geometric and photometric stages below, classical orientation | What does a fully classical scan pipeline give? |
-| `scan_ocr` | as `scan`, but reading direction may come from installed Tesseract | What does the hybrid full pipeline achieve? |
+| `rectify` | page detection, homography to a rectangle with the aspect ratio of the page | How much does removing perspective help? |
+| `rectify_a4` | as `rectify`, snapped to 1 : 1.414 when the long/short ratio is 1.15 to 1.75 | Does the true page aspect matter? |
+| `orient` | quarter turn from the two-stage decision below | What does classical orientation achieve? |
+| `orient_rules` | quarter turn from the rule-based cascade | Baseline for `orient` |
+| `orient_auto` | Tesseract orientation and readability when installed, rules as fallback | How close is a neural OCR engine? |
+| `scan`, `scan_ocr` | all geometric and photometric stages | What does a full scan-app pipeline give? |
 
-`crop` and `rectify` use the same page detection, so their difference is the effect of the geometry alone
-(research question 2). The per-photo log (`info` in `predictions.jsonl`) stays below 2 KB.
+## Page detection and rectification
 
-## Stages of the full pipeline
-
-| Stage | Algorithm and decision |
+| Stage | Algorithm |
 |:---|:---|
-| Corners | Multi-threshold Canny and low-saturation paper segmentation; check silhouette contrast, area and corner geometry. Curved silhouettes use hull proposals; straight edge proposals use Welsch line refinement. A bounded 500-pixel, three-iteration colour graph cut refines the silhouette to keep shadowed paper. Candidates are ranked by a weighted score; a close runner-up makes the detector abstain. |
-| Perspective | Map the accepted corners to a rectangle with a homography; otherwise keep the photo. |
-| Orientation | See below. |
-| Deskew | Character-component projection energy with Hough verification; conflicting estimates are rejected. |
-| Background | Pixels outside the detected paper silhouette are set to white. |
-| Curved boundary | Four anchored cubic boundary offsets and a Coons-patch inverse remap, with bounded displacement, consistent fits and a positive sampled Jacobian; otherwise skipped. |
-| Denoising | Weak-gradient noise estimate; bilateral filter only above a threshold. |
-| Illumination | One global gamma (0.95 to 1.00) from bright, unsaturated paper pixels; no local shadow removal. |
-| Sharpening | One mild thresholded unsharp mask, only for moderate blur and low noise. |
-| Text branch | Grayscale and Sauvola binarisation, written by the demo only; the model always receives the colour image. |
+| Candidates | Gaussian smoothing and Canny edges at three threshold pairs, closed morphologically; paper masks from bright, low-saturation pixels at five thresholds around the Otsu level |
+| Quadrilaterals | The 25 largest contours of every source, their convex hulls, Douglas-Peucker approximation at four tolerances; only convex quadrilaterals covering at least 15% of the image are kept |
+| Refinement | Each side is refitted to nearby edge pixels with a robust (Welsch) line fit |
+| Ranking | Weighted score of edge support, contrast across the boundary, area, distance from the image border and paper colour inside; the best candidate is accepted above a threshold unless a different runner-up is close |
+| Rectification | Homography from the four corners to a rectangle with the measured side lengths, bicubic warp |
 
-The boundary correction follows the boundary-interpolation idea of Tsoi and Brown,
-[Geometric and Shading Correction for Images of Printed Materials (CVPR 2004)](https://www.cse.yorku.ca/~mbrown/pdf/cvpr04_tsoi.PDF),
-with a lightweight polynomial Coons approximation instead of their full surface model.
+The weights and thresholds were tuned on the train split of hand-labelled page corners outside WildDoc
+(Roboflow Paper Corner Detection, `tune_page_detector.py`). A second set of weights tuned on the development
+photos was also evaluated (see [Measurements](#page-detection)); it gave the same model accuracy and was not adopted.
 
-## Classical orientation fallback
+## Fallback view
 
-When Tesseract is unavailable or its confidence is insufficient, the quarter turn combines a text-axis estimate
-with three semantic direction cues, all computed from connected components without reading any text. The axis
-estimate can identify vertical text but cannot resolve which end is up; glyphs, punctuation, or bar anchoring must
-still provide direction evidence. If the axis or direction is uncertain, the image is left unchanged.
+About one photo in six has no detectable page: a screen photo, a page filling the frame, a strongly bent sheet.
+Rectification then leaves the photo unchanged, but the orientation step still needs a clean view of the text.
+`fallback_view` builds one for the orientation decision only; the model always receives the photo itself.
 
-**Text axis.** Characters group into lines only along the true text axis. The first two cues are computed as the
-image stands and after a 90 degree turn, and the axis with more evidence is taken (characters on shared lines x
-|glyph score| + 5 x |decimal votes up - down|). The winning axis must exceed the other by at least 30% of total
-axis evidence; if nonzero evidence is too close, orientation is left unchanged rather than guessing. The cues then
-pick between the two directions on that axis. A separate component-neighbor/projection check may supply a
-confident vertical-axis hint; it is used only to select the axis and never to guess the reading direction. The
-accepted hints matched the reference axis on all 42 dev photos and all 229 main photos where this check accepted.
+1. The grey image is closed with a large structuring element, which removes the print and keeps the paper. Otsu's
+   threshold on this background gives the brightest large region.
+2. If that region fills its minimum-area rectangle by more than 60%, the photo is rotated by the rectangle angle
+   and cropped to the region. Otherwise it is cropped to the block of text (dilated character boxes).
+3. A projection-profile search over small angles, along both axes, removes the remaining skew.
+4. A dark page (median grey value below 100) is inverted.
 
-**1. Glyph baselines.** Latin letters and digits stand on a common baseline: their bottoms line up, while
-ascenders (b, d, h, l, t), capitals and digits make the top edge of a text line ragged; descenders (g, j, p, q, y)
-are rarer. Among the characters of one line, tops therefore scatter more than bottoms, and a half turn swaps the two.
+The view is used only if it keeps at least half of the characters of the photo.
 
-1. Character-sized connected components are taken from a Sauvola binarisation; long rules and large chart fills
-   are removed first, and dots, commas and hyphens are dropped.
-2. For each character, its neighbours on the same line are the components that overlap it vertically by at least
-   half and lie within four character heights horizontally.
-3. `score = (top scatter - bottom scatter) / (top scatter + bottom scatter)` against the neighbours' median top and
-   bottom; positive means upright.
-4. Decides when |score| >= 0.20 with at least 30 characters on shared lines.
+## Orientation
 
-**2. Decimal points and commas.** A point or comma between two characters of a line sits at the bottom of the
-line; after a half turn it sits at the top. Charts and tables are full of numbers such as `12.5` and `1,250`, so
-this cue often decides when the glyph cue is too weak.
+### Text evidence
 
-1. The image is brought to 1,300 pixels on its longer side (enlarged if smaller, so that small labels survive the
-   binarisation) and binarised with Sauvola; long rules are removed.
-2. A mark is a component 0.12 to 0.5 times the median character height, not wider than about twice its height.
-   Marks with another component directly above or below them (the dots of i and j, colons, the circles of %) are
-   ignored.
-3. A mark counts only with a character on each side, at most one character height away, the two characters
-   overlapping each other vertically. Its position is `(mark centre - line top) / line height`: above 0.65 is a vote
-   for upright, below 0.35 a vote for upside down.
-4. Decides with at least 4 votes, 80% of them agreeing.
+The image is scaled to 1,300 pixels on its longer side and binarised with Sauvola's method (window 41, k = 0.15).
+Long horizontal and vertical runs, found by morphological opening, are removed as ruling lines. The remaining
+connected components are filtered by size and aspect ratio to character-sized marks. When the median character is
+shorter than 7 pixels, the analysis resolution is raised in proportion, up to 2,600 pixels.
 
-**3. Bar anchoring.** In a bar chart every bar starts at the same baseline and ends at a different height.
+### Cues
 
-1. Saturated colour regions (HSV saturation > 60, value > 40) are opened with a 5 x 5 kernel; rectangular
-   components (filling more than 70% of their box) are kept as bars.
-2. Bars are vertical when their widths vary less than their heights, otherwise horizontal.
-3. The anchored end has a small spread and the free end a large one (median absolute deviation of the end
-   coordinates): `score = (free spread - anchored spread) / (free spread + anchored spread)`; anchored at the
-   bottom or left means upright.
-4. Decides when |score| >= 0.5 with at least 3 bars whose lengths differ by at least a tenth of the median length.
+**Text axis.** Characters group into lines only along the true text axis. Each character keeps at most two nearest
+neighbours that are aligned with it; the ratio of vertical to horizontal alignments, together with the projection
+energy of the character mask along rows and columns, indicates whether the text runs vertically. The axis
+evidence never decides the direction on its own.
 
-All thresholds were chosen on the development subset only.
+**Glyph baselines.** Latin letters and digits stand on a common baseline: their bottoms line up, while ascenders,
+capitals and digits make the top edge of a line ragged. For each character, the neighbours on the same line are the
+components that overlap it vertically by at least half and lie within four character heights. The score
+`(top scatter - bottom scatter) / (top scatter + bottom scatter)` is positive for upright text.
+
+**Decimal points.** A point or comma between two characters sits at the bottom of the line; after a half turn it
+sits at the top. A mark is a component of 0.12 to 0.5 character heights with a character on each side and nothing
+directly above or below it. Its position in the line, above 0.65 or below 0.35, is one vote for upright or upside
+down.
+
+**Bar anchoring.** In a bar chart every bar starts at the same baseline. Saturated, rectangular colour regions are
+taken as bars; the anchored end has a small spread and the free end a large one (median absolute deviation of the
+end coordinates).
+
+### Character-shape vote
+
+Many characters look different when turned: `7`, `L`, `P`, `4`, `%`. Each character is padded to a square and
+described by a HOG descriptor of its 16 x 16 version (324 values), its 8 x 8 grey patch (64 values) and three
+size ratios, 391 values in total. A multinomial logistic regression gives the probability of each of the four
+quarter turns. Its training data are synthetic: 600 pages of chart and table vocabulary (words, years, percentages,
+amounts) rendered in 17 fonts, blurred, with noise and JPEG compression, each turned four times
+(`train_charshape.py`). On 60 held-out synthetic pages it classifies 63.3% of single characters correctly (chance
+25%). On a photo, components elongated more than 2.5 : 1 or smaller than 5 pixels are skipped, and the
+log-probabilities of up to 1,500 characters are summed, each clipped at log 0.03 so that no single character
+dominates.
+
+### Decision
+
+The cues are computed on the image as it stands and turned by 90 degrees. Two logistic regressions combine them:
+
+| Model | Features | Output |
+|:---|:---|:---|
+| Axis | Difference between the two orientations in characters on shared lines, glyph-score strength, decimal votes, vote margin and component count; neighbour-alignment ratio; projection-energy ratio; axis-hint flag; axis margin of the character vote; median glyph aspect ratio (10) | p(text runs vertically) |
+| Direction | Glyph score weighted by its support; decimal votes, normalised and signed log; bar score, used only on a detected page; direction margin of the character vote, raw and clipped (6) | p(upright \| axis), shared by both axes |
+
+The probability of each quarter turn is the product of the two, and the photo is turned by the most probable one
+only if its probability is at least 0.6. The 18 parameters are fitted on the 296 registered development photos,
+each turned four times (`train_fusion.py`); the script also reports a 5-fold cross-validation grouped by question.
 
 ## Reference geometry without hand labels
 
-ChartQA and TableVQA photos are pictures of known clean images. `match_clean.py` matches SIFT features between
-the photo and its clean image (Lowe's ratio test, 0.75) and fits a homography with MAGSAC. It accepts the fit with
-at least 30 inliers and a convex, non-degenerate quadrilateral. This gives, for every accepted photo, where the
-four corners of the clean content lie and which quarter turn makes the photo upright.
+ChartQA and TableVQA photos are pictures of known digital images. `match_clean.py` matches SIFT features between the
+photo and its digital original (Lowe's ratio test, 0.75) and fits a homography with MAGSAC, accepted with at least
+30 inliers and a convex, non-degenerate quadrilateral. This gives, for every accepted photo, the position of the
+printed content and the quarter turn that makes the photo upright.
 
 | Subset | Photos | Registered | Not upright (of registered) |
 |:---|:---:|:---:|:---:|
-| `main` (evaluation) | 2,000 | 1,496 (74.8%) | 55% |
-| `dev` (development) | 400 | 296 (74.0%) | 55% |
+| Development | 400 | 296 (74.0%) | 55% |
+| Held-out | 2,000 | 1,496 (74.8%) | 55% |
+| Full benchmark | 16,000 | 12,381 (77.4%) | |
 
-Registration fails mostly on `vwtq_syn` (4% registered; its photos do not match the released clean tables) and on
-strongly crumpled pages. Accuracies computed with this reference therefore cover the registered photos only. The
-quadrilateral is the printed content, not the paper edge.
+Registration fails mostly on `vwtq_syn`, whose photos do not match the released digital tables, and on strongly
+crumpled pages. Measurements against this reference cover the registered photos only.
 
 ## Measurements
 
-**Orientation, clean images (historical baseline).** Before adding the conservative axis gate, the 100 clean dev
-images, each turned by 0, 90, 180 and 270 degrees (`eval_orientation.py --subset dev`), all three cues:
+### Orientation on real photos
 
-| | Correct | Wrong | Left unchanged |
-|:---|:---:|:---:|:---:|
-| ChartQA | 100.0% | 0% | 0% |
-| TableVQA | 77.5% | 1.3% | 21.3% |
-| All | 91.0% | 0.5% | 8.5% |
+Photos as captured, after `rectify`. *Final upright* is the share of photos that are upright after the step: upright
+photos left alone plus turned photos turned correctly.
 
-With the glyph cue alone the result was 89.5% / 0% / 10.5%. Clean tables are the hard case: many contain few
-letters on shared lines and no decimal numbers.
-These figures are historical; the clean reference images were unavailable for a fresh run after the axis gate.
+| Set | Method | Final upright | Turned photos fixed | Turned photos turned wrongly | Upright photos turned |
+|:---|:---|:---:|:---:|:---:|:---:|
+| Development, 296 | first version | 84.8 | 73.6 | 2.5 | 1.5 |
+| Development, 296 | revised rules (`orient_rules`) | 83.8 | 71.8 | 1.2 | 1.5 |
+| Development, 296 | ours, 5-fold cross-validation | 95.3 | 92.6 | 1.2 | 1.5 |
+| Held-out, 1,496 | first version | 78.2 | 65.5 | 3.7 | 6.4 |
+| Held-out, 1,496 | revised rules (`orient_rules`) | 76.7 | 61.4 | 2.8 | 4.6 |
+| Held-out, 1,496 | ours | 93.6 | 90.1 | 2.7 | 2.2 |
+| Full, 12,381 | first version | 79.0 | 65.4 | 4.2 | 5.3 |
+| Full, 12,381 | ours | 94.0 | 90.6 | 2.1 | 2.1 |
+| Held-out, 1,496 | Tesseract (`orient_auto`) | 96.9 | 95.5 | 1.7 | 1.3 |
 
-**Classical orientation fallback, real photos.** The existing axis check was evaluated on the 400-photo dev
-folder, then frozen before checking the 2,000-photo folder. Only registered photos are scored:
+All values in %. The *first version* is the cascade of three cues at commit `5ce22bb`, the one behind the *first
+version* columns of the accuracy tables. The *revised rules* add an axis gate and a neighbour-alignment axis hint to
+it; they turn fewer upright photos but also fix fewer turned ones. The decision model was fitted on the development
+photos, which are part of the full benchmark (296 of 12,381). `eval_orientation_photos.py --subset main` reproduces
+the revised rules and ours.
 
-| Set / photos | Rotated: fixed correctly | Rotated: wrong turn | Rotated: left unchanged | Upright: stayed upright |
-|:---|:---:|:---:|:---:|:---:|
-| Dev (296; 163 rotated, 133 upright) | 71.8% | 2.5% | 25.8% | 98.5% |
-| Main (1,496; 821 rotated, 675 upright) | 63.1% | 4.0% | 32.9% | 95.6% |
+### Page detection
 
-On the dev set, the fresh pre-change baseline had 14 wrong turns; the final rule has 6. The earlier evidence gate
-alone had 7, so the component-alignment hint removed one more wrong turn without changing the abstention count.
-The all-photo outcomes are 63.5% correct, 2.0% wrong, and 34.5% unchanged on dev; on main they are 65.1%
-correct, 4.2% wrong, and 30.7% unchanged. The main result is validation only; no thresholds were tuned on it.
-Rectification comes first because the cues work on a fronto-parallel page.
-
-The historical main baseline reported 6.7% wrong turns on rotated photos and 6.4% on upright photos. The
-classical fallback reduces wrong turns to 4.0% and 4.4%, respectively, while leaving more rotated photos
-unchanged. The OCR-assisted `orient_auto` results are reported separately below.
-
-**OCR-assisted orientation, real photos.** `orient_auto` tries installed Tesseract OSD and four-rotation text
-readability, then falls back to the classical method:
-
-| Set / photos | Rotated: fixed correctly | Rotated: wrong turn | Rotated: left unchanged | Upright: stayed upright |
-|:---|:---:|:---:|:---:|:---:|
-| Dev (296; 163 rotated, 133 upright) | 95.7% | 1.8% | 2.5% | 98.5% |
-| Main (1,496; 821 rotated, 675 upright) | 96.5% | 1.0% | 2.6% | 98.2% |
-
-The all-photo outcomes are 285 correct, 5 wrong, and 6 unchanged on dev; on main they are 1,432 correct, 20 wrong,
-and 44 unchanged. Compared with the classical fallback, wrong turns fell from 6 to 5 on dev and from 63 to 20 on
-main; the historical pre-gate main baseline was about 98 wrong turns, inferred from its rounded rates. The OCR
-method is slower and depends on local Tesseract; without it, `orient_auto` safely uses the classical fallback.
-
-**Page detection.** 150 held-out photos of the Roboflow
+150 held-out photos of the Roboflow
 [Paper Corner Detection](https://universe.roboflow.com/yolov8-paper/paper-corner-detection-axcjx/dataset/2)
-labels (public domain; documents held in hand in front of varied backgrounds):
+labels (public domain; documents held in front of varied backgrounds):
 
 | Accepted | Correct (IoU >= 0.9) | Wrong, of accepted (IoU < 0.8) | Median corner error |
 |:---:|:---:|:---:|:---:|
 | 72.7% | 36.7% of all photos | 35.8% | 2.2% of the diagonal |
 
-Most wrong detections are too large: the detector follows an edge in the background (a wall, a table edge) and
-the true page lies inside (over all 850 labelled photos, 78% of the wrong detections keep at least 95% of the page
-and 6% cut off more than a fifth of it).
-`tune_page_detector.py` re-weights the candidate score on the train split of the same labels.
+Most wrong detections are too large: the detector follows an edge in the background and the true page lies inside.
 
-**Classical detector tuned against clean-image references.** The 400-photo dev subset was used to tune only the
-candidate score weights and abstention thresholds; the candidate-generation algorithm is unchanged. The settings
-were then frozen and evaluated on the 2,000-photo main subset. The reference is the mapped boundary of the clean
-digital image, not the physical paper edge. Only photos with valid SIFT registration are scored:
+Against the registered content boundary of WildDoc photos (`eval_content_corners.py`), weights tuned on the
+development photos found slightly fewer wrong quadrilaterals (main: 381 of 1,206 accepted against 450 of 1,267)
+while accepting fewer pages (1,538 against 1,642 of 2,000). With the model in the loop the two settings were
+equal on the development photos (official metric 305 and 307 of 400 correct answers, format-robust 333 and 332,
+orientation 95.3% for both), so the settings tuned outside WildDoc were kept.
 
-| Set | Detector | Accepted references | Correct (IoU >= 0.9), of all registered | Wrong (IoU < 0.8), of accepted | Median corner error (% diagonal) |
-|:---|:---|---:|---:|---:|---:|
-| Dev (296 registered) | Previous | 243 | 88 (29.7%) | 90 / 243 (37.0%) | 3.65 |
-| Dev (296 registered) | Tuned | 231 | 89 (30.1%) | 74 / 231 (32.0%) | 3.32 |
-| Main (1,496 registered) | Previous | 1,267 | 467 (31.2%) | 450 / 1,267 (35.5%) | 3.57 |
-| Main (1,496 registered) | Tuned | 1,206 | 475 (31.8%) | 381 / 1,206 (31.6%) | 3.27 |
+### Perfect geometry
 
-Across all photos, including those without a valid reference, the tuned detector accepted 295 / 400 dev photos
-(73.8%) and 1,538 / 2,000 main photos (76.9%), down from 323 (80.8%) and 1,642 (82.1%). On the held-out main
-references it found eight more correct quadrilaterals and made 69 fewer wrong detections, while abstaining more
-often. This is a modest improvement in content-boundary coverage and error rate, not a guarantee of correct
-corners on every photo. The metric does not establish accuracy on the physical sheet corners.
-
-Reproduce the tuned measurements with:
-
-```bash
-python -m scripts.eval_content_corners --subset dev --image-dir WildDoc_images_400
-python -m scripts.eval_content_corners --subset main --image-dir WildDoc_images_2000
-```
-
-**Perfect geometry.** How much accuracy is left for better geometry? `oracle_warp.py` warps each registered dev
-photo onto its clean image using the SIFT matches: once with the homography, once with the homography plus a
-thin-plate spline fitted to the remaining match offsets, which also removes page curvature (the spline is kept
-only where it matches the clean image better). The model then answers these images
-(`run_eval.py --pipeline raw --image-dir data/oracle/dev/tps`). On the 296 registered dev photos
-(`accuracy_by_rotation.py`, column `registered`):
+`oracle_warp.py` warps each registered development photo onto its digital original using the SIFT matches, once
+with the homography and once with an added thin-plate spline that also removes page curvature. Format-robust
+accuracy on the 296 registered development photos, with the first version of the orientation:
 
 | Input | Accuracy |
 |:---|:---:|
 | Raw photo | 72.0 |
-| `rectify+orient` (three cues) | 84.8 |
-| Perfect quarter turn, no page correction (`oracle_orient`) | 85.1 |
+| `rectify+orient`, first version | 84.8 |
+| Perfect quarter turn, no page correction | 85.1 |
 | Perfect homography | 87.5 |
 | Perfect homography and curvature | 87.5 |
-| Clean image | 90.0 |
+| Digital original | 90.0 |
 
-Our corrections come within 2.7 points of perfect geometry. Removing page curvature adds nothing over a homography,
-so a learned dewarping model would not help on these photos; the last 2.5 points to the clean image are photo
-quality (blur, lighting, resolution), not geometry.
+Removing page curvature adds nothing over a homography, so a learned dewarping model would not help on these
+photos; the last points to the digital original are photo quality, not geometry.
 
-**The full scan pipeline.** Deskew, background whitening, boundary flattening, denoising, illumination and
-sharpening on top of the same geometry and orientation (`scan`) give 76.8 on the 400 dev photos, against 78.5
-without them (`rectify+orient`, glyph and decimal cues). They are therefore not part of the evaluated system.
+### The full scan pipeline
+
+Deskew, background whitening, boundary flattening, denoising, illumination correction and sharpening on top of the
+same geometry and orientation (`scan`) give 76.8 on the development photos against 78.5 without them, so they are
+not part of the evaluated system.
 
 ## Development and evaluation discipline
 
-- Thresholds and weights are chosen on the development subset (`configs/subset_dev.json`, no question shared
-  with `main`) and on the Roboflow train split. The main subset is run with frozen code only.
-- The ten photos the first prototype was tuned on include three questions of the main subset
-  (ChartQA test_human 8, 14 and 18); they are reported separately.
+- Thresholds and weights are chosen on the development subset (`configs/subset_dev.json`, no question shared with
+  the held-out subset), on synthetic text and on hand-labelled corners outside WildDoc.
+- The held-out subset is run once with frozen code; the full benchmark once at the end.
+- Official scores are computed on the data as released. Benchmark errors are corrected only in the progress chart,
+  and stated there.
 
 ## Commands
 
 ```bash
-python scripts/make_subset.py configs/subset_dev.json         # dev subset, disjoint from main
-python scripts/match_clean.py --subset dev                    # reference geometry
-python scripts/eval_orientation.py --subset dev               # turned clean images
+python scripts/make_subset.py configs/subset_dev.json
+python scripts/match_clean.py --subset dev
+python scripts/train_charshape.py
+python scripts/train_fusion.py
+python scripts/eval_orientation_photos.py --subset main
 python scripts/eval_orientation.py --subset dev --photos rectify
-python scripts/eval_orientation.py --subset dev --photos rectify --image-dir WildDoc_images_400 --output results/dev/orientation_photos_rectify_400_table_axis.csv
-python scripts/eval_orientation.py --subset main --photos rectify --image-dir WildDoc_images_2000 --output results/main/orientation_photos_rectify_2000_table_axis.csv
-python scripts/eval_orientation.py --subset dev --photos rectify --image-dir WildDoc_images_400 --orientation-mode auto --output results/dev/orientation_photos_rectify_400_auto.csv
-python scripts/eval_orientation.py --subset main --photos rectify --image-dir WildDoc_images_2000 --orientation-mode auto --output results/main/orientation_photos_rectify_2000_auto.csv
 python scripts/eval_corners.py --data "<Roboflow export>" --split valid test
-python scripts/scan_demo.py --input data/images --limit 40    # visual inspection, writes results/scan_demo/
+python scripts/eval_content_corners.py --subset main
 python scripts/run_eval.py --subset dev --pipeline rectify+orient
 python scripts/accuracy_by_rotation.py --subset dev --runs raw rectify+orient
-python scripts/oracle_warp.py --subset dev                    # perfect geometry, writes data/oracle/dev/
+python scripts/oracle_warp.py --subset dev
 python scripts/run_eval.py --subset dev --pipeline raw --image-dir data/oracle/dev/tps --tag _oracle_tps
+python scripts/scan_demo.py --input data/images --limit 40
 ```
 
-`scan_demo.py` writes, for each photo, every intermediate stage, a before/after panel per stage and an
-`index.html` to browse them. Its outputs are derived from WildDoc photos and stay in `results/` (ignored by git).
-
-Images derived from WildDoc may be used for academic purposes only; the repository contains one downscaled
-example ([`assets/scan_example.jpg`](assets/scan_example.jpg)) made from development photos.
+`scan_demo.py` writes every intermediate stage of the full scan pipeline and an `index.html` to browse them. Its
+outputs are derived from WildDoc photos and stay in `results/`, which git ignores for images.

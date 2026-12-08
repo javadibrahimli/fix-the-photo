@@ -1,0 +1,83 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{../assets/example/}}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
+\definecolor{accent}{HTML}{1F5FA8}
+\tikzset{
+  >={Stealth[length=1.7mm,width=1.4mm]},
+  every node/.style={font=\small},
+  stage/.style={draw, line width=0.45pt, rounded corners=1pt, minimum height=12mm, text width=26mm, align=center, inner sep=3pt},
+  ours/.style={stage, draw=accent, line width=0.8pt, fill=accent!5},
+  wide/.style={stage, text width=31mm},
+  io/.style={align=center, inner sep=2pt},
+  sub/.style={font=\scriptsize, text=black!60},
+  flow/.style={->, line width=0.45pt},
+  aux/.style={->, line width=0.45pt, densely dashed},
+  group/.style={draw=accent!70, densely dotted, line width=0.6pt, rounded corners=2pt, inner sep=6pt},
+  tag/.style={font=\footnotesize, anchor=south west, inner sep=1pt},
+  thumb/.style={inner sep=0pt, draw=black!25, line width=0.4pt},
+  link/.style={black!30, line width=0.4pt},
+}
+\newcommand{\st}[2]{#1\\[1pt]{\scriptsize\color{black!60}\renewcommand{\arraystretch}{0.95}\begin{tabular}{@{}c@{}}#2\end{tabular}}}
+\newcommand{\sto}[2]{{\color{accent}#1}\\[1pt]{\scriptsize\color{black!60}\renewcommand{\arraystretch}{0.95}\begin{tabular}{@{}c@{}}#2\end{tabular}}}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 7mm, show background rectangle, inner frame sep=6pt, background rectangle/.style={fill=white}]
+  \node[io] (in) {Photo\\$I$};
+  \node[stage, right=of in] (det) {\st{Page detection}{Canny edges, contours,\\paper mask, polygon fit}};
+  \node[stage, right=of det] (warp) {\st{Rectification}{homography $H$,\\$I' = H(I)$}};
+  \node[ours, right=of warp] (ori) {\sto{Orientation}{quarter-turn angle $\hat\theta$,\\or abstain}};
+  \node[stage, right=of ori] (rot) {\st{Quarter turn}{$R_{\hat\theta}(I')$}};
+  \node[stage, right=of rot] (vlm) {\st{Qwen2.5-VL-7B}{frozen}};
+  \node[io, right=of vlm] (out) {Answer};
+  \node[stage, below=6mm of warp] (fb) {\st{Fallback view}{Otsu paper mask,\\min.-area rectangle,\\projection deskew}};
+
+  \node[thumb, above=7mm of det] (t1) {\includegraphics[height=19mm]{photo.jpg}};
+  \node[thumb, above=7mm of warp] (t2) {\includegraphics[height=19mm]{page.jpg}};
+  \node[thumb, above=7mm of ori] (t3) {\includegraphics[height=19mm]{rectified.jpg}};
+  \node[thumb, above=7mm of rot] (t4) {\includegraphics[height=19mm]{upright.jpg}};
+  \node[sub, above=1mm of t1] {input photo};
+  \node[sub, above=1mm of t2] {detected page};
+  \node[sub, above=1mm of t3] {rectified, still upside down};
+  \node[sub, above=1mm of t4] {turned by $180^\circ$};
+  \draw[link] (t1.south) -- (det.north);
+  \draw[link] (t2.south) -- (warp.north);
+  \draw[link] (t3.south) -- (ori.north);
+  \draw[link] (t4.south) -- (rot.north);
+
+  \draw[flow] (in) -- (det);
+  \draw[flow] (det) -- node[above, sub]{quad} (warp);
+  \draw[flow] (warp) -- (ori);
+  \draw[flow] (ori) -- (rot);
+  \draw[flow] (rot) -- (vlm);
+  \draw[flow] (vlm) -- (out);
+  \draw[flow] (det.south) |- node[pos=0.25, left, sub]{no quad} (fb.west);
+  \draw[aux] (fb.east) -| node[pos=0.25, below, sub]{for $\hat\theta$ only} (ori.south);
+  \node[tag] at ($(in.north west)+(0,31mm)$) {(a) Pipeline};
+
+  \begin{scope}[yshift=-58mm, xshift=30mm]
+    \node[wide] (ev) {\st{Text evidence}{Sauvola binarisation,\\connected components,\\ruling-line removal}};
+    \node[wide, right=9mm of ev, yshift=14mm] (c1) {\st{Text-line cues}{glyph baselines,\\decimal-point position}};
+    \node[wide, below=3mm of c1] (c2) {\st{Layout cues}{bar anchoring,\\neighbour alignment}};
+    \node[wide, below=3mm of c2] (c3) {\st{Character-shape vote}{HOG features,\\linear classifier}};
+    \node[stage, right=9mm of c1, yshift=-7.5mm] (ax) {\st{Axis}{logistic regression\\$p(\text{vertical})$}};
+    \node[stage, below=3mm of ax] (dr) {\st{Direction}{logistic regression\\$p(\text{upright} \mid \text{axis})$}};
+    \node[ours, right=9mm of ax, yshift=-7.5mm] (dec) {\sto{Decision}{$\hat\theta = \arg\max_\theta p(\theta)$,\\turn only if $p(\hat\theta) \geq \tau$}};
+    \draw[flow] (ev.east) -- ++(4mm,0) |- (c1.west);
+    \draw[flow] (ev.east) -- ++(4mm,0) |- (c2.west);
+    \draw[flow] (ev.east) -- ++(4mm,0) |- (c3.west);
+    \coordinate (bus) at ($(c1.east)+(4mm,0)$);
+    \foreach \c in {c1, c2, c3} \draw[line width=0.45pt] (\c.east) -- (\c.east -| bus);
+    \draw[line width=0.45pt] (bus |- c1.east) -- (bus |- c3.east);
+    \draw[flow] (bus |- ax.west) -- (ax.west);
+    \draw[flow] (bus |- dr.west) -- (dr.west);
+    \draw[flow] (ax.east) -- ++(4mm,0) |- (dec.west);
+    \draw[flow] (dr.east) -- ++(4mm,0) |- (dec.west);
+    \node[group, fit=(ev) (c1) (c3) (ax) (dr) (dec)] (box) {};
+    \node[tag] at ($(box.north west)+(0,1mm)$) {(b) Inside the {\color{accent}\emph{Orientation}} block};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
