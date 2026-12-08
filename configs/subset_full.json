@@ -1,0 +1,11 @@
+{
+  "seed": 0,
+  "groups_per_stratum": {
+    "ChartQA/test_human": 1249,
+    "ChartQA/test_augmented": 1251,
+    "TableVQA/fintabnetqa": 250,
+    "TableVQA/vtabfact": 250,
+    "TableVQA/vwtq": 750,
+    "TableVQA/vwtq_syn": 250
+  }
+}

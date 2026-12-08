@@ -1,371 +1,309 @@
 <div align="center">
 
-# Fix the Photo Before Asking the Model
+# Fix the Photo, Not the Model
 
-### Scan-app style document rectification for vision-language question answering on phone-captured charts and tables
+**Classical image processing that lets a frozen vision-language model read phone photos of charts and tables**
 
-[![Status](https://img.shields.io/badge/status-early%20development-orange?style=for-the-badge)](#roadmap)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
-[![Tests](https://img.shields.io/github/actions/workflow/status/javadibrahimli/fix-the-photo/tests.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/javadibrahimli/fix-the-photo/actions/workflows/tests.yml)
+Javad Ibrahimli &nbsp;&middot;&nbsp; Deniz Karhan
 
-[![Model](https://img.shields.io/badge/model-Qwen2.5--VL--7B-6f42c1?style=flat-square)](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)
-[![Benchmark](https://img.shields.io/badge/benchmark-WildDoc-0a7bbb?style=flat-square)](https://huggingface.co/datasets/ByteDance/WildDoc)
-[![Paper](https://img.shields.io/badge/WildDoc-arXiv%202505.11015-b31b1b?style=flat-square&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2505.11015)
-[![OpenCV](https://img.shields.io/badge/OpenCV-classical%20CV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)](https://opencv.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
+*Advanced Topics in Image Analysis* (CRN 13500) &nbsp;&middot;&nbsp; Fall 2026-2027 &nbsp;&middot;&nbsp; Instructor: Assoc. Prof. Dr. Volkan Müjdat Tiryaki
 
-**Javad Ibrahimli** &nbsp;&middot;&nbsp; **Deniz Karhan**
+<a href="https://arxiv.org/abs/2505.11015"><img src="https://img.shields.io/badge/WildDoc-EMNLP%202025-B31B1B?style=flat&logo=arxiv&logoColor=white" alt="WildDoc paper, EMNLP 2025"></a>
+<a href="https://huggingface.co/datasets/ByteDance/WildDoc"><img src="https://img.shields.io/badge/dataset-WildDoc-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="WildDoc dataset on Hugging Face"></a>
+<a href="https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct"><img src="https://img.shields.io/badge/model-Qwen2.5--VL--7B%20(frozen)-615CED?style=flat&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAACcAAAAoCAYAAAB99ePgAAAHLElEQVR42q2Ya4yUVxnHf88578yyCwvsQpcCESwQy6UsS9mFli%2BjTWtIaiNq1hpNrDatSeMHjY2aNG1aEtNEqEabqNVoTPxidVSSxqRemtiNiUhk3AWkarlUgglQiLAXht2Z9z1%2FP8w7y95mZ6bsmZz5NOfMc%2Fv%2Fn%2F9zjKaXHEBHL2snyrwaAnsAB8iMce945caQPS3kwRJuY7mmT%2FRjYGG8xCvBsRcBYICTaE2Mr7T36NNgCf3yt2OcNWeYPHlLlu%2FUIxPiNcXEGNGUXwQMEBfbWtn6v1aKjGFsIMx7bx6BhdswTgbY1n6id%2F7NccHdCM2KvogtIvLGc2OD9o3mymW6gVHDZ3N4Biw%2B%2F7a%2BKMdmYhIMP0cunAKS8Vh7t45PxBiWJn8OiyIPmSxvDR%2BzczMNtGZAsOp%2BVo7c4F%2BCZQire941XFdFbzw2NmS%2FqpZO44BIQTBW5IAcHQRCA46JpM4nkCghlmhLAj9c06cV5AnVYLhGQbCsTz1BPEFCmDOdcwXF8PNu8BgRgViOzpESz4GpEoxp3suRm2HsAIF%2BjLwlbd06HBz7mY3QhVgCMGOiPcu2d9P6i24h0QIDc0A%2BLydkbXAPAWHvgRsbibIIeBa5LJuBc%2FRjUWqYOnr1vgAPRsYiQLFRVsKbIwU7a8Bi05uJsSlFqVvwyDkMcS0kFFLuCwayzt1suTnBAI6V00AvRiLHvtFBO3Ln%2FVo%2FfIOTEq1prdoCRq1sERkTXyset0PVOneG6eY435WxUjETiokVEyuhJFgaB76Xyym6dMTOe89ByxAhTCzQFiIiQ%2BDMmtW8DHIVxIIt7dWnymV%2BrkACM1BYZXt4cmzIfrw%2Bp0VXrvNTwX5XIXC7jQgq%2FQoy3ok8nx0t2NGpRGxt3Tob4K4pDZwZvdKAS61dbLn2hg0DbHhQ65ZkWFR6LxYFLEmpKAuUYzR2jfMXC1as1v9kvlu3q6xKxKyGfzERkQ8cvHHCvs4uZShYeeEBO1tiWVu3Dgdjf8r6rkb4ZUYp49k%2BMshZcng%2BWEdpTF0H0i6Tt6TzPq1NAp8pjbMyiBBFKPIcGz5mv57VW%2B%2FYq42jYwwiFtesIZEQ4V3gcPGEfXxq%2F2tG0SzZRWcScxTHhmmsYODFC2NDdmBab73yFzvrjW%2Bbx6Ea0TA8MYmMjy3bpQ%2BRb1JI9uPAQkh4QY4NKk9hhZiyYuIk8OyKXt09o7fKtS3nJQX%2Bi8NBTQMRUCrxrf5%2BefKTEamvaPKEjl7do8AXUhLPYkTpziCQEd0sc2hqb3XkcFcGbCzjecYqLF1Le3kSEjw7Xz%2FN58EScg0IgH7MMJXKvKTUkFmlU2n%2BieCRpT16qJoZS713EmFxD0cC7CGpISRTajG4tLqLLefeYLQCGNN8iqZ9hx6Ojd8qrnkvQILDmzi5u4N7B7oq6BD9YGZqiXjaqmKnlnwMJHKsvnyVZ8BCpZ5qgCCPtm5VNhaHVBEN85VBJTOO7YXrPE7eEpvpZVu3fhEcn6S2lwKEUco4ukeHOFNJ04wBJaeIAYvbe%2FSlMnyH%2BaM2i%2FQ7W9huM6V41x7uGC2mUryWlK9LLZW77uxhxXDgn4KOhmR95e6Axzn4gZspxYtl9sqRqfa%2ButRyrx6YRS3pXSOB5%2BVYQUAN92DDEZACn7MpnmpNH53XJjidehrqyPhKAcPgRz5AX746e1ZoJnT0sm28xN%2BlydZozQgC4Kqb4qlGyjybDjBxA%2FOFT1G98%2FW3eRwskFOU4qlCHY5MSk3NKJeAwzKeb1q1n3X1asNoiVMSLU2MjQHDHFx4fwfb3hqgCBbad%2BnhOKlLHZXanVo%2BRoKjxcTxrffR5ybZOMtmHIua9NQQFsS6C8OsBrRpn1rickPUITzeIqLJ7Wkxg2yGLxd%2BZOWoqjpDQoHANRzLmzAwYDiDk53LuDCK6eJFPYVjSx3qEIZ5eDEkZAXtiOAixrOOw9cL9meQs2kct0NflXFQMWWsDmJvKeVMZHx0dNBe69qjVSM3OcV81CESPN6JPxVP2AO1VYxVG3dF0qzPkX33Gv%2BQY6Pi%2BdNiIpDB%2BcDvi8dtn4C2Hfq%2BjKdUe7YVENLU7R4uMMQmMqzlFkd2oSpn2sxXnvZd2hMn%2FMzEXVZ7ypIqKR1sb%2BHRy0ftP8v61FOa4G%2FS5Jma5G0JP7l50p6opwttrnBu2qeWjGdd5OegkwmgBYrjJGf%2BwFlLw7%2B4R6%2FG8CjzR00Go4uzbLla4NKcba%2F2E5gJ5M78ziaA0429EMmbWWKwUYFgVnMWCRbhvXjxasEuVnvvfPfP4aEFkPF8HbQeSP8yh4UBSOCwc%2FSm9TYXsToCZ1Z08PIYcgyQLOyza%2B35gFUP0TZymVOCdbNePNOJ3hufGBu03zQ6gyzMk0L6Z0t61J8Yv1Q8hSerIAj8cfyEfbiZV%2FaFeZDJWwLyN4Ys78UhcxTTWURUIP%2FXFs%2BTqkRZjd77fxh5rMSqC2AhAAAAAElFTkSuQmCC" alt="Qwen2.5-VL-7B, frozen"></a>
+<a href="https://opencv.org/"><img src="https://img.shields.io/badge/preprocessing-OpenCV-5C3EE8?style=flat&logo=opencv&logoColor=white" alt="Preprocessing with OpenCV"></a>
+<a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.10+"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-555555?style=flat&logo=gnu&logoColor=white" alt="GPL-3.0 license"></a>
 
-*Advanced Topics in Image Analysis* (CRN 13500) &nbsp;&middot;&nbsp; Fall 2026-2027 &nbsp;&middot;&nbsp; Instructor: Volkan Müjdat Tiryaki
-
-<br>
-
-[![Proposal](https://img.shields.io/badge/Proposal-PDF-555555?style=for-the-badge)](docs/PROPOSAL.pdf)
-[![Goals](https://img.shields.io/badge/Goals-2ea44f?style=for-the-badge)](#project-goals)
-[![Approach](https://img.shields.io/badge/Approach-2ea44f?style=for-the-badge)](#approach)
-[![Roadmap](https://img.shields.io/badge/Roadmap-2ea44f?style=for-the-badge)](#roadmap)
-[![Baseline](https://img.shields.io/badge/Baseline-2ea44f?style=for-the-badge)](#baseline)
-[![Contributing](https://img.shields.io/badge/Contributing-555555?style=for-the-badge)](CONTRIBUTING.md)
+<table>
+<tr>
+<td align="center">
+<b>Status: under active development.</b> The results on this page are intermediate and will change as the work continues.<br>
+The final evaluation, on all 16,000 ChartQA and TableVQA photos of WildDoc, is still to come.
+</td>
+</tr>
+</table>
 
 </div>
 
----
+<br>
 
-> **Project status**
->
-> This project has just started. The evaluation harness and the baseline measurements are complete and
-> verified. The rectification pipeline, which is the core of the project, is the next step. Sections marked
-> *planned* describe work that has not been done yet.
+<p align="center">
+<img src="docs/assets/answer_example.svg" width="860" alt="The same frozen Qwen2.5-VL-7B model answers a question about a bar chart. Given the raw, upside-down phone photo it answers 108.1, the value of another bar. Given the same photo after classical preprocessing (page detection, rectification, a 180 degree turn) it answers 197.1, the correct value.">
+</p>
+
+A vision-language model that answers almost every question about a digital chart fails on a phone photo of the
+same printout. Fine-tuning a 7-billion-parameter model for every way a page can be photographed is expensive. This
+project leaves the model untouched and fixes its input instead: classical image processing finds the page, removes
+the perspective and turns the page upright before the model sees it. The preprocessing runs on an ordinary CPU and
+contains no neural network.
+
+<div align="center">
+
+| **94.0%** | **+14.0** | **0** |
+|:---:|:---:|:---:|
+| of 12,381 benchmark photos end up upright,<br>against 79.0% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on the<br>development photos (62.8 to 76.8, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
+
+</div>
+
+## Contents
+
+[The problem](#the-problem) &middot; [Method](#method) &middot; [Results](#results) &middot;
+[Benchmark issues](#benchmark-issues) &middot; [What did not help](#what-did-not-help) &middot;
+[Repository](#repository) &middot; [Reproducing the results](#reproducing-the-results) &middot;
+[References](#references)
 
 ## The problem
 
-People increasingly photograph a chart, a table or a report with their phone and ask an AI model about it.
-The standard benchmarks for this task, however, contain almost only clean scans and born-digital images.
-
 [WildDoc](https://arxiv.org/abs/2505.11015) (EMNLP 2025) printed the test documents of ChartQA and TableVQA and
-photographed each one four times under real conditions: tilted angles, shadows, glare, creases, screens. Humans
-still answer **97.2%** of the questions correctly on these photos, so the information is clearly visible. Every one
-of the 20 evaluated models, however, drops sharply.
+photographed each one four times under real conditions: tilted, upside down, bent, on a screen, in shadow. Humans
+still answer 97.2% of the questions on these photos, so the information is visible. The models do not:
 
 <div align="center">
 
-**An example from WildDoc.** *What was the 4th most popular emotion?* &nbsp; Correct answer: **Inspired**
-
-<table>
-<tr>
-<td align="center"><img src="docs/assets/example_clean.jpg" height="210" alt="Clean chart"></td>
-<td align="center"><img src="docs/assets/example_photo_a.jpg" height="210" alt="Photo of the printed chart, upside down and tilted"></td>
-<td align="center"><img src="docs/assets/example_photo_b.jpg" height="210" alt="Photo of the printed chart, upside down and bent"></td>
-<td align="center"><img src="docs/assets/example_photo_c.jpg" height="210" alt="Photo of the chart on a screen"></td>
-</tr>
-<tr>
-<td align="center"><sub>Clean image</sub></td>
-<td align="center"><sub>Photo: upside down, tilted</sub></td>
-<td align="center"><sub>Photo: upside down, bent</sub></td>
-<td align="center"><sub>Photo: screen, frontal</sub></td>
-</tr>
-<tr>
-<td align="center"><b>Inspired</b><br><sub>correct</sub></td>
-<td align="center"><b>Connected</b><br><sub>wrong</sub></td>
-<td align="center"><b>Connected</b><br><sub>wrong</sub></td>
-<td align="center"><b>Inspired</b><br><sub>correct</sub></td>
-</tr>
-</table>
-
-<sub>Answers of Qwen2.5-VL-7B in our baseline. The information is visible in every photo; the model fails when the page
-is upside down or distorted. Images: WildDoc (ByteDance, academic use); chart originally by Pew Research Center, via ChartQA.</sub>
-
-</div>
-
-<div align="center">
-
-| Qwen2.5-VL-7B | Clean image | Phone photo | Loss |
+| Qwen2.5-VL-7B, WildDoc paper | Digital image | Phone photo | Loss |
 |:---|:---:|:---:|:---:|
-| ChartQA | 87.6 | 64.8 | **-22.8** |
-| TableVQA | 75.9 | 57.2 | **-18.7** |
+| ChartQA | 87.6 | 64.8 | -22.8 |
+| TableVQA | 75.9 | 57.2 | -18.7 |
 
-<sub>Accuracy in %, as reported in the WildDoc paper.</sub>
+<table>
+<tr>
+<td align="center"><img src="docs/assets/example_clean.jpg" height="190" alt="Digital chart"></td>
+<td align="center"><img src="docs/assets/example_photo_a.jpg" height="190" alt="Photo of the printed chart, upside down and tilted"></td>
+<td align="center"><img src="docs/assets/example_photo_b.jpg" height="190" alt="Photo of the printed chart, upside down and bent"></td>
+<td align="center"><img src="docs/assets/example_photo_c.jpg" height="190" alt="Photo of the chart on a screen"></td>
+</tr>
+<tr>
+<td align="center"><sub>Digital image: <b>Inspired</b> (correct)</sub></td>
+<td align="center"><sub>Upside down, tilted: <b>Connected</b> (wrong)</sub></td>
+<td align="center"><sub>Upside down, bent: <b>Connected</b> (wrong)</sub></td>
+<td align="center"><sub>Screen, frontal: <b>Inspired</b> (correct)</sub></td>
+</tr>
+</table>
+
+<sub><i>What was the 4th most popular emotion?</i> Answers of Qwen2.5-VL-7B in our baseline. Images: WildDoc (ByteDance,
+academic use), chart by Pew Research Center via ChartQA; downscaled.</sub>
 
 </div>
 
-A scanner app such as Adobe Scan solves much of this for human readers: it finds the page, flattens it and
-straightens it. Nobody has measured what the same, simple processing does for an AI model.
+Registering every photo to its digital original shows where the loss comes from: **55% of the photos are not
+upright**. They are turned by 90, 180 or 270 degrees, and no EXIF tag records it. On the held-out subset the model
+scores 83.7 on upright ChartQA photos and 57.8 on turned ones. The paper names preprocessing as a direction for
+future work but does not measure it; this project does.
 
-## Project goals
+## Method
+
+<p align="center">
+<img src="docs/assets/pipeline.svg" width="900" alt="(a) Pipeline: photo, page detection, rectification, orientation, quarter turn, frozen Qwen2.5-VL-7B, answer. When no page is found, a fallback view is used for the orientation decision only. (b) Inside the orientation block: text evidence feeds text-line cues, layout cues and a character-shape vote; their features feed an axis classifier and a direction classifier; the decision turns the page only when the probability of the best quarter turn is at least tau.">
+</p>
+
+Every step is classical image processing. The two learned parts are small linear classifiers: one is trained on
+synthetic text rendered in 17 fonts, the other has 18 parameters fitted on the development photos.
+
+| Step | Methods | Code |
+|:---|:---|:---|
+| Page detection | Gaussian smoothing, Canny edges at three thresholds, morphological closing, paper mask (Otsu threshold, low HSV saturation), contour polygon approximation (Douglas-Peucker), convexity and corner-angle checks, edge-based corner refinement, weighted ranking of candidate quadrilaterals | [`geometry.py`](bbl/preprocess/geometry.py) |
+| Rectification | Homography from the four page corners, bicubic perspective warp | [`geometry.py`](bbl/preprocess/geometry.py) |
+| Fallback view, when no page is found | Otsu threshold on the morphologically closed background, minimum-area rectangle, projection-profile deskew, inversion of dark pages | [`fallback.py`](bbl/preprocess/fallback.py) |
+| Text evidence | Sauvola adaptive binarisation, removal of ruling lines by morphological opening, connected components filtered by size and shape | [`evidence.py`](bbl/preprocess/orientation/evidence.py) |
+| Text-line cues | Glyph bottoms align on a baseline while tops do not; decimal points sit at the bottom of a line | [`cues.py`](bbl/preprocess/orientation/cues.py) |
+| Layout cues | Bars of a chart share one baseline; nearest-neighbour alignment and projection energy of the characters give the text axis | [`cues.py`](bbl/preprocess/orientation/cues.py) |
+| Character-shape vote | HOG descriptor and an 8x8 patch of every character, multinomial logistic regression over the four quarter turns, log-probabilities summed over the page | [`charshape.py`](bbl/preprocess/orientation/charshape.py) |
+| Decision | Two-stage logistic regression: first the text axis, then its direction; the page is turned only when the best of the four turns reaches probability 0.6 | [`fusion.py`](bbl/preprocess/orientation/fusion.py) |
+
+Three rules hold throughout. The model stays frozen, so every change in accuracy is caused by the image. When the
+evidence is weak, the photo is left as it is. Every comparison is paired: all variants see the same photos.
+
+## Results
+
+All numbers are Qwen2.5-VL-7B accuracy in %. Thresholds and weights were chosen on the 400 development photos, on
+synthetic text and on page-corner labels outside WildDoc; the 2,000-photo held-out subset is run once with the frozen
+system, and the full benchmark (16,000 photos) once at the end. Two scores are reported. The **official** score is the WildDoc metric, unchanged. The **format-robust**
+score additionally accepts a ChartQA answer whose only error is a trailing `%` or a thousands separator (`62%`,
+`18 762.59`, `18,762.59`), which the official metric reads as a different number.
+
+### Accuracy
 
 <div align="center">
 
-*Our aim is to establish, with our own measurements, that the problem is real,*<br>
-*and then to prove how much classical rectification actually solves it.*
+| Development photos (400) | Raw photo | First version | **Ours** | Digital image |
+|:---|:---:|:---:|:---:|:---:|
+| ChartQA, official | 58.8 | 73.3 | **75.4** | 88.3 |
+| TableVQA, official | 68.8 | 76.3 | **78.8** | 82.5 |
+| Both, official | 62.8 | 74.5 | **76.8** | 86.0 |
+| Both, format-robust | 68.3 | 80.5 | **83.0** | 87.0 |
+
+| Held-out photos (2,000) | Raw photo | First version | **Ours** | Digital image |
+|:---|:---:|:---:|:---:|:---:|
+| ChartQA, official | 56.1 | 67.3 | **pending** | 88.3 |
+| TableVQA, official | 55.5 | 59.4 | **pending** | 77.5 |
+| Both, official | 55.9 | 64.2 | **pending** | 84.0 |
+| Both, format-robust | 62.9 | 71.6 | **pending** | 86.0 |
+
+| Full benchmark (16,000 photos), official | Raw photo, ours | Raw photo, WildDoc paper | **Ours** |
+|:---|:---:|:---:|:---:|
+| ChartQA | 58.2 | 64.8 | **pending** |
+| TableVQA | 56.4 | 57.2 | **pending** |
 
 </div>
 
-<br>
+*First version* is the same pipeline with the earlier rule-based orientation, three cues tried in a fixed order
+(commit `5ce22bb`).
+TableVQA is the mean over its four subsets, as in the official metric. Our raw ChartQA score is 6.6 points below
+the paper's although the prompts are identical and our scorer reproduces the paper's released 72B results
+(66.29 / 64.87 against 66.5 / 64.8); the cause is not known. One known difference: we cap the model input at
+3.2 megapixels instead of 12.8, which affects 8.3% of the ChartQA photos.
 
-<table>
-<tr>
-<th width="50%">Part 1 &nbsp;&middot;&nbsp; Is the problem real?</th>
-<th width="50%">Part 2 &nbsp;&middot;&nbsp; How well do the methods work?</th>
-</tr>
-<tr>
-<td valign="top">
+### How much of the loss is recovered
 
-**Claim.** Vision-language models lose a large share of their accuracy on phone photos of charts and tables,
-even though the information is still visible.
+<p align="center">
+<img src="docs/assets/progress.svg" width="860" alt="Development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal-point cue 80.9, bar-chart cue 82.6, new orientation 84.6, goal 85.9 for the digital original; 92% of the way.">
+</p>
 
-**How we test it.** We reproduce the WildDoc measurements independently: our own setup, the official metric, the
-clean original image of every question as an upper bound, and a check that our harness changes nothing by itself.
+Each checkpoint adds one step of the development history to the previous ones. The goal is the model's accuracy
+on the digital original of the same questions: what is left above it are the model's own errors, which no
+preprocessing can remove. This chart uses the format-robust score with the [benchmark issues](#benchmark-issues)
+corrected, identically for every bar and for the goal.
 
-**What counts as proof.** Clean-image scores that match the paper, a scorer that reproduces the published numbers,
-and a large, statistically clear gap between clean images and photos.
+### Orientation
 
-</td>
-<td valign="top">
+The largest single cause of wrong answers is a page that is not upright, so the orientation step was measured on
+its own, without the model, on every photo that could be registered to its digital original:
 
-**Claim.** A simple, fully classical scan-app pipeline (find the page, flatten it, straighten it) recovers a
-measurable part of that loss, without changing the model.
+<div align="center">
 
-**How we test it.** Every method is run on the same 2,000 photos and compared photo by photo with the uncorrected
-images, alongside a crop-only control that separates geometry from zoom.
+| Photos as captured, share upright after correction | Photos | First version | **Ours** |
+|:---|:---:|:---:|:---:|
+| Development (5-fold cross-validation by question) | 296 | 84.8 | **95.3** |
+| Held-out subset | 1,496 | 78.2 | **93.6** |
+| Full benchmark | 12,381 | 79.0 | **94.0** |
 
-**What counts as proof.** A gain whose confidence interval excludes zero, a low harm rate, and an explanation of
-where and why the method fails.
+</div>
 
-</td>
-</tr>
-<tr>
-<td align="center"><img src="https://img.shields.io/badge/-confirmed%20on%20our%20baseline-2ea44f?style=flat-square" alt="confirmed"></td>
-<td align="center"><img src="https://img.shields.io/badge/-next-dbab09?style=flat-square" alt="next"></td>
-</tr>
-</table>
+<p align="center">
+<img src="docs/assets/orientation_example.jpg" width="900" alt="Three photos: a ChartQA chart captured upside down, a TableVQA table captured sideways and a ChartQA chart captured sideways. For each, the page is found, the perspective removed, and the first version either leaves the page as it is or turns it the wrong way, while the new method turns it upright. The digital original is shown for reference.">
+</p>
 
-Part 1 is answered by the [baseline](#baseline): on our subset ChartQA falls from 88.3 to 56.1 and TableVQA from
-77.5 to 55.5 when the same documents are photographed. Part 2 is the main work of the project.
+For reference, the Tesseract OCR engine, whose orientation check reads the text with a neural network (LSTM),
+puts 96.9% of the held-out photos upright after the same rectification. Our method comes within 3.3 points of it
+without reading any text.
 
-### Research questions
+## Benchmark issues
 
-| | Part | Question |
-|:---:|:---:|:---|
-| **RQ0** | 1 | Is the accuracy loss on phone photos real and reproducible with our own setup, and how much of it is a reading error rather than an answer-format error? |
-| **RQ1** | 2 | How much of the accuracy and consistency lost on WildDoc photos does scan-app style rectification recover for an open VLM? |
-| **RQ2** | 2 | Which part of the gain comes from correcting the geometry, and which part simply from cropping and zooming in on the page? |
-| **RQ3** | 2 | When does rectification fail or hurt: crumpled paper, pages without a detectable outline, screen photos? |
-| **RQ4** | 2 | How close does a fully classical pipeline come to a commercial scanner app? *(extension)* |
+While analysing the remaining errors we found problems in the released benchmark. The official scores above are
+computed on the data exactly as released; the corrections are applied only where stated.
 
-### What we will deliver
+| Issue | Where | Effect |
+|:---|:---|:---|
+| The third ChartQA capture is a byte-identical copy of the first | all 2,500 ChartQA questions | ChartQA has three distinct photos per question, not four; we report results with and without the duplicate |
+| Wrong gold label | TableVQA vtabfact question 464 | The statement is false on the table, the label says true |
+| Photo of a different chart | ChartQA augmented question 1666, captures 1-3 | The question cannot be answered from these photos |
 
-<table>
-<tr>
-<td width="50%" valign="top">
+## What did not help
 
-**A rectification module**
+| Idea | Outcome |
+|:---|:---|
+| Photometric cleanup (denoising, illumination correction, sharpening, background whitening) | Lowered development accuracy from 78.5 to 76.8; not part of the system |
+| Curved-page flattening with a thin-plate spline | Same accuracy as the plain homography (87.5 with perfect registration); a learned dewarping model would not help here |
+| Upscaling small text before the model | No gain on the photos tested |
+| Straightening bent table rows | Introduced artifacts |
+| A gate that skips the geometry step when it may hurt | Did not generalise from the development photos |
+| Chart-title position as an orientation cue | Correct direction in only 36-47% of the cases |
 
-A stand-alone, fully classical "photo to scanned page" pipeline built from edge detection, morphology, contour
-analysis and homography. Usable on its own, independent of any model.
+## Repository
 
-</td>
-<td width="50%" valign="top">
-
-**A measurement**
-
-A careful, statistically tested answer to RQ1-RQ3 on 2,000 real phone photos, including the cases where
-rectification does not help. Negative results are reported as findings, not hidden.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**An evaluation harness**
-
-Reusable tooling that tests any image correction on WildDoc with the official metric, paired comparisons and
-confidence intervals. Adding a new idea takes one file.
-
-</td>
-<td width="50%" valign="top">
-
-**Annotated page corners**
-
-Hand-marked page corners for a set of WildDoc photos, so that page detection can be measured directly and
-compared by others.
-
-</td>
-</tr>
-</table>
-
-### Design principles
-
-- **The model stays frozen.** Only its input changes, so every difference is caused by the image processing.
-- **When in doubt, do nothing.** If the page cannot be found reliably, the photo is passed through unchanged. A
-  wrong warp can destroy a chart.
-- **Every comparison is paired.** All runs use the same 2,000 photos, and statistics are computed on the same
-  photo before and after.
-- **Every number is traceable.** Each run records its configuration and the exact code version that produced it.
-
-## Approach
-
-```mermaid
-flowchart LR
-    A[Phone photo] --> B[Page detection<br/><sub>edges, contours,<br/>colour fallback</sub>]
-    B --> C{Reliable<br/>quadrilateral?}
-    C -- yes --> D[Perspective warp<br/><sub>homography to A4<br/>or page aspect</sub>]
-    D --> E[Orientation<br/><sub>90 / 180 degrees</sub>]
-    C -- no --> F[Leave unchanged<br/><sub>and log why</sub>]
-    E --> G[Frozen VLM]
-    F --> G
-    G --> H[Answer]
+```
+bbl/
+  data.py, prompts.py, vlm.py         WildDoc data, official prompts, frozen Qwen2.5-VL-7B
+  scoring.py, wilddoc_utils.py        official WildDoc metric (vendored) and the format-robust score
+  runs.py                             run folders, configuration and scores
+  preprocess/
+    __init__.py, pipelines.py         registry of corrections, chained with "+"
+    imaging.py                        shared image helpers
+    geometry.py                       page detection, rectification, skew
+    fallback.py                       analysis view when no page is found
+    photometric.py, scan.py           photometric stages and the full scan pipeline (evaluated, not used)
+    orientation/
+      evidence.py, cues.py            text evidence and the classical cues
+      charshape.py, fusion.py         character-shape vote and the decision
+      ocr.py                          rule-based cascade and the optional Tesseract variant
+      models/                         the two classifiers as plain NumPy arrays
+scripts/                              evaluation, training, analysis and figures
+tests/                                unit and regression tests
+configs/, data/subsets/               subset definitions
+results/                              configuration, predictions and scores of every reported run
+docs/                                 figures, their sources and the method details
 ```
 
-| Step | Technique |
+Available corrections, chained with `+` on the command line:
+
+| Name | What it does |
 |:---|:---|
-| Page detection | Gaussian smoothing, Canny edges, morphological closing, contour and polygon approximation; colour-based paper segmentation as a fallback |
-| Sanity checks | Convexity, area share, corner angles; otherwise the photo is left unchanged |
-| Perspective warp | Homography to an upright page, either A4 proportions or the aspect ratio of the detected quadrilateral |
-| Orientation | Dominant text and axis-line directions (Hough transform, projection profiles) |
+| `rectify` | Finds the page and warps it to a rectangle |
+| `orient` | Turns the image by a quarter turn when the orientation evidence is strong (the method above) |
+| `crop` | Cuts the box around the detected page without warping; a control for the zoom effect of `rectify` |
+| `rectify_a4` | As `rectify`, snapped to the A4 aspect ratio when the page looks like a full sheet |
+| `orient_rules` | The rule-based cascade of three cues, revised with an axis gate |
+| `orient_auto` | Asks a locally installed Tesseract for the orientation, with the rules as fallback (not classical) |
+| `scan`, `scan_ocr` | The full scan pipeline with photometric stages |
 
-> **Why a crop-only control**
->
-> Rectification also crops away the background, so the chart occupies more of the model's input resolution. Every
-> rectification result is therefore compared with a **crop-only control** that cuts the same region without
-> correcting perspective. This separates the effect of geometry from the effect of zoom (RQ2).
+The evaluated system is `rectify+orient`.
 
-## Roadmap
+## Reproducing the results
 
-| Phase | Work | Status |
-|:---:|:---|:---:|
-| **1** | Project scaffold, data pipeline, fixed 2,000-photo subset | ![done](https://img.shields.io/badge/-done-2ea44f?style=flat-square) |
-| **2** | Evaluation harness, official scoring, statistics; baseline runs | ![done](https://img.shields.io/badge/-done-2ea44f?style=flat-square) |
-| **3** | Rectification pipeline: page detection, warp, orientation | ![next](https://img.shields.io/badge/-next-dbab09?style=flat-square) |
-| **4** | Visual inspection tool and hand-annotated page corners | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
-| **5** | Main experiments: crop-only, rectify (A4 and page aspect), orientation | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
-| **6** | Failure analysis and comparison with Adobe Scan | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
-| **7** | Second model (InternVL3.5-8B) | ![optional](https://img.shields.io/badge/-optional-lightgrey?style=flat-square) |
-| **8** | Report, presentation, public release | ![planned](https://img.shields.io/badge/-planned-lightgrey?style=flat-square) |
-| **9** | Mobile app integration: run the rectification pipeline on-device, so a photo is corrected on the phone before it is sent to the model | ![nice to have](https://img.shields.io/badge/-nice%20to%20have-8957e5?style=flat-square) |
+```bash
+git clone --recurse-submodules https://github.com/javadibrahimli/fix-the-photo.git
+cd fix-the-photo
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
 
-## Baseline
+Data and subsets (see [CONTRIBUTING.md](CONTRIBUTING.md) for the clean-image download):
 
-Before testing any correction we measured the starting point on our 2,000-photo subset, and checked that the
-measurement itself can be trusted.
+```bash
+python -c "from huggingface_hub import snapshot_download as d; d('ByteDance/WildDoc', repo_type='dataset', local_dir='data/wilddoc')"
+python scripts/make_subset.py configs/subset_dev.json
+python scripts/make_subset.py configs/subset_main.json
+python scripts/match_clean.py --subset dev          # registration to the digital originals
+```
 
-<div align="center">
+Model runs (GPU) and orientation without the model (CPU):
 
-| Qwen2.5-VL-7B, our subset | Clean image | Phone photo | Loss | Consistency |
-|:---|:---:|:---:|:---:|:---:|
-| ChartQA | 88.3 | 56.1 | **-32.2** | 33.7 |
-| TableVQA | 77.5 | 55.5 | **-22.0** | 31.0 |
+```bash
+python scripts/run_eval.py --subset dev --pipeline raw
+python scripts/run_eval.py --subset dev --pipeline rectify+orient
+python scripts/run_eval.py --subset dev --pipeline raw --source clean
+python scripts/compare.py --subset dev --runs rectify+orient
+python scripts/eval_orientation_photos.py --subset main
+python scripts/plot_progress.py
+```
 
-<sub>Accuracy in %. Consistency: share of questions answered correctly on all four photos of the same document.</sub>
+The two classifiers are stored in `bbl/preprocess/orientation/models/` and can be retrained (needs scikit-learn):
 
-</div>
+```bash
+python scripts/train_charshape.py      # character shapes, synthetic text
+python scripts/train_fusion.py         # decision, development photos only
+```
 
-### Reliability of our scores
+Method details and all measurements: [docs/preprocessing.md](docs/preprocessing.md).
 
-| Check | Result | |
-|:---|:---|:---:|
-| Our scorer on the official 72B predictions | ChartQA 66.29, TableVQA 64.87 (paper: 66.5, 64.8) | ![match](https://img.shields.io/badge/-match-2ea44f?style=flat-square) |
-| Clean images, our setup vs. paper | ChartQA 88.3 vs. 87.6, TableVQA 77.5 vs. 75.9 | ![match](https://img.shields.io/badge/-match-2ea44f?style=flat-square) |
-| Harness changes nothing by itself (`identity` vs. `raw`) | 2,000 of 2,000 answers identical | ![match](https://img.shields.io/badge/-match-2ea44f?style=flat-square) |
-| TableVQA on photos | 55.5 (95% CI 49.9-60.5) vs. 57.2 in the paper | ![match](https://img.shields.io/badge/-match-2ea44f?style=flat-square) |
-| ChartQA on photos | 56.1 (95% CI 51.7-60.4) vs. 64.8 in the paper | ![explained](https://img.shields.io/badge/-explained-dbab09?style=flat-square) |
-| Four distinct photos per question | TableVQA: yes. ChartQA: capture 3 is a byte-identical copy of capture 1 for every question | ![dataset issue](https://img.shields.io/badge/-dataset%20issue-dbab09?style=flat-square) |
+## References
 
-> **Finding: part of the drop is an answer-format error**
->
-> On photos the 7B model appends a
-> `%` sign to 17.8% of its ChartQA answers, against 3.3% on clean images. The official metric reads `62%` as 0.62,
-> so a correctly read value of 62 is scored as wrong. Ignoring a trailing `%` raises ChartQA on photos from 56.1 to
-> **67.1**. Together with our subset being about 3 points harder than the full benchmark (the official 72B
-> predictions score 63.5 on it against 66.3 overall), this explains the gap to the paper. We report both the
-> official score and a format-robust score, so that a correction that improves reading can be told apart from one
-> that only changes the answer format.
+The methods build on the following work.
 
-> **Dataset issue: duplicate ChartQA captures**
->
-> In the released dataset, the third
-> capture of every ChartQA question is a byte-identical copy of the first one (2,500 of 2,500 questions; none in
-> TableVQA). The official 72B predictions give identical answers for these two captures in 100% of the cases, so the
-> published results were computed on the same data. ChartQA consistency is therefore measured over three distinct
-> photos, and our 2,000-photo subset contains 1,700 distinct photos. We keep the official setup for comparability
-> and additionally report results with the duplicate removed.
-
-<details>
-<summary><b>Per-subset accuracy</b></summary>
-<br>
-
-| Subset | Clean image | Phone photo |
-|:---|:---:|:---:|
-| ChartQA / augmented | 97.3 | 65.5 |
-| ChartQA / human | 79.3 | 46.7 |
-| TableVQA / fintabnetqa | 100.0 | 62.5 |
-| TableVQA / vtabfact | 78.0 | 65.0 |
-| TableVQA / vwtq | 64.0 | 45.0 |
-| TableVQA / vwtq_syn | 68.0 | 49.5 |
-
-TableVQA accuracy is the mean over its four subsets, as in the official metric. Accuracy also varies across the
-captures of the same question (ChartQA 49.7 to 63.3, TableVQA 45.0 to 67.5), which is why all comparisons are
-paired and confidence intervals resample whole questions.
-
-</details>
-
-<details>
-<summary><b>Deviations from the official evaluation setup</b></summary>
-<br>
-
-| Setting | Official (VLMEvalKit) | Ours | Reason |
-|:---|:---|:---|:---|
-| `max_pixels` | 16384 x 28 x 28 (12.8 MP) | 4096 x 28 x 28 (3.2 MP) | Without flash-attention a 9.4 MP photo needs 52 GB and 409 s on a 24 GB RTX 4090; at 3.2 MP the worst case is 20.1 GB and 2.2 s. Affects 9.2% of the photos. |
-| DocVQA answers | not unpacked in the official repo | unpacked, as in VLMEvalKit | The official repo compares against the string form of the answer list. DocVQA is not part of this study. |
-| Evaluation set | full benchmark | 2,000-photo stratified subset | Compute budget; every run uses the same photos. |
-
-Every run stores its configuration, including `max_pixels` and the git commit, in `results/<subset>/<run>/config.json`.
-
-</details>
-
-<details>
-<summary><b>How results are compared</b></summary>
-<br>
-
-Each correction is reported against the uncorrected photos (`raw`) with:
-
-| Metric | Meaning |
+| Topic | Reference |
 |:---|:---|
-| Accuracy delta | Change in accuracy, with a 95% bootstrap confidence interval over whole questions |
-| Gap recovery | `(Acc_corrected - Acc_raw) / (Acc_clean - Acc_raw)`: share of the photo-induced loss that is recovered |
-| Harm rate | Share of photos answered correctly before the correction and wrongly after it |
-| McNemar's test | Significance of the paired per-photo changes |
-| Corner error | Distance between detected and hand-annotated page corners *(planned)* |
-| Run time | Milliseconds per image |
-
-</details>
-
-<details>
-<summary><b>How the clean images are matched to the photos</b></summary>
-<br>
-
-A WildDoc index has the form `<benchmark>-<subset>-<capture>-<qid>`. The `qid` is the row of the question in the
-original test set: the row of the HuggingFace ChartQA test parquet for ChartQA, and the row of the TableVQA-Bench
-subset parquet plus a fixed offset for TableVQA (fintabnetqa 0, vtabfact 250, vwtq_syn 500, vwtq 750). With this
-mapping the question and answer text agree for 100% of the rows.
-
-</details>
-
-## Team
-
-<div align="center">
-
-**Javad Ibrahimli** &nbsp;&middot;&nbsp; **Deniz Karhan**
-
-</div>
-
-## License and citation
-
-Released under the [GPL-3.0 license](LICENSE), since the scoring code is derived from the GPL-3.0 WildDoc
-repository. The datasets keep their own licenses.
+| Benchmark | Wang et al., *WildDoc: How Far Are We from Achieving Comprehensive and Robust Document Understanding in the Wild?*, EMNLP 2025 |
+| Model | Qwen Team, *Qwen2.5-VL Technical Report*, arXiv:2502.13923, 2025 |
+| Datasets | Masry et al., *ChartQA*, Findings of ACL 2022; Kim et al., *TableVQA-Bench*, arXiv:2404.19205, 2024 |
+| Binarisation | Sauvola and Pietikäinen, *Adaptive document image binarization*, Pattern Recognition, 2000 |
+| Character features | Dalal and Triggs, *Histograms of oriented gradients for human detection*, CVPR 2005 |
+| Layout and text axis | O'Gorman, *The document spectrum for page layout analysis*, IEEE TPAMI, 1993 |
+| Up/down orientation | Caprari, *Algorithm for text page up/down orientation determination*, Pattern Recognition Letters, 2000; Aradhye, *A generic method for determining up/down orientation of text in roman and non-roman scripts*, Pattern Recognition, 2005 |
+| OCR-based orientation | Unnikrishnan and Smith, *Combined script and page orientation estimation using the Tesseract OCR engine*, MOCR 2009 |
 
 <details>
-<summary><b>BibTeX for the works this project builds on</b></summary>
+<summary><b>BibTeX</b></summary>
 <br>
 
 ```bibtex
@@ -400,7 +338,8 @@ repository. The datasets keep their own licenses.
 
 </details>
 
-<div align="center">
-<br>
-<sub>Advanced Topics in Image Analysis &middot; Fall 2026-2027</sub>
-</div>
+## License
+
+Released under the [GPL-3.0 license](LICENSE), since the scoring code is derived from the GPL-3.0 WildDoc repository.
+The datasets keep their own licenses; the example images in `docs/assets` are downscaled WildDoc photos for
+illustration only.

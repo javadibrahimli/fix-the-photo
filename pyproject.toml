@@ -1,12 +1,15 @@
 [project]
 name = "bbl"
 version = "0.1.0"
-description = "Scan-app style document rectification for VLM question answering on phone-captured charts and tables (WildDoc)"
+description = "Classical image processing that corrects phone photos of charts and tables before a frozen vision-language model (WildDoc)"
 requires-python = ">=3.10"
 license = { text = "GPL-3.0-only" }
 
 [tool.setuptools]
-packages = ["bbl", "bbl.preprocess"]
+packages = ["bbl", "bbl.preprocess", "bbl.preprocess.orientation"]
+
+[tool.setuptools.package-data]
+"bbl.preprocess.orientation" = ["models/*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

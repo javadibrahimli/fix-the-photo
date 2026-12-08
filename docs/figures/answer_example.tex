@@ -1,0 +1,43 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{../assets/example/}}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
+\definecolor{accent}{HTML}{1F5FA8}
+\definecolor{wrong}{HTML}{B42318}
+\definecolor{right}{HTML}{15803D}
+\tikzset{
+  >={Stealth[length=1.7mm,width=1.4mm]},
+  every node/.style={font=\small},
+  stage/.style={draw, line width=0.45pt, rounded corners=1pt, minimum height=12mm, text width=26mm, align=center, inner sep=3pt},
+  ours/.style={stage, draw=accent, line width=0.8pt, fill=accent!5},
+  thumb/.style={inner sep=0pt, draw=black!25, line width=0.4pt},
+  flow/.style={->, line width=0.45pt},
+  ans/.style={draw, line width=0.6pt, rounded corners=1pt, minimum height=12mm, text width=25mm, align=center, inner sep=3pt},
+  sub/.style={font=\scriptsize, text=black!60},
+  tag/.style={font=\footnotesize, anchor=south west, inner sep=1pt},
+}
+\newcommand{\st}[2]{#1\\[1pt]{\scriptsize\color{black!60}\renewcommand{\arraystretch}{0.95}\begin{tabular}{@{}c@{}}#2\end{tabular}}}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 8mm, show background rectangle, inner frame sep=6pt, background rectangle/.style={fill=white}]
+  \node[anchor=west, align=left, text width=118mm] (q) at (0,0) {%
+    {\footnotesize\color{black!60}Question}\\[1pt]
+    \emph{What was the value of B2C sales to private customers in 2019?}\\[2pt]
+    {\footnotesize\color{black!60}Ground truth:}~197.1\ \ {\footnotesize\color{black!60}(billion GBP, from the digital chart)}};
+
+  \node[thumb, below=8mm of q.south west, anchor=north west] (p1) {\includegraphics[height=26mm]{photo.jpg}};
+  \node[stage, right=of p1] (m1) {\st{Qwen2.5-VL-7B}{frozen}};
+  \node[ans, draw=wrong, right=of m1] (a1) {{\Large 108.1}\\[1pt]{\scriptsize\color{wrong}wrong: a value of\\another bar}};
+  \node[sub, above=1mm of p1.north west, anchor=south west] {Raw phone photo (upside down)};
+  \draw[flow] (p1) -- (m1); \draw[flow] (m1) -- (a1);
+
+  \node[thumb, below=9mm of p1.south west, anchor=north west] (p2) {\includegraphics[height=26mm]{upright.jpg}};
+  \node[ours, at={(p2 -| m1)}] (m2) {\st{Qwen2.5-VL-7B}{frozen, unchanged}};
+  \node[ans, draw=right, at={(p2 -| a1)}] (a2) {{\Large 197.1}\\[1pt]{\scriptsize\color{right}correct}};
+  \node[sub, above=1mm of p2.north west, anchor=south west] {\color{accent}After our classical preprocessing: page detection, rectification, $180^\circ$ turn};
+  \draw[flow] (p2) -- (m2); \draw[flow] (m2) -- (a2);
+\end{tikzpicture}
+\end{document}

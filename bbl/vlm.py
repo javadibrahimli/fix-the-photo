@@ -1,9 +1,3 @@
-"""Frozen Qwen2.5-VL-7B-Instruct, configured like VLMEvalKit's "Qwen2.5-VL-7B-Instruct" entry.
-
-VLMEvalKit: min_pixels=1280*28*28, max_pixels=16384*28*28, top_k=1 (i.e. greedy),
-no system prompt. max_pixels is configurable because the full 12.8 MP budget
-can exceed 24 GB on large phone photos; any deviation is recorded in the run config.
-"""
 import torch
 from PIL import Image
 from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
@@ -11,9 +5,7 @@ from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 MODEL_ID = "Qwen/Qwen2.5-VL-7B-Instruct"
 MIN_PIXELS = 1280 * 28 * 28
 MAX_PIXELS = 16384 * 28 * 28          # VLMEvalKit value
-# Used in this project: on a 24 GB RTX 4090 without flash-attention, images above
-# ~4 MP spill into shared system memory (a 9.4 MP photo took 409 s / 52 GB peak).
-# At 4096*28*28 (3.2 MP) the worst case is 2.2 s / 20.1 GB.
+# 3.2 MP fits a 24 GB GPU without flash-attention; above about 4 MP memory spills into system RAM
 PROJECT_MAX_PIXELS = 4096 * 28 * 28
 
 

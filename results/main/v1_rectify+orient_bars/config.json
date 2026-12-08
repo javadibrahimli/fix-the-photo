@@ -1,0 +1,14 @@
+{
+  "subset": "main",
+  "pipeline": "rectify+orient",
+  "limit": null,
+  "max_pixels": 3211264,
+  "source": "wild",
+  "stop_at": null,
+  "tag": "_bars",
+  "image_dir": null,
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "min_pixels": 1003520,
+  "git_commit": "4c9e62092d223605ece0cb3f0177c4855513975a",
+  "git_dirty": true
+}

@@ -4,6 +4,7 @@ data/images/
 data/clean/
 data/wilddoc_index.*
 data/*.log
+data/oracle/
 *.parquet
 
 # logs and scratch
@@ -18,3 +19,10 @@ __pycache__/
 
 # reference checkout only, not needed to run anything
 third_party/vlmevalkit/
+
+# local environments
+.venv/
+.DS_Store
+
+# visual inspection output (derived from WildDoc photos, academic use only)
+results/scan_demo/

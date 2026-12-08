@@ -1,0 +1,13 @@
+{
+  "subset": "dev",
+  "pipeline": "rectify+orient",
+  "limit": null,
+  "max_pixels": 3211264,
+  "source": "wild",
+  "stop_at": null,
+  "tag": "_punct",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "min_pixels": 1003520,
+  "git_commit": "c0ad467a5b8b6abb2100396464ac5181969ebcc7",
+  "git_dirty": false
+}

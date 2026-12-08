@@ -1,11 +1,3 @@
-"""Image corrections applied before the frozen VLM.
-
-Every correction is a function `np.ndarray (H, W, 3, uint8, RGB) -> np.ndarray`
-registered under a short name. A pipeline is a "+"-joined list of names, e.g.
-"rotate+rectify+illum". Corrections that cannot act on an image (e.g. no page
-quadrilateral found) must return the input unchanged and may report why via
-`info`, which is logged per image.
-"""
 from typing import Callable, Dict
 
 import numpy as np
@@ -31,8 +23,11 @@ def identity(img: np.ndarray, info: dict) -> np.ndarray:
 def apply_pipeline(img: np.ndarray, pipeline: str) -> tuple[np.ndarray, dict]:
     info: dict = {}
     for name in pipeline.split("+"):
-        step: dict = {}
+        step: dict = {"_earlier": info}
         img = REGISTRY[name](img, step)
+        step.pop("_earlier", None)
         if step:
             info[name] = step
     return img, info
+
+from . import pipelines  # noqa: E402,F401
