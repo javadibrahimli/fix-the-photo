@@ -1,4 +1,3 @@
-"""Scoring must match the official WildDoc metric. Runs on CPU in a few seconds."""
 from pathlib import Path
 
 import pandas as pd
@@ -35,6 +34,19 @@ def _one(index, answer, prediction):
 ])
 def test_chartqa_relaxed_accuracy(pred, expected):
     assert _one("ChartQA-test_human-1-0", "62", pred) == expected
+
+
+@pytest.mark.parametrize("pred,official,robust", [
+    ("62%", 0, 1),
+    ("1 234", 0, 1),
+    ("1,234", 0, 1),
+    ("1 234 567", 0, 0),
+    ("12 34", 0, 0),
+])
+def test_chartqa_format_robust(pred, official, robust):
+    answer = "62" if pred.startswith("62") else "1234"
+    row = score_rows(pd.DataFrame([{"index": "ChartQA-test_human-1-0", "answer": answer, "prediction": pred}]))
+    assert (row["score"][0], row["score_format_robust"][0]) == (official, robust)
 
 
 def test_docvqa_answer_list_is_unpacked():

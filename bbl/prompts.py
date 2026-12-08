@@ -1,5 +1,3 @@
-"""Prompts used by VLMEvalKit's WildDocBenchmark.build_prompt (copied verbatim)."""
-
 VWTQ_PROMPT = (
     'You are asked to answer questions asked on an image.\n'
     'You should answer the question with a single word.\n'

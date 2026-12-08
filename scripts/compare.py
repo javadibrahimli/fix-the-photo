@@ -1,24 +1,3 @@
-"""Compare corrected runs against the raw photos and the clean upper bound.
-
-    python scripts/compare.py --subset main --runs identity rotate rectify
-
-For each run X (paired on the same photos as `raw`):
-  accuracy / consistency      official WildDoc aggregates
-  delta                       Acc_X - Acc_raw (points), with bootstrap 95% CI over question groups
-  gap_recovery                (Acc_X - Acc_raw) / (Acc_clean - Acc_raw)
-  harm_rate                   share of photos correct on raw that become wrong after X
-  help_rate                   share of photos wrong on raw that become correct after X
-  mcnemar_p                   exact McNemar test on the paired 0/1 outcomes
-
-Accuracies here are micro-averaged over photos within each benchmark; the
-official TableVQA number (macro over its 4 subsets) is reported in summary.csv.
-
-  --metric format_robust   use the score that ignores a trailing '%' on ChartQA answers
-  --distinct               drop the duplicate ChartQA capture 3 (distinct photos only)
-
-The table is written to results/<subset>/comparisons/<name>.csv (default name:
-the runs, metric and photo set), so earlier comparisons are not overwritten.
-"""
 import argparse
 import sys
 from pathlib import Path

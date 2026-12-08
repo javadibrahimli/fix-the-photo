@@ -1,5 +1,3 @@
-"""Scan corrections: geometry, orientation, safe fallback; no model or dataset required."""
-
 import json
 from types import SimpleNamespace
 
@@ -7,7 +5,8 @@ import cv2
 import numpy as np
 import pytest
 
-from bbl.preprocess import apply_pipeline, scan
+from bbl.preprocess import apply_pipeline, imaging, geometry, photometric, scan
+from bbl.preprocess.orientation import cues, ocr
 from bbl.preprocess.synthetic import create_demo_page
 from scripts import scan_demo
 
@@ -29,11 +28,11 @@ def test_embedded_mathematical_checks(tmp_path):
 
 def test_detected_corners_and_homography(photo):
     image, expected = photo
-    page, _ = scan.detect_page(image)
+    page, _ = geometry.detect_page(image)
     assert page["found"], page["reason"]
     corners = np.float32(page["corners"])
     assert np.mean(np.linalg.norm(corners - expected, axis=1)) < 8
-    output, matrix = scan.perspective(image, corners, 1800)
+    output, matrix = geometry.perspective(image, corners, 1800)
     mapped = cv2.perspectiveTransform(corners[None], matrix)[0]
     h, w = output.shape[:2]
     assert np.allclose(mapped, [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], atol=0.01)
@@ -46,8 +45,8 @@ def test_unsupported_color_image_is_preserved(pipeline, monkeypatch):
     def unexpected_subprocess(*args, **kwargs):
         raise AssertionError("No external reader is needed on an empty image")
 
-    monkeypatch.setattr(scan.shutil, "which", lambda _: None)
-    monkeypatch.setattr(scan.subprocess, "run", unexpected_subprocess)
+    monkeypatch.setattr(ocr.shutil, "which", lambda _: None)
+    monkeypatch.setattr(ocr.subprocess, "run", unexpected_subprocess)
     image = np.full((96, 150, 3), [190, 215, 240], dtype=np.uint8)
     saved = image.copy()
     output, info = apply_pipeline(image, pipeline)
@@ -59,7 +58,7 @@ def test_unsupported_color_image_is_preserved(pipeline, monkeypatch):
 def test_rgb_api_matches_file_pipeline(photo, tmp_path):
     image, _ = photo
     path = tmp_path / "input.png"
-    scan.write(path, image)
+    imaging.write(path, image)
     options = SimpleNamespace(
         max_side=1800, rotate=None, orientation="geometry", osd_min_confidence=15.0
     )
@@ -80,7 +79,7 @@ def test_geometry_mode_never_calls_an_external_reader(photo, monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError("Classical mode must not call Tesseract")
 
-    monkeypatch.setattr(scan.subprocess, "run", forbidden)
+    monkeypatch.setattr(ocr.subprocess, "run", forbidden)
     image, _ = photo
     result, info = apply_pipeline(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), "scan")
     assert result.dtype == np.uint8 and result.ndim == 3
@@ -88,20 +87,18 @@ def test_geometry_mode_never_calls_an_external_reader(photo, monkeypatch):
 
 
 def test_ambiguous_text_axis_does_not_guess_a_half_turn(monkeypatch):
-    monkeypatch.setattr(scan, "text_direction", lambda *_: dict(used=0, score=0.0, accepted=False, reason="weak"))
-    monkeypatch.setattr(
-        scan,
-        "axis_orientation",
-        lambda _: {
-            "accepted": True,
-            "components": 100,
-            "clockwise": 90,
-            "reason": "vertical_axis",
-            "semantic_direction_resolved": False,
-            "method": "component_axis",
-        },
-    )
-    info = scan.reading_orientation(np.full((90, 60, 3), 255, np.uint8), "geometry")
+    monkeypatch.setattr(cues, "text_direction", lambda *_: dict(used=0, score=0.0, accepted=False, reason="weak"))
+    vertical = {
+        "accepted": True,
+        "components": 100,
+        "clockwise": 90,
+        "reason": "vertical_axis",
+        "semantic_direction_resolved": False,
+        "method": "component_axis",
+    }
+    for module in (cues, ocr):
+        monkeypatch.setattr(module, "axis_orientation", lambda _: vertical)
+    info = ocr.reading_orientation(np.full((90, 60, 3), 255, np.uint8), "geometry")
     assert info["clockwise"] == 0
     assert info["possible_clockwise_rotations"] == [90, 270]
     assert not info["semantic_direction_resolved"]
@@ -111,7 +108,7 @@ def test_crop_control_uses_the_same_accepted_corners(photo):
     image, _ = photo
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     info = {}
-    cropped = scan.crop_rgb(rgb, info)
+    cropped = geometry.crop_rgb(rgb, info)
     assert info["page"]["found"]
     x0, y0, x1, y1 = info["crop_xyxy"]
     assert np.array_equal(cropped, rgb[y0:y1, x0:x1])
@@ -121,11 +118,11 @@ def test_crop_control_uses_the_same_accepted_corners(photo):
 @pytest.mark.parametrize(
     "operation",
     [
-        lambda im, mask: scan.bilateral_denoise(im, mask, 6),
-        lambda im, mask: scan.adjust_tone(im, mask, gamma=0.8),
-        lambda im, mask: scan.adjust_tone(im, mask, clahe=True),
-        lambda im, mask: scan.unsharp_luminance(im, mask),
-        lambda im, mask: scan.normalize_illumination(im, mask, 0.95),
+        lambda im, mask: photometric.bilateral_denoise(im, mask, 6),
+        lambda im, mask: photometric.adjust_tone(im, mask, gamma=0.8),
+        lambda im, mask: photometric.adjust_tone(im, mask, clahe=True),
+        lambda im, mask: photometric.unsharp_luminance(im, mask),
+        lambda im, mask: photometric.normalize_illumination(im, mask, 0.95),
     ],
 )
 def test_photometry_preserves_pixels_outside_page_support(operation):
@@ -140,8 +137,8 @@ def test_photometry_preserves_pixels_outside_page_support(operation):
 def test_bilateral_reduces_noise_on_flat_paper():
     rng = np.random.default_rng(4)
     reference = np.full((120, 160, 3), 200, np.uint8)
-    noisy = scan.u8(reference.astype(float) + rng.normal(0, 8, reference.shape))
-    filtered = scan.bilateral_denoise(noisy, np.ones(noisy.shape[:2], bool), 8.0)
+    noisy = imaging.u8(reference.astype(float) + rng.normal(0, 8, reference.shape))
+    filtered = photometric.bilateral_denoise(noisy, np.ones(noisy.shape[:2], bool), 8.0)
     before = np.mean((noisy.astype(float) - reference) ** 2)
     after = np.mean((filtered.astype(float) - reference) ** 2)
     assert after < before * 0.65
@@ -164,7 +161,7 @@ def test_boundary_patch_preserves_planar_page():
             np.column_stack([0 * t, 399 * (1 - t)]),
         ]
     )
-    result, info, mask = scan.boundary_dewarp(image, image, np.eye(3), contour.tolist())
+    result, info, mask = geometry.boundary_dewarp(image, image, np.eye(3), contour.tolist())
     assert not info["applied"]
     assert info["reason"] == "approximately_planar_boundary"
     assert mask is None
@@ -185,7 +182,7 @@ def test_boundary_patch_follows_known_bowed_top():
             np.column_stack([0 * t, 399 * (1 - t)]),
         ]
     )
-    result, info, valid = scan.boundary_dewarp(image, image, np.eye(3), contour.tolist())
+    result, info, valid = geometry.boundary_dewarp(image, image, np.eye(3), contour.tolist())
     assert info["applied"], info
     assert info["minimum_sampled_jacobian"] > 0.35
     assert valid[2:-2, 2:-2].all()
@@ -196,7 +193,7 @@ def test_boundary_patch_follows_known_bowed_top():
 
 def test_boundary_patch_rejects_unsupported_contour():
     image = np.full((100, 100, 3), 255, np.uint8)
-    result, info, mask = scan.boundary_dewarp(image, image, np.eye(3), [[0, 0], [99, 0], [99, 99]])
+    result, info, mask = geometry.boundary_dewarp(image, image, np.eye(3), [[0, 0], [99, 0], [99, 99]])
     assert not info["applied"] and mask is None
     assert np.array_equal(result, image)
 
@@ -206,23 +203,23 @@ def test_illumination_uses_same_global_mapping_for_identical_chart_pixels():
     image[:40, :50] = [20, 40, 80]
     image[0, 0] = [0, 128, 255]
     mask = np.ones(image.shape[:2], bool)
-    output = scan.normalize_illumination(image, mask, 0.95)
+    output = photometric.normalize_illumination(image, mask, 0.95)
     lut = np.rint(255 * (np.arange(256) / 255) ** 0.95).astype(np.uint8)
     assert np.array_equal(output, lut[image])
     assert np.array_equal(output[5, 60], output[70, 10])
     assert output[0, 0, 0] == 0 and output[0, 0, 2] == 255
-    assert np.array_equal(scan.normalize_illumination(image, mask, 1.0), image)
+    assert np.array_equal(photometric.normalize_illumination(image, mask, 1.0), image)
 
 
 def test_exposure_skips_bright_pages_and_unsupported_color_fields():
     for color in ([240, 240, 240], [20, 40, 180]):
         image = np.full((100, 100, 3), color, np.uint8)
-        gamma, _ = scan.exposure_gamma(image, np.ones((100, 100), bool))
+        gamma, _ = photometric.exposure_gamma(image, np.ones((100, 100), bool))
         assert gamma == 1.0
 
 
 def test_logged_info_is_compact(photo, monkeypatch):
-    monkeypatch.setattr(scan.shutil, "which", lambda _: None)
+    monkeypatch.setattr(ocr.shutil, "which", lambda _: None)
     image, _ = photo
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     for pipeline in [
@@ -236,7 +233,7 @@ def test_rectify_restores_the_page_rectangle(photo):
     image, corners = photo
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     info = {}
-    out = scan.rectify_rgb(rgb, info)
+    out = geometry.rectify_rgb(rgb, info)
     assert info["aspect"] == "quad"
     # The synthetic page is 650 x 900; the warp must recover roughly that shape.
     assert abs(out.shape[1] / out.shape[0] - 650 / 900) < 0.05
@@ -248,7 +245,7 @@ def test_rectify_restores_the_page_rectangle(photo):
 def test_rectify_a4_snaps_sheets_but_not_strips(photo):
     image, _ = photo
     info = {}
-    out = scan.rectify_rgb(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), info, aspect="a4")
+    out = geometry.rectify_rgb(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), info, aspect="a4")
     assert info["aspect"] == "a4"
     assert abs(out.shape[0] / out.shape[1] - 2 ** 0.5) < 0.01
     strip = np.full((240, 900, 3), 245, np.uint8)
@@ -260,7 +257,7 @@ def test_rectify_a4_snaps_sheets_but_not_strips(photo):
         strip, cv2.getPerspectiveTransform(source, quad), (1000, 460), borderValue=(40, 55, 65)
     )
     info = {}
-    scan.rectify_rgb(cv2.cvtColor(photo_strip, cv2.COLOR_BGR2RGB), info, aspect="a4")
+    geometry.rectify_rgb(cv2.cvtColor(photo_strip, cv2.COLOR_BGR2RGB), info, aspect="a4")
     if info["page"]["found"]:
         assert info["aspect"] == "quad"
 
@@ -268,12 +265,12 @@ def test_rectify_a4_snaps_sheets_but_not_strips(photo):
 @pytest.mark.parametrize("turn", [0, 90, 180, 270])
 def test_orientation_undoes_quarter_turns(turn):
     page = create_demo_page()
-    rotated, _ = scan.quarter_turn(page, turn)
-    result = scan.classical_orientation(rotated)
+    rotated, _ = imaging.quarter_turn(page, turn)
+    result = cues.cascade_orientation(rotated)
     assert result["resolved"]
     assert (result["clockwise"] + turn) % 360 == 0
     info = {}
-    fixed = scan.orient_rgb(
+    fixed = ocr.reading_orient_rgb(
         cv2.cvtColor(rotated, cv2.COLOR_BGR2RGB), info, orientation_mode="geometry"
     )
     assert np.array_equal(cv2.cvtColor(fixed, cv2.COLOR_RGB2BGR), page)
@@ -282,17 +279,17 @@ def test_orientation_undoes_quarter_turns(turn):
 def test_orientation_abstains_without_text():
     blank = np.full((400, 300, 3), 250, np.uint8)
     cv2.rectangle(blank, (50, 80), (250, 300), (200, 120, 40), -1)
-    result = scan.classical_orientation(blank)
+    result = cues.cascade_orientation(blank)
     assert not result["resolved"] and result["clockwise"] == 0
 
 
 def test_orientation_abstains_when_text_axis_evidence_is_ambiguous(monkeypatch):
     weak = dict(used=100, score=0.1, accepted=False, reason="weak_direction_evidence")
-    monkeypatch.setattr(scan, "text_direction", lambda _: weak)
-    monkeypatch.setattr(scan, "punctuation_votes", lambda _: {"up": 0, "down": 0})
-    monkeypatch.setattr(scan, "bar_direction", lambda _: pytest.fail("Ambiguous text axis must abstain"))
+    monkeypatch.setattr(cues, "text_direction", lambda _: weak)
+    monkeypatch.setattr(cues, "punctuation_votes", lambda _: {"up": 0, "down": 0})
+    monkeypatch.setattr(cues, "bar_direction", lambda _: pytest.fail("Ambiguous text axis must abstain"))
 
-    result = scan.classical_orientation(np.full((100, 160, 3), 255, np.uint8))
+    result = cues.cascade_orientation(np.full((100, 160, 3), 255, np.uint8))
 
     assert not result["resolved"] and result["clockwise"] == 0
     assert result["reason"] == "ambiguous_orientation_axis"
@@ -300,11 +297,11 @@ def test_orientation_abstains_when_text_axis_evidence_is_ambiguous(monkeypatch):
 
 def test_orientation_uses_accepted_text_axis_hint(monkeypatch):
     strong = dict(used=100, score=0.5, accepted=True, reason="upright")
-    monkeypatch.setattr(scan, "axis_orientation", lambda _: {"accepted": True, "clockwise": 90})
-    monkeypatch.setattr(scan, "text_direction", lambda _: strong)
-    monkeypatch.setattr(scan, "punctuation_votes", lambda _: {"up": 0, "down": 0})
+    monkeypatch.setattr(cues, "axis_orientation", lambda _: {"accepted": True, "clockwise": 90})
+    monkeypatch.setattr(cues, "text_direction", lambda _: strong)
+    monkeypatch.setattr(cues, "punctuation_votes", lambda _: {"up": 0, "down": 0})
 
-    result = scan.classical_orientation(np.full((100, 160, 3), 255, np.uint8))
+    result = cues.cascade_orientation(np.full((100, 160, 3), 255, np.uint8))
 
     assert result["resolved"] and result["clockwise"] == 90
     assert result["axis_hint_used"]
@@ -312,7 +309,7 @@ def test_orientation_uses_accepted_text_axis_hint(monkeypatch):
 
 def test_orient_rgb_uses_auto_orientation_when_requested(monkeypatch):
     monkeypatch.setattr(
-        scan,
+        ocr,
         "reading_orientation",
         lambda *_args, **_kwargs: {
             "clockwise": 90,
@@ -325,7 +322,7 @@ def test_orient_rgb_uses_auto_orientation_when_requested(monkeypatch):
     image = np.full((40, 80, 3), 255, np.uint8)
     info = {}
 
-    result = scan.orient_rgb(image, info, orientation_mode="auto")
+    result = ocr.reading_orient_rgb(image, info, orientation_mode="auto")
 
     assert result.shape[:2] == (80, 40)
     assert info["orientation"]["method"] == "tesseract_four_rotation_readability"
@@ -333,7 +330,7 @@ def test_orient_rgb_uses_auto_orientation_when_requested(monkeypatch):
 
 def test_orient_correction_uses_auto_orientation(monkeypatch):
     monkeypatch.setattr(
-        scan,
+        ocr,
         "reading_orientation",
         lambda *_args, **_kwargs: {
             "clockwise": 90,
@@ -353,12 +350,12 @@ def test_orient_correction_uses_auto_orientation(monkeypatch):
 
 def test_text_axis_hint_does_not_resolve_reading_direction(monkeypatch):
     weak = dict(used=100, score=0.1, accepted=False, reason="weak_direction_evidence")
-    monkeypatch.setattr(scan, "axis_orientation", lambda _: {"accepted": True, "clockwise": 90})
-    monkeypatch.setattr(scan, "text_direction", lambda _: weak)
-    monkeypatch.setattr(scan, "punctuation_votes", lambda _: {"up": 0, "down": 0})
-    monkeypatch.setattr(scan, "bar_direction", lambda _: {"accepted": False, "score": 0.0})
+    monkeypatch.setattr(cues, "axis_orientation", lambda _: {"accepted": True, "clockwise": 90})
+    monkeypatch.setattr(cues, "text_direction", lambda _: weak)
+    monkeypatch.setattr(cues, "punctuation_votes", lambda _: {"up": 0, "down": 0})
+    monkeypatch.setattr(cues, "bar_direction", lambda _: {"accepted": False, "score": 0.0})
 
-    result = scan.classical_orientation(np.full((100, 160, 3), 255, np.uint8))
+    result = cues.cascade_orientation(np.full((100, 160, 3), 255, np.uint8))
 
     assert not result["resolved"] and result["clockwise"] == 0
     assert result["axis_hint_used"]
@@ -366,8 +363,8 @@ def test_text_axis_hint_does_not_resolve_reading_direction(monkeypatch):
 
 def test_direction_score_flips_with_a_half_turn():
     page = create_demo_page()
-    up = scan.text_direction(page)["score"]
-    down = scan.text_direction(scan.quarter_turn(page, 180)[0])["score"]
+    up = cues.text_direction(page)["score"]
+    down = cues.text_direction(imaging.quarter_turn(page, 180)[0])["score"]
     assert up > 0.2 and abs(up + down) < 0.05
 
 
@@ -382,22 +379,22 @@ def decimal_table():
 
 def test_punctuation_votes_flip_with_a_half_turn():
     table = decimal_table()
-    up = scan.punctuation_votes(table)
-    down = scan.punctuation_votes(scan.quarter_turn(table, 180)[0])
+    up = cues.punctuation_votes(table)
+    down = cues.punctuation_votes(imaging.quarter_turn(table, 180)[0])
     assert up["up"] >= 20 and up["down"] == 0
     assert down == {"up": up["down"], "down": up["up"]}
 
 
 def test_punctuation_needs_four_agreeing_votes():
-    assert not scan.punctuation_decides({"up": 3, "down": 0})
-    assert scan.punctuation_decides({"up": 4, "down": 0})
+    assert not cues.punctuation_decides({"up": 3, "down": 0})
+    assert cues.punctuation_decides({"up": 4, "down": 0})
 
 
 @pytest.mark.parametrize("turn", [0, 90, 180, 270])
 def test_punctuation_decides_when_glyphs_abstain(turn, monkeypatch):
     weak = dict(used=0, score=0.0, accepted=False, reason="weak_direction_evidence")
-    monkeypatch.setattr(scan, "text_direction", lambda im: weak)
-    result = scan.classical_orientation(scan.quarter_turn(decimal_table(), turn)[0])
+    monkeypatch.setattr(cues, "text_direction", lambda im: weak)
+    result = cues.cascade_orientation(imaging.quarter_turn(decimal_table(), turn)[0])
     assert result["cue"] == "punctuation"
     assert (result["clockwise"] + turn) % 360 == 0
 
@@ -410,22 +407,22 @@ def bar_chart():
 
 
 def test_bar_direction_flips_with_a_half_turn():
-    up = scan.bar_direction(bar_chart())
-    down = scan.bar_direction(scan.quarter_turn(bar_chart(), 180)[0])
+    up = cues.bar_direction(bar_chart())
+    down = cues.bar_direction(imaging.quarter_turn(bar_chart(), 180)[0])
     assert up["accepted"] and up["score"] > 0.5 and up["bars"] == 6
     assert down["accepted"] and down["score"] < -0.5
 
 
 def test_bars_decide_when_text_is_missing():
-    result = scan.classical_orientation(scan.quarter_turn(bar_chart(), 180)[0])
+    result = cues.cascade_orientation(imaging.quarter_turn(bar_chart(), 180)[0])
     assert result["cue"] == "bars" and result["clockwise"] == 180
-    assert scan.classical_orientation(bar_chart())["clockwise"] == 0
+    assert cues.cascade_orientation(bar_chart())["clockwise"] == 0
 
 
 def test_corrections_chain_in_order(photo):
     image, _ = photo
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-    turned, _ = scan.quarter_turn(rgb, 90)
+    turned, _ = imaging.quarter_turn(rgb, 90)
     out, info = apply_pipeline(turned, "rectify+orient")
     assert set(info) == {"rectify", "orient"}
     assert info["rectify"]["page"]["found"]

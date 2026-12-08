@@ -1,12 +1,3 @@
-"""Evaluate detected quadrilaterals against the registered clean-image content.
-
-    python -m scripts.eval_content_corners --subset dev --image-dir WildDoc_images_400
-    python -m scripts.eval_content_corners --subset main --image-dir WildDoc_images_2000
-
-The reference is the clean image's four corners mapped into each photo by
-scripts/match_clean.py. It is the printed-content boundary, not the physical
-paper edge, and only valid SIFT registrations are scored.
-"""
 import argparse
 import json
 import sys
@@ -18,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bbl.preprocess.scan import detect_page  # noqa: E402
+from bbl.preprocess.geometry import detect_page  # noqa: E402
 from scripts.eval_corners import corner_errors, overlap  # noqa: E402
 
 

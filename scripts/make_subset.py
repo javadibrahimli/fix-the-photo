@@ -1,8 +1,3 @@
-"""Build a fixed evaluation subset from a config and extract its photos to data/images/.
-
-    python scripts/make_subset.py configs/subset_main.json
-    python scripts/make_subset.py configs/subset_dev.json    # disjoint from main
-"""
 import json
 import sys
 from pathlib import Path

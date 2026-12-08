@@ -1,9 +1,3 @@
-"""Run every line of a queue file through run_eval.py, stopping at a given time.
-
-    python scripts/run_queue.py configs/night_queue.txt --stop-at 07:30
-
-Meant for the nightly Windows scheduled task. Output goes to results/queue_<date>.log.
-"""
 import argparse
 import os
 import subprocess

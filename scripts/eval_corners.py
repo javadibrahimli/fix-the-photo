@@ -1,18 +1,3 @@
-"""Score the page detector against hand-labelled page corners.
-
-    python scripts/eval_corners.py --data "<folder of the Roboflow export>" --split valid test
-    python scripts/eval_corners.py --data ... --split train      # for tuning
-
-The labels are the Roboflow "Paper Corner Detection" export (v2, YOLOv8 keypoint
-format: one object per image, 4 corner keypoints), downloaded separately from
-https://universe.roboflow.com/yolov8-paper/paper-corner-detection-axcjx/dataset/2 .
-The images are not part of this repository. Tune on `train`, report `valid`+`test`:
-`train` contains two augmented copies (blur, salt-and-pepper noise) of each source.
-
-Reported per photo: whether a page was accepted, IoU of the detected and labelled
-quadrilaterals, the corner error as % of the image diagonal, and how much of the
-true page lies inside the detected one (coverage below 1 means content was cut).
-"""
 import argparse
 import sys
 import time
@@ -24,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bbl.preprocess.scan import detect_page  # noqa: E402
+from bbl.preprocess.geometry import detect_page  # noqa: E402
 
 
 def read_label(path: Path, w: int, h: int) -> np.ndarray:
@@ -33,7 +18,6 @@ def read_label(path: Path, w: int, h: int) -> np.ndarray:
 
 
 def corner_errors(pred: np.ndarray, gt: np.ndarray) -> np.ndarray:
-    """Per-corner distances under the best cyclic correspondence (either direction)."""
     best = None
     for p in (pred, pred[::-1]):
         for k in range(4):

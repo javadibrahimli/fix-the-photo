@@ -1,14 +1,3 @@
-"""Per-stage before/after panels of the scan pipeline, for visual inspection.
-
-    python scripts/scan_demo.py --input data/images --limit 40 --output results/scan_demo
-    python scripts/scan_demo.py --self-test
-
-Writes, per photo, every intermediate stage, a before/after panel per stage, an
-all-steps sheet, the final color and binary outputs and a JSON report, plus an
-index.html for browsing. Outputs go to results/ (ignored by git): they are
-derived from WildDoc photos and must not be committed.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -31,23 +20,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bbl.preprocess.scan import (  # noqa: E402
-    _pipeline_bgr,
-    axis_orientation,
-    detect_page,
-    diagnostics,
-    estimate_skew,
-    order_quad,
-    parse_osd,
-    perspective,
-    quarter_turn,
-    robust_skew,
-    rotate_expand,
-    sauvola,
-    score_ocr_tsv,
-    small,
-    write,
-)
+from bbl.preprocess.imaging import order_quad, quarter_turn, rotate_expand, sauvola, small, write  # noqa: E402
+from bbl.preprocess.orientation.cues import axis_orientation  # noqa: E402
+from bbl.preprocess.orientation.ocr import parse_osd, score_ocr_tsv  # noqa: E402
+from bbl.preprocess.geometry import detect_page, estimate_skew, perspective, robust_skew  # noqa: E402
+from bbl.preprocess.photometric import diagnostics  # noqa: E402
+from bbl.preprocess.scan import _pipeline_bgr  # noqa: E402
 
 DEFAULT_OUTPUT = ROOT / "results/scan_demo"
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp"}
@@ -74,7 +52,6 @@ def read(path: Path) -> tuple[np.ndarray, int]:
     if min(im.shape[:2]) < 32:
         raise ValueError("Input shorter side must be >=32 pixels")
     return im, exif
-
 
 
 STAGE_TITLES = {
@@ -116,7 +93,6 @@ def rgb_image(array: np.ndarray) -> Image.Image:
 def before_after(
     before: np.ndarray, after: np.ndarray, title: str, detail: str, status: str
 ) -> Image.Image:
-    """Same-size panels preserve aspect ratio; original dimensions are displayed."""
     canvas = Image.new("RGB", (1440, 590), "#eef2f6")
     draw = ImageDraw.Draw(canvas)
     draw.text((24, 15), title, font=font(25), fill="#162b42")
@@ -154,8 +130,6 @@ def overview(folder: Path, steps: list[dict[str, Any]], input_name: str) -> None
             panel = panel.resize((1440, row_height), Image.Resampling.LANCZOS)
             canvas.paste(panel, (0, 110 + i * row_height))
     canvas.save(folder / "all_steps.jpg", quality=92, subsampling=0)
-
-
 
 
 def process(path: Path, folder: Path, args: SimpleNamespace) -> dict[str, Any]:
@@ -255,7 +229,6 @@ def process(path: Path, folder: Path, args: SimpleNamespace) -> dict[str, Any]:
 
 
 def self_test(output: Path = DEFAULT_OUTPUT) -> int:
-    """Known geometry, threshold math, skew sign, safe rejection; no real-label leakage."""
     results = []
 
     def check(name, passed, **data):

@@ -1,20 +1,3 @@
-"""Reference geometry for every photo, by registering it to its clean source image.
-
-    python scripts/match_clean.py --subset dev
-
-ChartQA and TableVQA photos are pictures of known clean images. SIFT keypoints,
-Lowe's ratio test and a RANSAC homography (clean -> photo) give, without any
-hand labelling:
-
-    content_quad   where the four corners of the clean image lie in the photo
-    rotation_cw    the clockwise quarter turn that makes the photo upright
-    angle_deg      in-plane angle of the clean image's top edge in the photo
-
-The homography is accepted only with enough inliers and a convex, non-degenerate
-quadrilateral; rejected matches (e.g. strongly crumpled paper) get valid=False
-and should be left out of any accuracy computed from this file. The content quad
-is the printed content, not the paper edge.
-"""
 import argparse
 import json
 import sys

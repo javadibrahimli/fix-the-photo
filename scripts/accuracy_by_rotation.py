@@ -1,12 +1,3 @@
-"""Accuracy of a run split by how the photo is rotated (from scripts/match_clean.py).
-
-    python scripts/accuracy_by_rotation.py --subset main --runs raw
-
-Only photos whose registration to the clean image is valid are counted. The
-rotation is the clockwise quarter turn that would make the photo upright, so 0
-means the photo is already upright. Uses the format-robust score by default,
-which separates reading errors from the ChartQA '%' formatting artifact.
-"""
 import argparse
 import sys
 from pathlib import Path

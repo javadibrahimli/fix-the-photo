@@ -1,16 +1,3 @@
-"""Measure the classical orientation correction against known rotations.
-
-    python scripts/eval_orientation.py --subset dev                  # clean images, turned
-    python scripts/eval_orientation.py --subset dev --photos rectify  # real photos
-
-Clean mode: every clean (upright) image of the subset is rotated by 0, 90, 180
-and 270 degrees clockwise; `classical_orientation` must return the inverse turn.
-Photo mode: the real photos, after the given pipeline (e.g. "rectify" or
-"identity"), against the rotation found by scripts/match_clean.py (valid
-registrations only). Reported: correct, wrong (the harmful case) and abstained
-(left unrotated), plus a sweep of the direction threshold, so the threshold can
-be chosen on the development subset and then frozen.
-"""
 import argparse
 import sys
 from pathlib import Path
@@ -22,7 +9,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bbl.data import SUBSET_DIR, clean_image_path, image_path  # noqa: E402
-from bbl.preprocess import apply_pipeline, scan  # noqa: E402
+from bbl.preprocess import apply_pipeline, imaging  # noqa: E402
+from bbl.preprocess.orientation import cues, ocr  # noqa: E402
 
 TURNS = [0, 90, 180, 270]
 
@@ -35,8 +23,8 @@ def evaluate(subset: str, limit: int | None = None) -> pd.DataFrame:
     for r in rows.itertuples(index=False):
         upright = cv2.imread(str(clean_image_path(r.group)), cv2.IMREAD_COLOR)
         for turn in TURNS:
-            image, _ = scan.quarter_turn(upright, turn)
-            o = scan.classical_orientation(image)
+            image, _ = imaging.quarter_turn(upright, turn)
+            o = cues.cascade_orientation(image)
             out.append(dict(
                 group=r.group, bench=r.bench, subset=r.subset, turn=turn,
                 vertical_axis=o["vertical_axis"], score=o["direction"]["score"],
@@ -63,7 +51,7 @@ def evaluate_photos(
         prepared, _ = apply_pipeline(rgb, pipeline)
         bgr = cv2.cvtColor(prepared, cv2.COLOR_RGB2BGR)
         if orientation_mode == "auto":
-            o = scan.reading_orientation(bgr, mode="auto")
+            o = ocr.reading_orientation(bgr, mode="auto")
             classical = o.get("classical", {})
             axis = o["axis"]
             vertical_axis = classical.get(
@@ -84,7 +72,7 @@ def evaluate_photos(
                 else None
             )
         else:
-            o = scan.classical_orientation(bgr)
+            o = cues.cascade_orientation(bgr)
             vertical_axis = o["vertical_axis"]
             score = o["direction"]["score"]
             used = o["direction"]["used"]
@@ -108,8 +96,7 @@ def evaluate_photos(
 
 
 def outcome(df: pd.DataFrame, threshold: float) -> pd.Series:
-    """correct / wrong / abstain for a given direction threshold (re-decided from the scores)."""
-    decided = (df.score.abs() >= threshold) & (df.used >= scan.DIRECTION_MIN_CHARS)
+    decided = (df.score.abs() >= threshold) & (df.used >= cues.DIRECTION_MIN_CHARS)
     base = np.where(df.vertical_axis, 90, 0)
     predicted = np.where(df.score > 0, base, (base + 180) % 360)
     right = (predicted + df.turn) % 360 == 0
@@ -156,7 +143,7 @@ def main():
     if args.orientation_mode == "classical" and df.axis_right.notna().any():
         print("text axis right:", round(df.axis_right.mean() * 100, 1), "%")
     if args.orientation_mode == "classical":
-        print(f"\nglyph cue alone, threshold sweep (overall %, {scan.DIRECTION_MIN_SCORE} is used):")
+        print(f"\nglyph cue alone, threshold sweep (overall %, {cues.DIRECTION_MIN_SCORE} is used):")
         for t in [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]:
             print(f"  {t:.2f}", outcome(df, t).value_counts(normalize=True).mul(100).round(1).to_dict())
     print(f"-> {out}")

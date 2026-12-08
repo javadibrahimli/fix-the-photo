@@ -1,11 +1,8 @@
-"""Synthetic test pages (procedurally drawn; no dataset material)."""
-
 import cv2
 import numpy as np
 
 
 def create_demo_page() -> np.ndarray:
-    """An original procedural chart-and-table page; no dataset material."""
     page = np.full((900, 650, 3), 245, np.uint8)
     cv2.putText(page, "DOCUMENT SCAN EXAMPLE", (38, 58), 0, 0.85, (35, 35, 35), 2, cv2.LINE_AA)
     cv2.putText(

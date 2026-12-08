@@ -1,18 +1,3 @@
-"""Run the frozen VLM on a subset with a given preprocessing pipeline, then score it.
-
-    python scripts/run_eval.py --subset main --pipeline identity
-    python scripts/run_eval.py --subset main --pipeline raw --limit 40   # smoke test
-
-"raw" feeds the decoded photo straight to the model (no numpy round trip);
-"identity" goes through the preprocessing path and must give identical answers.
-"oracle_orient" (first step only, e.g. "oracle_orient" or "oracle_orient+rectify")
-turns each photo upright with the reference rotation from scripts/match_clean.py:
-the upper bound of any orientation correction. Unregistered photos stay as they are.
---source clean evaluates the original (scanned / born-digital) image once per
-question instead of the 4 photos: the clean upper bound.
-Predictions are appended to results/<subset>/<pipeline>/predictions.jsonl, so an
-interrupted run resumes where it stopped.
-"""
 import argparse
 import json
 import sys
