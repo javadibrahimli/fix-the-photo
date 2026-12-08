@@ -59,11 +59,11 @@ def order_quad(points: np.ndarray) -> np.ndarray:
 
 # Candidate page quadrilaterals are ranked by a weighted sum of these features
 # (each roughly in [0, 1]); the best one is accepted above PAGE_ACCEPT_SCORE unless
-# a distinct runner-up is within PAGE_AMBIGUITY_MARGIN. Weights are tuned on the
-# train split of the Roboflow corner labels (scripts/eval_corners.py), never on WildDoc.
-PAGE_SCORE_WEIGHTS = dict(support=0.48, contrast=0.27, area=0.25, border=-0.15, paper=0.0)
-PAGE_ACCEPT_SCORE = 0.64
-PAGE_AMBIGUITY_MARGIN = 0.035
+# a distinct runner-up is within PAGE_AMBIGUITY_MARGIN. The current weights and
+# thresholds were tuned on dev and frozen before evaluation on the main subset.
+PAGE_SCORE_WEIGHTS = dict(support=0.30, contrast=0.40, area=0.40, border=-0.30, paper=0.30)
+PAGE_ACCEPT_SCORE = 0.85
+PAGE_AMBIGUITY_MARGIN = 0.075
 CANDIDATE_LOG: list | None = None  # set to [] to record every candidate (tuning only)
 
 

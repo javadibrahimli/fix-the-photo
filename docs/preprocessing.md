@@ -180,6 +180,31 @@ the true page lies inside (over all 850 labelled photos, 78% of the wrong detect
 and 6% cut off more than a fifth of it).
 `tune_page_detector.py` re-weights the candidate score on the train split of the same labels.
 
+**Classical detector tuned against clean-image references.** The 400-photo dev subset was used to tune only the
+candidate score weights and abstention thresholds; the candidate-generation algorithm is unchanged. The settings
+were then frozen and evaluated on the 2,000-photo main subset. The reference is the mapped boundary of the clean
+digital image, not the physical paper edge. Only photos with valid SIFT registration are scored:
+
+| Set | Detector | Accepted references | Correct (IoU >= 0.9), of all registered | Wrong (IoU < 0.8), of accepted | Median corner error (% diagonal) |
+|:---|:---|---:|---:|---:|---:|
+| Dev (296 registered) | Previous | 243 | 88 (29.7%) | 90 / 243 (37.0%) | 3.65 |
+| Dev (296 registered) | Tuned | 231 | 89 (30.1%) | 74 / 231 (32.0%) | 3.32 |
+| Main (1,496 registered) | Previous | 1,267 | 467 (31.2%) | 450 / 1,267 (35.5%) | 3.57 |
+| Main (1,496 registered) | Tuned | 1,206 | 475 (31.8%) | 381 / 1,206 (31.6%) | 3.27 |
+
+Across all photos, including those without a valid reference, the tuned detector accepted 295 / 400 dev photos
+(73.8%) and 1,538 / 2,000 main photos (76.9%), down from 323 (80.8%) and 1,642 (82.1%). On the held-out main
+references it found eight more correct quadrilaterals and made 69 fewer wrong detections, while abstaining more
+often. This is a modest improvement in content-boundary coverage and error rate, not a guarantee of correct
+corners on every photo. The metric does not establish accuracy on the physical sheet corners.
+
+Reproduce the tuned measurements with:
+
+```bash
+python -m scripts.eval_content_corners --subset dev --image-dir WildDoc_images_400
+python -m scripts.eval_content_corners --subset main --image-dir WildDoc_images_2000
+```
+
 **Perfect geometry.** How much accuracy is left for better geometry? `oracle_warp.py` warps each registered dev
 photo onto its clean image using the SIFT matches: once with the homography, once with the homography plus a
 thin-plate spline fitted to the remaining match offsets, which also removes page curvature (the spline is kept
