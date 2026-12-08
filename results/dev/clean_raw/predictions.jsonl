@@ -1,0 +1,100 @@
+{"index": "ChartQA-test_augmented-1-1307", "prediction": "5.99", "seconds": 1.832, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1383", "prediction": "1.18", "seconds": 0.539, "peak_gb": 16.11, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1422", "prediction": "Germany", "seconds": 0.428, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1424", "prediction": "30.22", "seconds": 0.556, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1434", "prediction": "24", "seconds": 0.462, "peak_gb": 16.11, "size": [800, 756], "info": {}}
+{"index": "ChartQA-test_augmented-1-1455", "prediction": "3.2", "seconds": 0.512, "peak_gb": 16.11, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1536", "prediction": "17.8", "seconds": 0.546, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1622", "prediction": "676.4", "seconds": 0.569, "peak_gb": 16.11, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1666", "prediction": "125.76", "seconds": 0.589, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1709", "prediction": "1.1", "seconds": 0.497, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1745", "prediction": "18762.59", "seconds": 0.674, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1767", "prediction": "143", "seconds": 0.496, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1824", "prediction": "3.9", "seconds": 0.533, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1846", "prediction": "14.6", "seconds": 0.532, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-1896", "prediction": "117.65", "seconds": 0.616, "peak_gb": 16.14, "size": [800, 776], "info": {}}
+{"index": "ChartQA-test_augmented-1-1990", "prediction": "189.2", "seconds": 0.553, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2001", "prediction": "Conservative", "seconds": 0.466, "peak_gb": 16.13, "size": [800, 746], "info": {}}
+{"index": "ChartQA-test_augmented-1-2065", "prediction": "0.58", "seconds": 0.56, "peak_gb": 16.14, "size": [800, 607], "info": {}}
+{"index": "ChartQA-test_augmented-1-2086", "prediction": "8.1", "seconds": 0.514, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2167", "prediction": "1.88", "seconds": 0.523, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2216", "prediction": "17858", "seconds": 0.597, "peak_gb": 16.11, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2234", "prediction": "108.9", "seconds": 0.571, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2244", "prediction": "1615.6", "seconds": 0.633, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2258", "prediction": "176.19", "seconds": 0.603, "peak_gb": 16.13, "size": [800, 1136], "info": {}}
+{"index": "ChartQA-test_augmented-1-2364", "prediction": "80.1%", "seconds": 0.576, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2380", "prediction": "9.47", "seconds": 0.534, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2438", "prediction": "659", "seconds": 0.509, "peak_gb": 16.1, "size": [800, 896], "info": {}}
+{"index": "ChartQA-test_augmented-1-2439", "prediction": "Mexico", "seconds": 0.442, "peak_gb": 16.1, "size": [800, 896], "info": {}}
+{"index": "ChartQA-test_augmented-1-2465", "prediction": "28.7", "seconds": 0.542, "peak_gb": 16.11, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_augmented-1-2494", "prediction": "197.1", "seconds": 0.567, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1013", "prediction": "2014", "seconds": 0.535, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1018", "prediction": "Women", "seconds": 0.42, "peak_gb": 16.09, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1097", "prediction": "Eastern Europe", "seconds": 0.462, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1111", "prediction": "1.98", "seconds": 0.523, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1170", "prediction": "-28.31", "seconds": 0.606, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1182", "prediction": "31.01", "seconds": 0.589, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-1210", "prediction": "6.6 - 10.5 years", "seconds": 0.757, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-133", "prediction": "0.32", "seconds": 0.545, "peak_gb": 16.14, "size": [310, 434], "info": {}}
+{"index": "ChartQA-test_human-1-175", "prediction": "Yes", "seconds": 0.443, "peak_gb": 16.13, "size": [212, 419], "info": {}}
+{"index": "ChartQA-test_human-1-185", "prediction": "3.9", "seconds": 0.488, "peak_gb": 16.1, "size": [186, 328], "info": {}}
+{"index": "ChartQA-test_human-1-205", "prediction": "Yes", "seconds": 0.474, "peak_gb": 16.14, "size": [850, 600], "info": {}}
+{"index": "ChartQA-test_human-1-228", "prediction": "Lithuania", "seconds": 0.517, "peak_gb": 16.13, "size": [850, 600], "info": {}}
+{"index": "ChartQA-test_human-1-256", "prediction": "Belarus", "seconds": 0.49, "peak_gb": 16.13, "size": [850, 600], "info": {}}
+{"index": "ChartQA-test_human-1-266", "prediction": "4", "seconds": 0.466, "peak_gb": 16.13, "size": [850, 600], "info": {}}
+{"index": "ChartQA-test_human-1-442", "prediction": "Blue", "seconds": 0.434, "peak_gb": 16.13, "size": [310, 358], "info": {}}
+{"index": "ChartQA-test_human-1-48", "prediction": "83", "seconds": 0.474, "peak_gb": 16.14, "size": [308, 427], "info": {}}
+{"index": "ChartQA-test_human-1-499", "prediction": "1.27", "seconds": 0.591, "peak_gb": 16.13, "size": [308, 320], "info": {}}
+{"index": "ChartQA-test_human-1-501", "prediction": "64", "seconds": 0.524, "peak_gb": 16.12, "size": [415, 322], "info": {}}
+{"index": "ChartQA-test_human-1-56", "prediction": "Republican", "seconds": 0.466, "peak_gb": 16.12, "size": [309, 395], "info": {}}
+{"index": "ChartQA-test_human-1-58", "prediction": "Libya", "seconds": 0.505, "peak_gb": 16.13, "size": [850, 600], "info": {}}
+{"index": "ChartQA-test_human-1-779", "prediction": "Germany vs. United States", "seconds": 0.582, "peak_gb": 16.12, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-780", "prediction": "22", "seconds": 0.481, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-788", "prediction": "28.49", "seconds": 0.559, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-831", "prediction": "9", "seconds": 0.43, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-852", "prediction": "108", "seconds": 0.485, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-880", "prediction": "20", "seconds": 0.453, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-912", "prediction": "599", "seconds": 0.494, "peak_gb": 16.11, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-93", "prediction": "99", "seconds": 0.46, "peak_gb": 16.13, "size": [620, 1058], "info": {}}
+{"index": "ChartQA-test_human-1-938", "prediction": "63", "seconds": 0.45, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "ChartQA-test_human-1-991", "prediction": "991", "seconds": 0.489, "peak_gb": 16.1, "size": [800, 557], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-119", "prediction": "12\"-16\"", "seconds": 1.012, "peak_gb": 17.18, "size": [1440, 1197], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-128", "prediction": "$447.7 million", "seconds": 0.685, "peak_gb": 16.25, "size": [1370, 167], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-214", "prediction": "273,387", "seconds": 0.736, "peak_gb": 16.31, "size": [1409, 770], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-233", "prediction": "357", "seconds": 0.51, "peak_gb": 16.22, "size": [1264, 562], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-248", "prediction": "$15.7 million", "seconds": 0.64, "peak_gb": 16.21, "size": [733, 277], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-33", "prediction": "$3", "seconds": 0.699, "peak_gb": 16.8, "size": [1446, 999], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-39", "prediction": "$4,647.5 million", "seconds": 1.25, "peak_gb": 17.56, "size": [1539, 1260], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-4", "prediction": "$641.8", "seconds": 0.606, "peak_gb": 16.2, "size": [1527, 339], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-47", "prediction": "97,489", "seconds": 0.612, "peak_gb": 16.21, "size": [1436, 638], "info": {}}
+{"index": "TableVQA-fintabnetqa-1-68", "prediction": "$7.5 million", "seconds": 0.599, "peak_gb": 16.21, "size": [1620, 360], "info": {}}
+{"index": "TableVQA-vtabfact-1-254", "prediction": "False", "seconds": 0.464, "peak_gb": 16.16, "size": [873, 924], "info": {}}
+{"index": "TableVQA-vtabfact-1-283", "prediction": "False", "seconds": 0.456, "peak_gb": 16.2, "size": [948, 314], "info": {}}
+{"index": "TableVQA-vtabfact-1-289", "prediction": "False", "seconds": 14.104, "peak_gb": 20.27, "size": [1471, 2955], "info": {}}
+{"index": "TableVQA-vtabfact-1-297", "prediction": "False", "seconds": 0.471, "peak_gb": 16.15, "size": [1432, 318], "info": {}}
+{"index": "TableVQA-vtabfact-1-318", "prediction": "False", "seconds": 0.483, "peak_gb": 16.18, "size": [1154, 905], "info": {}}
+{"index": "TableVQA-vtabfact-1-369", "prediction": "True", "seconds": 0.494, "peak_gb": 16.26, "size": [938, 1149], "info": {}}
+{"index": "TableVQA-vtabfact-1-378", "prediction": "True", "seconds": 0.515, "peak_gb": 16.18, "size": [789, 464], "info": {}}
+{"index": "TableVQA-vtabfact-1-464", "prediction": "True", "seconds": 0.488, "peak_gb": 16.21, "size": [843, 635], "info": {}}
+{"index": "TableVQA-vtabfact-1-483", "prediction": "True", "seconds": 0.68, "peak_gb": 16.3, "size": [1243, 915], "info": {}}
+{"index": "TableVQA-vtabfact-1-498", "prediction": "True", "seconds": 8.391, "peak_gb": 18.91, "size": [1038, 2543], "info": {}}
+{"index": "TableVQA-vwtq-1-1040", "prediction": "Akola", "seconds": 6.321, "peak_gb": 18.12, "size": [1248, 1785], "info": {}}
+{"index": "TableVQA-vwtq-1-1046", "prediction": "Fish Heads: Barnes & Barnes' Greatest Hits", "seconds": 0.95, "peak_gb": 16.31, "size": [1024, 1084], "info": {}}
+{"index": "TableVQA-vwtq-1-1102", "prediction": "Kuuga", "seconds": 0.557, "peak_gb": 16.2, "size": [1024, 896], "info": {}}
+{"index": "TableVQA-vwtq-1-1133", "prediction": "Queenstown", "seconds": 0.504, "peak_gb": 16.22, "size": [1024, 355], "info": {}}
+{"index": "TableVQA-vwtq-1-1179", "prediction": "3", "seconds": 0.456, "peak_gb": 16.2, "size": [1024, 245], "info": {}}
+{"index": "TableVQA-vwtq-1-1228", "prediction": "33", "seconds": 0.503, "peak_gb": 16.21, "size": [1024, 427], "info": {}}
+{"index": "TableVQA-vwtq-1-1320", "prediction": "The Big Bully", "seconds": 0.915, "peak_gb": 17.11, "size": [1024, 1648], "info": {}}
+{"index": "TableVQA-vwtq-1-1416", "prediction": "3", "seconds": 0.45, "peak_gb": 16.24, "size": [1024, 232], "info": {}}
+{"index": "TableVQA-vwtq-1-1422", "prediction": "5", "seconds": 0.456, "peak_gb": 16.22, "size": [1024, 427], "info": {}}
+{"index": "TableVQA-vwtq-1-1481", "prediction": "UGCA 105", "seconds": 0.579, "peak_gb": 16.2, "size": [1024, 374], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-504", "prediction": "5", "seconds": 0.629, "peak_gb": 16.69, "size": [926, 1549], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-533", "prediction": "Thin Line", "seconds": 0.475, "peak_gb": 16.2, "size": [985, 354], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-539", "prediction": "Georgi Asparuhov", "seconds": 0.59, "peak_gb": 16.16, "size": [883, 1115], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-547", "prediction": "28 lost", "seconds": 0.501, "peak_gb": 16.21, "size": [821, 582], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-568", "prediction": "Dick Bielski||Kurt Burris", "seconds": 0.652, "peak_gb": 16.2, "size": [1098, 728], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-619", "prediction": "World Youth Championships||World Junior Championships||European Junior Championships", "seconds": 0.718, "peak_gb": 16.19, "size": [991, 404], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-628", "prediction": "15", "seconds": 0.459, "peak_gb": 16.19, "size": [662, 183], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-714", "prediction": "10", "seconds": 0.48, "peak_gb": 16.21, "size": [958, 279], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-733", "prediction": "13", "seconds": 0.609, "peak_gb": 16.49, "size": [1164, 1094], "info": {}}
+{"index": "TableVQA-vwtq_syn-1-748", "prediction": "33", "seconds": 0.473, "peak_gb": 16.21, "size": [1202, 688], "info": {}}

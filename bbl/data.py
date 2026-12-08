@@ -1,8 +1,3 @@
-"""WildDoc access: the question index, the fixed evaluation subset, and image extraction.
-
-Index format: <bench>-<subset>-<capture 1..4>-<qid>. The same (bench, subset, qid)
-appears once per capture, so a "question group" is 4 rows/photos.
-"""
 import io
 from pathlib import Path
 
@@ -16,7 +11,6 @@ SUBSET_DIR = ROOT / "data" / "subsets"
 
 
 def load_index() -> pd.DataFrame:
-    """All 37,396 rows (no images) with parsed fields and their parquet shard."""
     cache = ROOT / "data" / "wilddoc_index.parquet"
     if cache.exists():
         return pd.read_parquet(cache)
@@ -33,11 +27,12 @@ def load_index() -> pd.DataFrame:
     return df
 
 
-def make_subset(groups_per_stratum: dict, seed: int = 0) -> pd.DataFrame:
-    """Sample whole question groups (all 4 captures) per (bench, subset) stratum."""
+def make_subset(groups_per_stratum: dict, seed: int = 0, exclude: set | None = None) -> pd.DataFrame:
     idx = load_index()
     complete = idx.groupby("group")["capture"].nunique().loc[lambda s: s == 4].index
     idx = idx[idx["group"].isin(complete)]
+    if exclude:
+        idx = idx[~idx["group"].isin(exclude)]
     picked = []
     for stratum, n in groups_per_stratum.items():
         bench, subset = stratum.split("/")
@@ -54,7 +49,6 @@ def image_path(index: str) -> Path:
 
 
 def extract_images(rows: pd.DataFrame) -> None:
-    """Write the original image bytes for `rows` to data/images/<index>.<ext> (idempotent)."""
     IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     todo = rows[~rows["index"].map(lambda i: image_path(i).exists())]
     for shard, part in todo.groupby("shard"):
@@ -67,10 +61,7 @@ def extract_images(rows: pd.DataFrame) -> None:
                     _write_image(i, img["bytes"])
 
 
-# --- clean source images -------------------------------------------------------
-# Verified mapping (question text and answer match 100%):
-#   ChartQA qid  = row in HuggingFaceM4/ChartQA test parquet (human rows 0-1249, then augmented)
-#   TableVQA qid = row in terryoo/TableVQA-Bench <subset> parquet + per-subset offset
+# clean sources: ChartQA qid = test parquet row (human 0-1249, then augmented); TableVQA qid = subset row + offset
 CLEAN_DIR = ROOT / "data" / "clean"
 TABLE_OFFSET = {"fintabnetqa": 0, "vtabfact": 250, "vwtq_syn": 500, "vwtq": 750}
 

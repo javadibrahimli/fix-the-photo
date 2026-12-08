@@ -1,0 +1,13 @@
+{
+  "_comment": "Development subset for tuning the corrections: 100 question groups (400 photos) that share no question with the main evaluation subset. Tune here; run the main subset only with frozen code.",
+  "seed": 1,
+  "exclude_subsets": ["main"],
+  "groups_per_stratum": {
+    "ChartQA/test_human": 30,
+    "ChartQA/test_augmented": 30,
+    "TableVQA/fintabnetqa": 10,
+    "TableVQA/vtabfact": 10,
+    "TableVQA/vwtq": 10,
+    "TableVQA/vwtq_syn": 10
+  }
+}

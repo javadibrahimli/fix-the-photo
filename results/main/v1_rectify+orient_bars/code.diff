@@ -1,0 +1,264 @@
+diff --git a/bbl/preprocess/scan.py b/bbl/preprocess/scan.py
+index 1fd6898..df51c6a 100644
+--- a/bbl/preprocess/scan.py
++++ b/bbl/preprocess/scan.py
+@@ -654,22 +654,136 @@ def text_direction(im: np.ndarray) -> dict[str, Any]:
+     )
+ 
+ 
+-def classical_orientation(im: np.ndarray) -> dict[str, Any]:
+-    """Quarter-turn needed to make text upright, from glyph geometry only (no OCR).
++PUNCT_MIN_VOTES = 3
++PUNCT_MIN_AGREEMENT = 0.8
++PUNCT_AXIS_WEIGHT = 5.0
+ 
+-    text_direction is measured as the image stands and after a 90 degree turn.
+-    Characters only group into lines along the true text axis, so the axis with
+-    more evidence (characters on shared lines x |score|) is taken; the sign of its
+-    score then picks between that turn and the opposite one. Weak evidence leaves
+-    the image unrotated.
+-    """
+-    as_is = text_direction(im)
+-    turned = text_direction(quarter_turn(im, 90)[0])
+-    evidence = [d["used"] * abs(d["score"]) for d in (as_is, turned)]
++
++def punctuation_votes(im: np.ndarray) -> dict[str, int]:
++    scale = DIRECTION_SIDE / max(im.shape[:2])
++    interpolation = cv2.INTER_CUBIC if scale > 1 else cv2.INTER_AREA
++    work = cv2.resize(im, None, fx=scale, fy=scale, interpolation=interpolation)
++    gray = cv2.cvtColor(work, cv2.COLOR_BGR2GRAY) if work.ndim == 3 else work
++    binary, _ = sauvola(gray, 41, 0.15)
++    ink = (binary == 0).astype(np.uint8) * 255
++    d = min(gray.shape)
++    long = max(35, d // 12)
++    rules = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((1, long), np.uint8))
++    rules |= cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((long, 1), np.uint8))
++    ink[rules > 0] = 0
++    stats = cv2.connectedComponentsWithStats(ink, 8)[2][1:]
++    out = dict(up=0, down=0)
++    x0, y0, w, h = (stats[:, k].astype(float) for k in range(4))
++    area = stats[:, 4].astype(float)
++    x1, y1 = x0 + w, y0 + h
++    charlike = (
++        (h >= 4) & (w >= 2) & (h <= 0.075 * d) & (w <= 0.075 * d)
++        & (w / h.clip(1) > 0.15) & (w / h.clip(1) < 6) & (area >= 6)
++    )
++    if charlike.sum() < 10:
++        return out
++    unit = float(np.median(h[charlike]))
++    glyph = charlike & (h >= 0.6 * unit)
++    mark = (
++        (h >= 0.12 * unit) & (h < 0.5 * unit) & (w < 0.7 * unit)
++        & (w <= 2.0 * h) & (h <= 2.5 * w) & (area >= 3)
++    )
++    gi, mi = np.flatnonzero(glyph), np.flatnonzero(mark)
++    if len(mi) == 0 or len(gi) < 2:
++        return out
++    gx0, gx1, gy0, gy1, gh = x0[gi], x1[gi], y0[gi], y1[gi], h[gi]
++    mx0, mx1, my0, my1 = x0[mi], x1[mi], y0[mi], y1[mi]
++    mcy = (my0 + my1) / 2
++    partner = (glyph | mark) & (w < 1.5 * unit)
++    x_overlap = (x0[None, :] < mx1[:, None]) & (x1[None, :] > mx0[:, None])
++    gap = np.maximum(y0[None, :] - my1[:, None], my0[:, None] - y1[None, :])
++    stacked = x_overlap & partner[None, :] & (gap < 0.8 * unit)
++    stacked[np.arange(len(mi)), mi] = False
++    spans = (mcy[:, None] > gy0[None, :] - 0.35 * gh[None, :]) & (
++        mcy[:, None] < gy1[None, :] + 0.35 * gh[None, :]
++    )
++    left_gap = mx0[:, None] - gx1[None, :]
++    right_gap = gx0[None, :] - mx1[:, None]
++    left_ok = spans & (left_gap > -0.15 * unit) & (left_gap < unit)
++    right_ok = spans & (right_gap > -0.15 * unit) & (right_gap < unit)
++    left = np.where(left_ok, left_gap, np.inf).argmin(axis=1)
++    right = np.where(right_ok, right_gap, np.inf).argmin(axis=1)
++    valid = left_ok.any(axis=1) & right_ok.any(axis=1) & ~stacked.any(axis=1)
++    lt, lb, rt, rb = gy0[left], gy1[left], gy0[right], gy1[right]
++    valid &= np.minimum(lb, rb) - np.maximum(lt, rt) > 0.5 * np.minimum(lb - lt, rb - rt)
++    top, bottom = (lt + rt) / 2, (lb + rb) / 2
++    position = (mcy - top) / np.maximum(bottom - top, 1)
++    out["up"] = int((valid & (position > 0.65)).sum())
++    out["down"] = int((valid & (position < 0.35)).sum())
++    return out
++
++
++def punctuation_decides(votes: dict[str, int]) -> bool:
++    n = votes["up"] + votes["down"]
++    return n >= PUNCT_MIN_VOTES and abs(votes["up"] - votes["down"]) >= PUNCT_MIN_AGREEMENT * n
++
++
++BAR_MIN_COUNT = 3
++BAR_MIN_SCORE = 0.5
++BAR_MIN_SPREAD = 0.1
++
++
++def bar_direction(im: np.ndarray) -> dict[str, Any]:
++    scale = 1000 / max(im.shape[:2])
++    interpolation = cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
++    work = cv2.resize(im, None, fx=scale, fy=scale, interpolation=interpolation)
++    hsv = cv2.cvtColor(work, cv2.COLOR_BGR2HSV)
++    mask = ((hsv[..., 1] > 60) & (hsv[..., 2] > 40)).astype(np.uint8)
++    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
++    stats = cv2.connectedComponentsWithStats(mask, 8)[2][1:]
++    h_img, w_img = mask.shape
++    x, y, w, h, area = (stats[:, k].astype(float) for k in range(5))
++    keep = (
++        (area > 0.0004 * h_img * w_img)
++        & (area / np.maximum(w * h, 1) > 0.7)
++        & (w < 0.9 * w_img)
++        & (h < 0.9 * h_img)
++    )
++    x, y, w, h = x[keep], y[keep], w[keep], h[keep]
++    out = dict(bars=int(len(x)), score=0.0, spread=0.0, accepted=False)
++    if len(x) < BAR_MIN_COUNT:
++        return out
++
++    def mad(v):
++        return float(np.median(np.abs(v - np.median(v))))
++
++    if w.std() / w.mean() <= h.std() / h.mean():
++        anchored, free, length = mad(y + h), mad(y), float(np.median(h))
++    else:
++        anchored, free, length = mad(x), mad(x + w), float(np.median(w))
++    score = (free - anchored) / max(free + anchored, 1e-6)
++    spread = max(free, anchored) / max(length, 1.0)
++    accepted = abs(score) >= BAR_MIN_SCORE and spread >= BAR_MIN_SPREAD
++    return dict(out, score=round(float(score), 3), spread=round(float(spread), 3), accepted=accepted)
++
++
++def classical_orientation(im: np.ndarray) -> dict[str, Any]:
++    turned_im = quarter_turn(im, 90)[0]
++    as_is, turned = text_direction(im), text_direction(turned_im)
++    p_as_is, p_turned = punctuation_votes(im), punctuation_votes(turned_im)
++    evidence = [
++        d["used"] * abs(d["score"]) + PUNCT_AXIS_WEIGHT * abs(p["up"] - p["down"])
++        for d, p in ((as_is, p_as_is), (turned, p_turned))
++    ]
+     vertical = evidence[1] > evidence[0]
+-    base, direction = (90, turned) if vertical else (0, as_is)
+-    resolved = bool(direction["accepted"])
+-    clockwise = (base if direction["score"] > 0 else (base + 180) % 360) if resolved else 0
++    base, direction, punct = (90, turned, p_turned) if vertical else (0, as_is, p_as_is)
++    if direction["accepted"]:
++        cue, upright = "glyphs", direction["score"] > 0
++    elif punctuation_decides(punct):
++        cue, upright = "punctuation", punct["up"] > punct["down"]
++    else:
++        bars = bar_direction(turned_im if vertical else im)
++        if bars["accepted"]:
++            cue, upright = "bars", bars["score"] > 0
++        else:
++            cue, upright = None, True
++    resolved = cue is not None
++    clockwise = (base if upright else (base + 180) % 360) if resolved else 0
+     if resolved:
+         reason = "upright" if clockwise == 0 else f"rotate_{clockwise}"
+     else:
+@@ -678,8 +792,11 @@ def classical_orientation(im: np.ndarray) -> dict[str, Any]:
+         clockwise=clockwise,
+         resolved=resolved,
+         reason=reason,
++        cue=cue,
+         vertical_axis=bool(vertical),
+         direction_score=round(direction["score"], 3),
++        punctuation=[punct["up"], punct["down"]],
++        bars=bars["score"] if cue == "bars" else None,
+         axis_evidence=[round(e, 1) for e in evidence],
+         direction=direction,
+     )
+@@ -1457,16 +1574,12 @@ def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad
+ 
+ 
+ def orient_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
+-    """Classical reading-orientation correction (quarter turns only), no OCR.
+-
+-    The text axis comes from axis_orientation and the up/down direction from
+-    text_direction; when the evidence is weak the image is returned unchanged.
+-    """
+     image = _as_rgb(image)
+     result = classical_orientation(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+     if info is not None:
+         info["orientation"] = {
+-            k: result[k] for k in ("clockwise", "reason", "vertical_axis", "direction_score")
++            k: result[k]
++            for k in ("clockwise", "reason", "cue", "vertical_axis", "direction_score", "punctuation", "bars")
+         }
+     if not result["clockwise"]:
+         if info is not None:
+diff --git a/scripts/run_eval.py b/scripts/run_eval.py
+index 703c052..fedd109 100644
+--- a/scripts/run_eval.py
++++ b/scripts/run_eval.py
+@@ -45,6 +45,7 @@ def main():
+     ap.add_argument("--stop-at", default=None,
+                     help="HH:MM local time; stop cleanly after the current image (resume later)")
+     ap.add_argument("--tag", default="", help="suffix for the output directory")
++    ap.add_argument("--image-dir", default=None, help="read <index>.png from here when present")
+     args = ap.parse_args()
+ 
+     rows = pd.read_csv(SUBSET_DIR / f"{args.subset}.csv", dtype={"answer": str, "qid": str})
+@@ -83,6 +84,8 @@ def main():
+                     print(f"stop time {args.stop_at} reached after {k - 1} images; rerun to resume")
+                     return
+                 src = clean_image_path(r.group) if args.source == "clean" else image_path(r.index)
++                if args.image_dir and (Path(args.image_dir) / f"{r.index}.png").exists():
++                    src = Path(args.image_dir) / f"{r.index}.png"
+                 img = Image.open(src).convert("RGB")
+                 info = {}
+                 if args.pipeline != "raw":
+diff --git a/tests/test_scan.py b/tests/test_scan.py
+index d6ab674..da59bb4 100644
+--- a/tests/test_scan.py
++++ b/tests/test_scan.py
+@@ -286,6 +286,52 @@ def test_direction_score_flips_with_a_half_turn():
+     assert up > 0.2 and abs(up + down) < 0.05
+ 
+ 
++def decimal_table():
++    table = np.full((520, 760, 3), 250, np.uint8)
++    rng = np.random.default_rng(0)
++    for y in range(60, 500, 44):
++        row = "   ".join(f"{v:.2f}" for v in rng.uniform(0, 900, 4))
++        cv2.putText(table, row, (30, y), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (20, 20, 20), 2, cv2.LINE_AA)
++    return table
++
++
++def test_punctuation_votes_flip_with_a_half_turn():
++    table = decimal_table()
++    up = scan.punctuation_votes(table)
++    down = scan.punctuation_votes(scan.quarter_turn(table, 180)[0])
++    assert up["up"] >= 20 and up["down"] == 0
++    assert down == {"up": up["down"], "down": up["up"]}
++
++
++@pytest.mark.parametrize("turn", [0, 90, 180, 270])
++def test_punctuation_decides_when_glyphs_abstain(turn, monkeypatch):
++    weak = dict(used=0, score=0.0, accepted=False, reason="weak_direction_evidence")
++    monkeypatch.setattr(scan, "text_direction", lambda im: weak)
++    result = scan.classical_orientation(scan.quarter_turn(decimal_table(), turn)[0])
++    assert result["cue"] == "punctuation"
++    assert (result["clockwise"] + turn) % 360 == 0
++
++
++def bar_chart():
++    chart = np.full((500, 700, 3), 250, np.uint8)
++    for k, height in enumerate([120, 260, 190, 340, 80, 300]):
++        cv2.rectangle(chart, (60 + k * 100, 440 - height), (120 + k * 100, 440), (200, 120, 30), -1)
++    return chart
++
++
++def test_bar_direction_flips_with_a_half_turn():
++    up = scan.bar_direction(bar_chart())
++    down = scan.bar_direction(scan.quarter_turn(bar_chart(), 180)[0])
++    assert up["accepted"] and up["score"] > 0.5 and up["bars"] == 6
++    assert down["accepted"] and down["score"] < -0.5
++
++
++def test_bars_decide_when_text_is_missing():
++    result = scan.classical_orientation(scan.quarter_turn(bar_chart(), 180)[0])
++    assert result["cue"] == "bars" and result["clockwise"] == 180
++    assert scan.classical_orientation(bar_chart())["clockwise"] == 0
++
++
+ def test_corrections_chain_in_order(photo):
+     image, _ = photo
+     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)

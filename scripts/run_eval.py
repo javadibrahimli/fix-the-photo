@@ -1,21 +1,12 @@
-"""Run the frozen VLM on a subset with a given preprocessing pipeline, then score it.
-
-    python scripts/run_eval.py --subset main --pipeline identity
-    python scripts/run_eval.py --subset main --pipeline raw --limit 40   # smoke test
-
-"raw" feeds the decoded photo straight to the model (no numpy round trip);
-"identity" goes through the preprocessing path and must give identical answers.
---source clean evaluates the original (scanned / born-digital) image once per
-question instead of the 4 photos: the clean upper bound.
-Predictions are appended to results/<subset>/<pipeline>/predictions.jsonl, so an
-interrupted run resumes where it stopped.
-"""
 import argparse
 import json
 import sys
 import time
 from pathlib import Path
 
+# On Windows torch must be loaded before pandas: once pyarrow's DLLs are loaded,
+# torch's c10.dll fails to initialise (OSError WinError 1114).
+import torch  # noqa: I001
 import numpy as np
 import pandas as pd
 from PIL import Image
@@ -39,6 +30,7 @@ def main():
     ap.add_argument("--stop-at", default=None,
                     help="HH:MM local time; stop cleanly after the current image (resume later)")
     ap.add_argument("--tag", default="", help="suffix for the output directory")
+    ap.add_argument("--image-dir", default=None, help="read <index>.png from here when present")
     args = ap.parse_args()
 
     rows = pd.read_csv(SUBSET_DIR / f"{args.subset}.csv", dtype={"answer": str, "qid": str})
@@ -55,8 +47,15 @@ def main():
         done = {json.loads(l)["index"] for l in pred_file.read_text(encoding="utf8").splitlines() if l}
     todo = rows[~rows["index"].isin(done)]
     print(f"{len(rows)} rows, {len(done)} done, {len(todo)} to run -> {out_dir}")
+    steps = args.pipeline.split("+")
+    oracle = None
+    if "oracle_orient" in steps:
+        if steps[0] != "oracle_orient" or args.source != "wild":
+            raise SystemExit("oracle_orient must be the first step and needs --source wild")
+        match = pd.read_csv(ROOT / "results" / args.subset / "clean_match.csv")
+        oracle = {i: int(r) for i, r, v in zip(match["index"], match["rotation_cw"], match["valid"]) if v}
+        steps = steps[1:]
     if len(todo):
-        import torch  # the GPU stack is only needed when there is something to run
         from bbl import vlm
         if args.max_pixels is None:
             args.max_pixels = vlm.PROJECT_MAX_PIXELS
@@ -70,10 +69,20 @@ def main():
                     print(f"stop time {args.stop_at} reached after {k - 1} images; rerun to resume")
                     return
                 src = clean_image_path(r.group) if args.source == "clean" else image_path(r.index)
+                if args.image_dir and (Path(args.image_dir) / f"{r.index}.png").exists():
+                    src = Path(args.image_dir) / f"{r.index}.png"
                 img = Image.open(src).convert("RGB")
                 info = {}
                 if args.pipeline != "raw":
-                    arr, info = apply_pipeline(np.asarray(img), args.pipeline)
+                    arr = np.asarray(img)
+                    if oracle is not None:
+                        turn = oracle.get(r.index)
+                        info["oracle_orient"] = {"clockwise": turn} if turn is not None else {"skipped": "not_registered"}
+                        if turn:
+                            arr = np.rot90(arr, -(turn // 90)).copy()
+                    if steps:
+                        arr, more = apply_pipeline(arr, "+".join(steps))
+                        info.update(more)
                     img = Image.fromarray(arr)
                 torch.cuda.reset_peak_memory_stats()
                 t = time.time()

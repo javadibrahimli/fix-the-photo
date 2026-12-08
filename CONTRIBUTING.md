@@ -202,28 +202,32 @@ python scripts/compare.py  --subset main --runs identity
 
 ## Adding a correction
 
-A correction is a function from an RGB `uint8` image to an RGB `uint8` image. It lives in its own file under
-`bbl/preprocess/` and is registered by name:
+A correction is a function from an RGB `uint8` image to an RGB `uint8` image. The algorithm lives in its own
+module under `bbl/preprocess/`, and a thin wrapper registers it by name in
+[`bbl/preprocess/pipelines.py`](bbl/preprocess/pipelines.py):
 
 ```python
-# bbl/preprocess/rectify.py
-import numpy as np
-
-from . import register
-
-
-@register("rectify")
-def rectify(img: np.ndarray, info: dict) -> np.ndarray:
-    corners = find_page(img)
-    if corners is None:
-        info["skipped"] = "no page quadrilateral found"
+# bbl/preprocess/glare.py
+def remove_glare(img: np.ndarray, info: dict) -> np.ndarray:
+    mask = find_glare(img)
+    if mask is None:
+        info["skipped"] = "no glare found"
         return img
-    info["corners"] = corners.tolist()
-    return warp_to_page(img, corners)
+    info["glare_fraction"] = round(float(mask.mean()), 4)
+    return fill_glare(img, mask)
+
+
+# bbl/preprocess/pipelines.py
+@register("glare")
+def glare(image: np.ndarray, info: dict) -> np.ndarray:
+    from .glare import remove_glare
+
+    return remove_glare(image, info)
 ```
 
-Import the module at the bottom of `bbl/preprocess/__init__.py` so that it is registered. Corrections are chained
-with `+` on the command line, for example `--pipeline rectify+orient`.
+Corrections are chained with `+` on the command line, for example `--pipeline rectify+orient`. A step can read
+what earlier steps recorded through `info["_earlier"]`; `orient` uses it to know whether `rectify` found a page.
+The existing corrections are described in [docs/preprocessing.md](docs/preprocessing.md).
 
 1. **When in doubt, do nothing.** If the correction cannot act reliably, it returns the input unchanged and writes
    the reason into `info`. A wrong correction is worse than none.
@@ -231,14 +235,18 @@ with `+` on the command line, for example `--pipeline rectify+orient`.
    analysis is built on it.
 3. **Be deterministic.** The same input must always give the same output.
 4. **Test it.** Add a test in `tests/`, for example a synthetic page with known corners that must be recovered.
+5. **Keep `info` small.** It is written for every photo; a few hundred bytes, not full reports.
+6. **Tune on development data only.** Choose thresholds on `--subset dev` (no question shared with `main`) or on
+   external labelled data, never on `main`.
 
 ## Running experiments
 
 1. **Merge the code first, then run.** Numbers that go into the report must come from code that is on `main`.
    Each run records the git commit and whether the working tree had uncommitted changes in `config.json`.
    Exploratory runs on a branch are fine, but rerun them from `main` before reporting them.
-2. **Use the fixed subset.** All reported results use `--subset main`, so every run is evaluated on the same photos
-   and comparisons are paired.
+2. **Use the fixed subsets.** Ideas are tuned on `--subset dev` and checked on `--subset main`, which is never used
+   for tuning. The final system is run once on `--subset full`, the complete WildDoc ChartQA and TableVQA test data.
+   Within a subset every run uses the same photos, so comparisons are paired.
 3. **Run**, either directly or overnight through the queue:
 
    ```bash
@@ -284,6 +292,9 @@ fix the code and run it again.
   still reproduced.
 
 Code style: Python 3.10 or newer, PEP 8, type hints on public functions, and the style of the surrounding code.
+Name functions and constants after the algorithm they implement so that the code reads on its own; comments are
+short, one line where the code is not obvious, and there are no docstrings. Learned parameters are stored as
+NumPy arrays in the repository together with the script that trains them.
 
 ## What must never be committed
 
@@ -316,5 +327,4 @@ The rules for `main` are enforced with a branch protection rule (or ruleset) on 
 In **Settings > General > Pull Requests**, allow only **squash merging** and enable **Automatically delete head
 branches**.
 
-On a private repository, branch protection requires GitHub Pro, which is free for students through the GitHub
-Student Developer Pack. Until it is enabled, the same rules apply by agreement.
+These settings are active on the repository.

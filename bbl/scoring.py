@@ -1,13 +1,5 @@
-"""WildDoc scoring, ported from the official calculate_metric.py (bytedance/WildDoc).
-
-The official script uses DataFrame.append (removed in pandas 2) and a 16-process
-pool; the per-row logic below is identical and delegates to the vendored
-official helpers in wilddoc_utils.py (GPL-3.0).
-
-Besides the aggregate numbers we return per-row correctness, which the rest of
-the project needs for harm rate, McNemar tests and per-condition breakdowns.
-"""
 import ast
+import re
 import warnings
 
 import numpy as np
@@ -32,7 +24,6 @@ TABLE_SUBSETS = ["fintabnetqa", "vtabfact", "vwtq", "vwtq_syn"]
 
 
 def parse_index(index: str) -> dict:
-    """'ChartQA-test_human-3-17' -> bench, subset, capture (1-4), qid."""
     bench, subset, capture, qid = index.split("-")
     return {"bench": bench, "subset": subset, "capture": int(capture), "qid": qid,
             "doc_key": f"{bench}-{subset}-{qid}"}
@@ -76,10 +67,6 @@ def _score_table_row(index, answer, pred):
 
 
 def score_rows(df: pd.DataFrame) -> pd.DataFrame:
-    """Add a per-row `score` column (1/0 for ChartQA/TableVQA, thresholded ANLS for DocVQA).
-
-    Expects columns: index, answer, prediction.
-    """
     out = df.copy()
     out["prediction"] = out["prediction"].fillna("").astype(str)
     out["answer"] = out["answer"].astype(str)
@@ -88,9 +75,7 @@ def score_rows(df: pd.DataFrame) -> pd.DataFrame:
         bench = row.index.split("-")[0]
         line = {"index": row.index, "answer": row.answer, "prediction": row.prediction}
         if bench == "DocVQA":
-            # DocVQA answers are stored as "['a', 'A']". The official repo checks
-            # isinstance(..., list) and so never unpacks them; VLMEvalKit (which
-            # produced the paper numbers) does. We follow VLMEvalKit.
+            # answers are stored as "['a', 'A']"; unpacked as in VLMEvalKit, which produced the paper numbers
             gts = _answer_list(row.answer)
             rec = {"index": row.index, "gt": gts, "pred": row.prediction,
                    "match": [anls_compute(g, row.prediction) for g in gts]}
@@ -116,16 +101,17 @@ def score_rows(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _format_robust(index: str, answer: str, prediction: str, official: float) -> float:
-    """Official score, except that a ChartQA answer ending in '%' is also tried without it.
+THOUSANDS_SEPARATOR = re.compile(r"(?<=\d)[ ,](?=\d{3}\b)")
 
-    On photos the model often writes "62%" for a value of 62; the official metric
-    reads that as 0.62. This score separates reading errors from that format error.
-    """
-    pred = prediction.strip()
-    if official == 1 or not index.startswith("ChartQA") or not pred.endswith("%"):
+
+def _format_robust(index: str, answer: str, prediction: str, official: float) -> float:
+    if official == 1 or not index.startswith("ChartQA"):
         return official
-    return float(relaxed_correctness(pred.rstrip("%").strip(), answer))
+    pred = prediction.strip()
+    fixed = THOUSANDS_SEPARATOR.sub("", pred).rstrip("%").strip()
+    if fixed == pred:
+        return official
+    return float(relaxed_correctness(fixed, answer))
 
 
 # In the released WildDoc data the 3rd ChartQA capture is a byte-identical copy of
@@ -134,7 +120,6 @@ DUPLICATE_CAPTURES = {"ChartQA": {3}}
 
 
 def drop_duplicate_captures(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep only distinct photos: removes ChartQA capture 3."""
     bench = df["index"].str.split("-").str[0]
     capture = df["index"].str.split("-").str[2].astype(int)
     dup = pd.Series(False, index=df.index)
@@ -155,7 +140,6 @@ def _consistency(recs):
 
 
 def _distinct_consistency(df: pd.DataFrame) -> float:
-    """Share of questions answered correctly on all of their distinct photos."""
     f = df["index"].str.split("-", expand=True)
     bench = f[0].iloc[0]
     expected = 4 - len(DUPLICATE_CAPTURES.get(bench, ()))
@@ -168,16 +152,6 @@ def _distinct_consistency(df: pd.DataFrame) -> float:
 
 
 def summarize(scored: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate numbers per benchmark.
-
-    accuracy, consistency       official WildDoc metric (all 4 captures, incl. the duplicate)
-    accuracy_format_robust      as accuracy, ignoring a trailing '%' on ChartQA answers
-    n_distinct, accuracy_distinct, consistency_distinct
-                                the same on distinct photos only (ChartQA capture 3 removed)
-
-    TableVQA numbers are macro-averaged over its four subsets, as in the official
-    script. Consistency needs all captures of a question (NaN for clean runs).
-    """
     recs = scored.attrs.get("records")
     bench = scored["index"].str.split("-").str[0].to_numpy()
     subset = scored["index"].str.split("-").str[1].to_numpy()

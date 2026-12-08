@@ -66,14 +66,14 @@ ChartQA-test_augmented-4-1391,What was Idaho's highest unemployment rate in 2010
 ChartQA-test_augmented-1-1401,How much money did Brazil spend on military in the United States in 2020?,25101,ChartQA,test_augmented,1,1401,ChartQA-test_augmented-1401,25101,1.0,1.0
 ChartQA-test_augmented-2-1401,How much money did Brazil spend on military in the United States in 2020?,25101,ChartQA,test_augmented,2,1401,ChartQA-test_augmented-1401,25101,1.0,1.0
 ChartQA-test_augmented-3-1401,How much money did Brazil spend on military in the United States in 2020?,25101,ChartQA,test_augmented,3,1401,ChartQA-test_augmented-1401,25101,1.0,1.0
-ChartQA-test_augmented-4-1401,How much money did Brazil spend on military in the United States in 2020?,25101,ChartQA,test_augmented,4,1401,ChartQA-test_augmented-1401,25 101,0.0,0.0
+ChartQA-test_augmented-4-1401,How much money did Brazil spend on military in the United States in 2020?,25101,ChartQA,test_augmented,4,1401,ChartQA-test_augmented-1401,25 101,0.0,1.0
 ChartQA-test_augmented-1-1405,How many bednights did Paris have in 2019?,52.45,ChartQA,test_augmented,1,1405,ChartQA-test_augmented-1405,54.12,1.0,1.0
 ChartQA-test_augmented-2-1405,How many bednights did Paris have in 2019?,52.45,ChartQA,test_augmented,2,1405,ChartQA-test_augmented-1405,52.45,1.0,1.0
 ChartQA-test_augmented-3-1405,How many bednights did Paris have in 2019?,52.45,ChartQA,test_augmented,3,1405,ChartQA-test_augmented-1405,54.12,1.0,1.0
 ChartQA-test_augmented-4-1405,How many bednights did Paris have in 2019?,52.45,ChartQA,test_augmented,4,1405,ChartQA-test_augmented-1405,52.45,1.0,1.0
-ChartQA-test_augmented-1-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,1,1410,ChartQA-test_augmented-1410,"47,438",0.0,0.0
-ChartQA-test_augmented-2-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,2,1410,ChartQA-test_augmented-1410,"47,433",0.0,0.0
-ChartQA-test_augmented-3-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,3,1410,ChartQA-test_augmented-1410,"47,438",0.0,0.0
+ChartQA-test_augmented-1-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,1,1410,ChartQA-test_augmented-1410,"47,438",0.0,1.0
+ChartQA-test_augmented-2-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,2,1410,ChartQA-test_augmented-1410,"47,433",0.0,1.0
+ChartQA-test_augmented-3-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,3,1410,ChartQA-test_augmented-1410,"47,438",0.0,1.0
 ChartQA-test_augmented-4-1410,How many Medicare beneficiaries under the age of 65 utilized telemedicine in 2016?,47438,ChartQA,test_augmented,4,1410,ChartQA-test_augmented-1410,47438,1.0,1.0
 ChartQA-test_augmented-1-1433,What was the fair amount of paid vacation days in the UK?,28,ChartQA,test_augmented,1,1433,ChartQA-test_augmented-1433,28,1.0,1.0
 ChartQA-test_augmented-2-1433,What was the fair amount of paid vacation days in the UK?,28,ChartQA,test_augmented,2,1433,ChartQA-test_augmented-1433,24,0.0,0.0
@@ -94,7 +94,7 @@ ChartQA-test_augmented-4-1443,What was the number of unemployed men in May 2020?
 ChartQA-test_augmented-1-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,1,1447,ChartQA-test_augmented-1447,1639,0.0,0.0
 ChartQA-test_augmented-2-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,2,1447,ChartQA-test_augmented-1447,718,0.0,0.0
 ChartQA-test_augmented-3-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,3,1447,ChartQA-test_augmented-1447,1639,0.0,0.0
-ChartQA-test_augmented-4-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,4,1447,ChartQA-test_augmented-1447,"3,100",0.0,0.0
+ChartQA-test_augmented-4-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,4,1447,ChartQA-test_augmented-1447,"3,100",0.0,1.0
 ChartQA-test_augmented-1-1451,What was the unemployment rate in New Hampshire in 2020?,6.7,ChartQA,test_augmented,1,1451,ChartQA-test_augmented-1451,6.7%,0.0,1.0
 ChartQA-test_augmented-2-1451,What was the unemployment rate in New Hampshire in 2020?,6.7,ChartQA,test_augmented,2,1451,ChartQA-test_augmented-1451,7.3%,0.0,0.0
 ChartQA-test_augmented-3-1451,What was the unemployment rate in New Hampshire in 2020?,6.7,ChartQA,test_augmented,3,1451,ChartQA-test_augmented-1451,6.7%,0.0,1.0
@@ -232,7 +232,7 @@ ChartQA-test_augmented-2-1715,What was the weekly working hours in Germany in 20
 ChartQA-test_augmented-3-1715,What was the weekly working hours in Germany in 2000?,35.7,ChartQA,test_augmented,3,1715,ChartQA-test_augmented-1715,35.7,1.0,1.0
 ChartQA-test_augmented-4-1715,What was the weekly working hours in Germany in 2000?,35.7,ChartQA,test_augmented,4,1715,ChartQA-test_augmented-1715,34.25,1.0,1.0
 ChartQA-test_augmented-1-1720,How many people are projected to have dementia by 2050 in Indonesia?,3979,ChartQA,test_augmented,1,1720,ChartQA-test_augmented-1720,3979,1.0,1.0
-ChartQA-test_augmented-2-1720,How many people are projected to have dementia by 2050 in Indonesia?,3979,ChartQA,test_augmented,2,1720,ChartQA-test_augmented-1720,3 979,0.0,0.0
+ChartQA-test_augmented-2-1720,How many people are projected to have dementia by 2050 in Indonesia?,3979,ChartQA,test_augmented,2,1720,ChartQA-test_augmented-1720,3 979,0.0,1.0
 ChartQA-test_augmented-3-1720,How many people are projected to have dementia by 2050 in Indonesia?,3979,ChartQA,test_augmented,3,1720,ChartQA-test_augmented-1720,3979,1.0,1.0
 ChartQA-test_augmented-4-1720,How many people are projected to have dementia by 2050 in Indonesia?,3979,ChartQA,test_augmented,4,1720,ChartQA-test_augmented-1720,3979,1.0,1.0
 ChartQA-test_augmented-1-1721,What was the internet penetration rate among households in Denmark in 2017?,95,ChartQA,test_augmented,1,1721,ChartQA-test_augmented-1721,93,1.0,1.0
@@ -367,9 +367,9 @@ ChartQA-test_augmented-1-2009,What was the average national gross income per per
 ChartQA-test_augmented-2-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,2,2009,ChartQA-test_augmented-2009,"$47,900",0.0,0.0
 ChartQA-test_augmented-3-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,3,2009,ChartQA-test_augmented-2009,"$35,740",0.0,0.0
 ChartQA-test_augmented-4-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,4,2009,ChartQA-test_augmented-2009,31780,1.0,1.0
-ChartQA-test_augmented-1-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,1,2010,ChartQA-test_augmented-2010,"15,640",0.0,0.0
+ChartQA-test_augmented-1-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,1,2010,ChartQA-test_augmented-2010,"15,640",0.0,1.0
 ChartQA-test_augmented-2-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,2,2010,ChartQA-test_augmented-2010,"$16,900",0.0,0.0
-ChartQA-test_augmented-3-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,3,2010,ChartQA-test_augmented-2010,"15,640",0.0,0.0
+ChartQA-test_augmented-3-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,3,2010,ChartQA-test_augmented-2010,"15,640",0.0,1.0
 ChartQA-test_augmented-4-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,4,2010,ChartQA-test_augmented-2010,16230,1.0,1.0
 ChartQA-test_augmented-1-2024,How many home runs has George Brett hit?,317,ChartQA,test_augmented,1,2024,ChartQA-test_augmented-2024,317,1.0,1.0
 ChartQA-test_augmented-2-2024,How many home runs has George Brett hit?,317,ChartQA,test_augmented,2,2024,ChartQA-test_augmented-2024,317,1.0,1.0
@@ -550,7 +550,7 @@ ChartQA-test_augmented-4-2342,Which team played the most games in the UEFA compe
 ChartQA-test_augmented-1-2346,How many employees did Amphenol have in 2020?,80000,ChartQA,test_augmented,1,2346,ChartQA-test_augmented-2346,80000,1.0,1.0
 ChartQA-test_augmented-2-2346,How many employees did Amphenol have in 2020?,80000,ChartQA,test_augmented,2,2346,ChartQA-test_augmented-2346,80000,1.0,1.0
 ChartQA-test_augmented-3-2346,How many employees did Amphenol have in 2020?,80000,ChartQA,test_augmented,3,2346,ChartQA-test_augmented-2346,80000,1.0,1.0
-ChartQA-test_augmented-4-2346,How many employees did Amphenol have in 2020?,80000,ChartQA,test_augmented,4,2346,ChartQA-test_augmented-2346,"80,000",0.0,0.0
+ChartQA-test_augmented-4-2346,How many employees did Amphenol have in 2020?,80000,ChartQA,test_augmented,4,2346,ChartQA-test_augmented-2346,"80,000",0.0,1.0
 ChartQA-test_augmented-1-2347,"How much revenue did KPMG generate from Europe, the Middle East, Africa and India in 2020?",12.74,ChartQA,test_augmented,1,2347,ChartQA-test_augmented-2347,12.74,1.0,1.0
 ChartQA-test_augmented-2-2347,"How much revenue did KPMG generate from Europe, the Middle East, Africa and India in 2020?",12.74,ChartQA,test_augmented,2,2347,ChartQA-test_augmented-2347,12.74,1.0,1.0
 ChartQA-test_augmented-3-2347,"How much revenue did KPMG generate from Europe, the Middle East, Africa and India in 2020?",12.74,ChartQA,test_augmented,3,2347,ChartQA-test_augmented-2347,12.74,1.0,1.0

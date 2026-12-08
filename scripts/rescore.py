@@ -1,11 +1,3 @@
-"""Re-score finished runs from their predictions, without the GPU or the model.
-
-    python scripts/rescore.py --subset main            # every run of the subset
-    python scripts/rescore.py --subset main raw crop   # selected runs
-
-Use this after a change to bbl/scoring.py. It rewrites scored.csv and summary.csv
-and leaves predictions.jsonl and config.json untouched.
-"""
 import argparse
 import json
 import sys
