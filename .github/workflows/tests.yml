@@ -11,5 +11,5 @@ jobs:
         with:
           python-version: "3.11"
       # Scoring and preprocessing tests use CPU dependencies only.
-      - run: pip install pandas numpy scipy openpyxl pyarrow pillow opencv-python-headless pytest
+      - run: pip install pandas numpy scipy openpyxl pyarrow pillow opencv-contrib-python-headless==5.0.0.93 pytest
       - run: python -m pytest -q
