@@ -1,0 +1,400 @@
+{"index": "ChartQA-test_augmented-1-1307", "prediction": "5.99", "seconds": 1.103, "peak_gb": 16.1, "size": [720, 1280], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1307", "prediction": "5.99", "seconds": 0.529, "peak_gb": 16.14, "size": [505, 822], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1307", "prediction": "5.99", "seconds": 0.506, "peak_gb": 16.1, "size": [720, 1280], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1307", "prediction": "5.99", "seconds": 0.514, "peak_gb": 16.13, "size": [720, 745], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1383", "prediction": "1.18", "seconds": 0.858, "peak_gb": 16.97, "size": [1533, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-2-1383", "prediction": "1.18", "seconds": 0.706, "peak_gb": 16.62, "size": [1323, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-3-1383", "prediction": "1.18", "seconds": 0.829, "peak_gb": 16.97, "size": [1533, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-4-1383", "prediction": "1.18", "seconds": 0.804, "peak_gb": 16.92, "size": [1513, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-1-1422", "prediction": "Germany", "seconds": 0.665, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1422", "prediction": "Germany", "seconds": 0.664, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-1422", "prediction": "Germany", "seconds": 0.667, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1422", "prediction": "Germany", "seconds": 0.479, "peak_gb": 16.26, "size": [1440, 810], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-1-1424", "prediction": "30.22", "seconds": 0.537, "peak_gb": 16.11, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-2-1424", "prediction": "30.22", "seconds": 0.553, "peak_gb": 16.11, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-3-1424", "prediction": "30.22", "seconds": 0.537, "peak_gb": 16.11, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-4-1424", "prediction": "30.22", "seconds": 0.54, "peak_gb": 16.11, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-1-1434", "prediction": "24", "seconds": 1.152, "peak_gb": 17.87, "size": [1706, 1279], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-1434", "prediction": "24", "seconds": 1.117, "peak_gb": 17.87, "size": [1706, 1279], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-1434", "prediction": "24", "seconds": 1.115, "peak_gb": 17.87, "size": [1706, 1279], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-1434", "prediction": "24", "seconds": 0.494, "peak_gb": 16.23, "size": [1080, 1037], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-1-1455", "prediction": "3.2", "seconds": 0.623, "peak_gb": 16.49, "size": [1079, 1230], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1455", "prediction": "3.2", "seconds": 0.689, "peak_gb": 16.66, "size": [1357, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1455", "prediction": "3.2", "seconds": 0.626, "peak_gb": 16.49, "size": [1079, 1230], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1455", "prediction": "3.2", "seconds": 0.845, "peak_gb": 17.07, "size": [1606, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1536", "prediction": "17.61", "seconds": 3.411, "peak_gb": 20.07, "size": [2997, 2749], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-1536", "prediction": "17.64", "seconds": 2.17, "peak_gb": 18.1, "size": [1770, 1310], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-3-1536", "prediction": "17.61", "seconds": 3.456, "peak_gb": 20.07, "size": [2997, 2749], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-1536", "prediction": "18.07", "seconds": 0.749, "peak_gb": 16.14, "size": [607, 427], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1622", "prediction": "676.4", "seconds": 1.096, "peak_gb": 16.57, "size": [1300, 1079], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-2-1622", "prediction": "676.4", "seconds": 0.978, "peak_gb": 16.34, "size": [1079, 1120], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1622", "prediction": "676.4", "seconds": 1.116, "peak_gb": 16.57, "size": [1300, 1079], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-4-1622", "prediction": "676.4", "seconds": 1.163, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-1-1666", "prediction": "1.5", "seconds": 1.964, "peak_gb": 17.86, "size": [1706, 1279], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1666", "prediction": "126458000", "seconds": 2.116, "peak_gb": 17.86, "size": [1706, 1279], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1666", "prediction": "1.5", "seconds": 1.881, "peak_gb": 17.86, "size": [1706, 1279], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1666", "prediction": "125.76", "seconds": 0.904, "peak_gb": 16.26, "size": [1440, 810], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1709", "prediction": "10.2", "seconds": 1.876, "peak_gb": 17.87, "size": [1280, 1707], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1709", "prediction": "1.1", "seconds": 1.885, "peak_gb": 17.87, "size": [1280, 1707], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1709", "prediction": "10.2", "seconds": 1.886, "peak_gb": 17.87, "size": [1280, 1707], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1709", "prediction": "1.1", "seconds": 2.613, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1745", "prediction": "18,474.38", "seconds": 0.901, "peak_gb": 16.12, "size": [613, 791], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1745", "prediction": "2588.17", "seconds": 1.312, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1745", "prediction": "18,474.38", "seconds": 0.858, "peak_gb": 16.12, "size": [613, 791], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1745", "prediction": "18762.59", "seconds": 2.062, "peak_gb": 17.87, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1767", "prediction": "143", "seconds": 1.103, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-2-1767", "prediction": "143", "seconds": 1.222, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-1767", "prediction": "143", "seconds": 1.009, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-4-1767", "prediction": "143", "seconds": 1.104, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-1-1824", "prediction": "3.9", "seconds": 1.051, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-2-1824", "prediction": "3.9", "seconds": 1.092, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-3-1824", "prediction": "3.9", "seconds": 1.189, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-4-1824", "prediction": "3.9", "seconds": 1.117, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1846", "prediction": "14.6", "seconds": 0.718, "peak_gb": 16.13, "size": [813, 720], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-2-1846", "prediction": "14.6", "seconds": 40.584, "peak_gb": 20.19, "size": [3072, 2115], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-1846", "prediction": "14.6", "seconds": 0.684, "peak_gb": 16.13, "size": [813, 720], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-4-1846", "prediction": "14.6", "seconds": 0.762, "peak_gb": 16.12, "size": [720, 471], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1896", "prediction": "Rice", "seconds": 1.871, "peak_gb": 17.87, "size": [1279, 1706], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-1896", "prediction": "108.4", "seconds": 1.937, "peak_gb": 17.87, "size": [1706, 1279], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-1896", "prediction": "Rice", "seconds": 2.096, "peak_gb": 17.87, "size": [1279, 1706], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-1896", "prediction": "118.6", "seconds": 0.821, "peak_gb": 16.26, "size": [1440, 810], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-1990", "prediction": "189.2", "seconds": 1.233, "peak_gb": 16.93, "size": [1494, 1120], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-2-1990", "prediction": "189.2", "seconds": 1.17, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-3-1990", "prediction": "189.2", "seconds": 1.274, "peak_gb": 16.93, "size": [1494, 1120], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-4-1990", "prediction": "189.2", "seconds": 1.226, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-1-2001", "prediction": "Conservative", "seconds": 1.39, "peak_gb": 17.05, "size": [1608, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-2001", "prediction": "Conservative", "seconds": 1.223, "peak_gb": 16.86, "size": [1471, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-3-2001", "prediction": "Conservative", "seconds": 1.256, "peak_gb": 17.05, "size": [1608, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-2001", "prediction": "Conservative", "seconds": 0.822, "peak_gb": 16.4, "size": [1190, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2065", "prediction": "2.5%", "seconds": 1.951, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-2-2065", "prediction": "2.1%", "seconds": 1.94, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-2065", "prediction": "2.5%", "seconds": 1.897, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-4-2065", "prediction": "1.51", "seconds": 1.992, "peak_gb": 17.86, "size": [1702, 1276], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-1-2086", "prediction": "8.1", "seconds": 1.277, "peak_gb": 16.93, "size": [1280, 1280], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-2-2086", "prediction": "7%", "seconds": 1.198, "peak_gb": 16.93, "size": [1280, 1280], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-2086", "prediction": "8.1", "seconds": 1.238, "peak_gb": 16.93, "size": [1280, 1280], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-4-2086", "prediction": "8.1", "seconds": 1.914, "peak_gb": 17.86, "size": [1702, 1276], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2167", "prediction": "1.88", "seconds": 1.938, "peak_gb": 17.86, "size": [1280, 1707], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-2167", "prediction": "2.5%", "seconds": 1.92, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-2167", "prediction": "1.88", "seconds": 2.001, "peak_gb": 17.86, "size": [1280, 1707], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-2167", "prediction": "1.88", "seconds": 2.573, "peak_gb": 18.7, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2216", "prediction": "17858", "seconds": 1.163, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-2-2216", "prediction": "17858", "seconds": 1.149, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-3-2216", "prediction": "17858", "seconds": 1.14, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-4-2216", "prediction": "17858", "seconds": 1.204, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2234", "prediction": "108.9", "seconds": 1.238, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-2-2234", "prediction": "108.9", "seconds": 1.117, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-2234", "prediction": "108.9", "seconds": 1.157, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-4-2234", "prediction": "108.9", "seconds": 1.183, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2244", "prediction": "1615.6", "seconds": 1.322, "peak_gb": 16.92, "size": [1515, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-2-2244", "prediction": "1615.6", "seconds": 1.479, "peak_gb": 17.15, "size": [1654, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-3-2244", "prediction": "1615.6", "seconds": 1.296, "peak_gb": 16.92, "size": [1515, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-4-2244", "prediction": "1615.6", "seconds": 1.3, "peak_gb": 16.87, "size": [1486, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2258", "prediction": "176.19", "seconds": 3.525, "peak_gb": 20.05, "size": [2346, 3892], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-2258", "prediction": "176.19", "seconds": 3.497, "peak_gb": 20.06, "size": [2857, 3171], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-3-2258", "prediction": "176.19", "seconds": 3.408, "peak_gb": 20.05, "size": [2346, 3892], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-2258", "prediction": "176.19", "seconds": 0.768, "peak_gb": 16.12, "size": [683, 857], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2364", "prediction": "80.1%", "seconds": 38.586, "peak_gb": 20.08, "size": [2941, 2956], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-2-2364", "prediction": "80.1%", "seconds": 3.424, "peak_gb": 20.03, "size": [2692, 1841], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-2364", "prediction": "80.1%", "seconds": 39.151, "peak_gb": 20.08, "size": [2941, 2956], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-4-2364", "prediction": "80.1%", "seconds": 0.75, "peak_gb": 16.1, "size": [720, 502], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2380", "prediction": "9.47", "seconds": 1.242, "peak_gb": 16.93, "size": [1280, 1280], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-2-2380", "prediction": "9.47", "seconds": 1.379, "peak_gb": 16.93, "size": [1280, 1280], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-2380", "prediction": "9.47", "seconds": 1.284, "peak_gb": 16.93, "size": [1280, 1280], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_augmented-4-2380", "prediction": "9.47", "seconds": 1.875, "peak_gb": 17.87, "size": [1702, 1276], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2438", "prediction": "659", "seconds": 1.006, "peak_gb": 16.61, "size": [1080, 1311], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-2438", "prediction": "659", "seconds": 1.303, "peak_gb": 17.05, "size": [1080, 1583], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-2438", "prediction": "659", "seconds": 1.062, "peak_gb": 16.61, "size": [1080, 1311], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-2438", "prediction": "659", "seconds": 0.927, "peak_gb": 16.34, "size": [1080, 1111], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2439", "prediction": "Mexico", "seconds": 0.944, "peak_gb": 16.61, "size": [1080, 1311], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-2439", "prediction": "Mexico", "seconds": 1.345, "peak_gb": 17.05, "size": [1080, 1583], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_augmented-3-2439", "prediction": "Mexico", "seconds": 0.971, "peak_gb": 16.61, "size": [1080, 1311], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-2439", "prediction": "Mexico", "seconds": 0.786, "peak_gb": 16.34, "size": [1080, 1111], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2465", "prediction": "28.7", "seconds": 40.896, "peak_gb": 20.21, "size": [2742, 1889], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-2-2465", "prediction": "28.7", "seconds": 3.375, "peak_gb": 20.06, "size": [2812, 2460], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_augmented-3-2465", "prediction": "28.7", "seconds": 39.712, "peak_gb": 20.21, "size": [2742, 1889], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_augmented-4-2465", "prediction": "28.7", "seconds": 0.711, "peak_gb": 16.13, "size": [1077, 718], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-1-2494", "prediction": "197.1", "seconds": 2.54, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-2-2494", "prediction": "159.3", "seconds": 2.57, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-3-2494", "prediction": "197.1", "seconds": 2.748, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_augmented-4-2494", "prediction": "197.1", "seconds": 1.276, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-1013", "prediction": "2013", "seconds": 1.307, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-2-1013", "prediction": "2015", "seconds": 1.519, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-1013", "prediction": "2013", "seconds": 1.209, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-4-1013", "prediction": "2014", "seconds": 1.757, "peak_gb": 17.68, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-1018", "prediction": "It's natural, I understand that homosexual want to find love.", "seconds": 1.306, "peak_gb": 16.29, "size": [1095, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-2-1018", "prediction": "Women", "seconds": 1.181, "peak_gb": 16.92, "size": [1494, 1120], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-1018", "prediction": "It's natural, I understand that homosexual want to find love.", "seconds": 1.195, "peak_gb": 16.29, "size": [1095, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-4-1018", "prediction": "Women", "seconds": 0.728, "peak_gb": 16.26, "size": [1440, 810], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-1097", "prediction": "Eastern Europe", "seconds": 2.527, "peak_gb": 18.7, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-2-1097", "prediction": "Eastern Europe", "seconds": 2.586, "peak_gb": 18.7, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-1097", "prediction": "Eastern Europe", "seconds": 2.553, "peak_gb": 18.7, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-4-1097", "prediction": "Eastern Europe", "seconds": 1.079, "peak_gb": 16.78, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-1111", "prediction": "1.9", "seconds": 1.185, "peak_gb": 16.93, "size": [1492, 1120], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-2-1111", "prediction": "1.98", "seconds": 1.174, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-1111", "prediction": "1.9", "seconds": 1.221, "peak_gb": 16.93, "size": [1492, 1120], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-4-1111", "prediction": "1.98", "seconds": 1.83, "peak_gb": 17.68, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-1170", "prediction": "-24.31%", "seconds": 1.424, "peak_gb": 16.96, "size": [1551, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-1170", "prediction": "-28.41%", "seconds": 1.571, "peak_gb": 17.0, "size": [1578, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-1170", "prediction": "-24.31%", "seconds": 1.503, "peak_gb": 16.96, "size": [1551, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-1170", "prediction": "-27.16%", "seconds": 1.305, "peak_gb": 16.69, "size": [1383, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-1182", "prediction": "31.01%", "seconds": 2.583, "peak_gb": 18.69, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-1182", "prediction": "31.01%", "seconds": 2.53, "peak_gb": 18.69, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-1182", "prediction": "31.01%", "seconds": 2.613, "peak_gb": 18.69, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-1182", "prediction": "31.01%", "seconds": 1.35, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-1210", "prediction": "6.6 - 10.5 years", "seconds": 1.415, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-2-1210", "prediction": "6.6 - 10.5 years", "seconds": 1.275, "peak_gb": 16.37, "size": [1079, 1159], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-1210", "prediction": "6.6 - 10.5 years", "seconds": 1.543, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-4-1210", "prediction": "6.0 - 10.5 years", "seconds": 1.775, "peak_gb": 17.15, "size": [1640, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-133", "prediction": "0.32", "seconds": 1.126, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-133", "prediction": "0.32", "seconds": 1.039, "peak_gb": 16.65, "size": [1079, 1350], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-133", "prediction": "0.32", "seconds": 1.101, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-133", "prediction": "0.24", "seconds": 1.201, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-175", "prediction": "No", "seconds": 1.132, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-175", "prediction": "Yes", "seconds": 1.026, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-175", "prediction": "No", "seconds": 1.109, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-175", "prediction": "Yes", "seconds": 1.094, "peak_gb": 16.77, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-1-185", "prediction": "3.9", "seconds": 3.754, "peak_gb": 20.04, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-185", "prediction": "3.9", "seconds": 3.463, "peak_gb": 20.04, "size": [4032, 3024], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-3-185", "prediction": "3.9", "seconds": 3.854, "peak_gb": 20.04, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-185", "prediction": "3.9", "seconds": 1.997, "peak_gb": 17.68, "size": [1080, 1920], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-1-205", "prediction": "Yes", "seconds": 1.933, "peak_gb": 17.69, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-205", "prediction": "Yes", "seconds": 0.81, "peak_gb": 16.34, "size": [1280, 960], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-205", "prediction": "Yes", "seconds": 1.793, "peak_gb": 17.69, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-205", "prediction": "Yes", "seconds": 1.69, "peak_gb": 17.69, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-1-228", "prediction": "Lithuania", "seconds": 1.956, "peak_gb": 17.85, "size": [1706, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-228", "prediction": "Lithuania", "seconds": 1.455, "peak_gb": 17.24, "size": [1703, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-228", "prediction": "Lithuania", "seconds": 1.917, "peak_gb": 17.85, "size": [1706, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-228", "prediction": "Lithuania", "seconds": 1.773, "peak_gb": 17.67, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-256", "prediction": "Belarus", "seconds": 3.641, "peak_gb": 20.04, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-256", "prediction": "Belarus", "seconds": 3.483, "peak_gb": 20.07, "size": [3128, 3024], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-3-256", "prediction": "Belarus", "seconds": 3.345, "peak_gb": 20.04, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-256", "prediction": "Belarus", "seconds": 3.346, "peak_gb": 20.04, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-266", "prediction": "4", "seconds": 0.741, "peak_gb": 16.23, "size": [1234, 933], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-266", "prediction": "4", "seconds": 0.688, "peak_gb": 16.15, "size": [1238, 876], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-266", "prediction": "4", "seconds": 0.767, "peak_gb": 16.23, "size": [1234, 933], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-266", "prediction": "4", "seconds": 3.476, "peak_gb": 20.04, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-442", "prediction": "Blue", "seconds": 0.646, "peak_gb": 16.12, "size": [649, 813], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-2-442", "prediction": "Blue", "seconds": 3.39, "peak_gb": 20.06, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-3-442", "prediction": "Blue", "seconds": 0.645, "peak_gb": 16.12, "size": [649, 813], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-4-442", "prediction": "Blue", "seconds": 3.296, "peak_gb": 20.06, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-48", "prediction": "83%", "seconds": 1.33, "peak_gb": 16.92, "size": [1079, 1517], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-2-48", "prediction": "83%", "seconds": 1.074, "peak_gb": 16.49, "size": [1079, 1239], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-48", "prediction": "83%", "seconds": 1.43, "peak_gb": 16.92, "size": [1079, 1517], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-4-48", "prediction": "83%", "seconds": 1.26, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-499", "prediction": "0.75", "seconds": 1.23, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-499", "prediction": "0.75", "seconds": 1.159, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-3-499", "prediction": "0.75", "seconds": 1.072, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-499", "prediction": "0.75", "seconds": 1.738, "peak_gb": 17.68, "size": [1080, 1920], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-501", "prediction": "64", "seconds": 1.325, "peak_gb": 16.93, "size": [1492, 1120], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-501", "prediction": "64", "seconds": 0.664, "peak_gb": 16.11, "size": [1128, 718], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-501", "prediction": "64", "seconds": 0.977, "peak_gb": 16.93, "size": [1492, 1120], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-501", "prediction": "64", "seconds": 1.794, "peak_gb": 17.68, "size": [1080, 1920], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-1-56", "prediction": "Republican", "seconds": 1.196, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-56", "prediction": "Republican", "seconds": 1.029, "peak_gb": 16.56, "size": [1080, 1296], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-3-56", "prediction": "Republican", "seconds": 1.632, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-56", "prediction": "Republican", "seconds": 1.124, "peak_gb": 16.77, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-58", "prediction": "Libya", "seconds": 1.842, "peak_gb": 17.86, "size": [1706, 1280], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-2-58", "prediction": "Libya", "seconds": 1.146, "peak_gb": 16.87, "size": [1445, 1108], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-58", "prediction": "Libya", "seconds": 1.814, "peak_gb": 17.86, "size": [1706, 1280], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-4-58", "prediction": "Libya", "seconds": 0.651, "peak_gb": 16.1, "size": [716, 753], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-779", "prediction": "Germany vs. United States", "seconds": 2.031, "peak_gb": 17.89, "size": [1706, 1279], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-2-779", "prediction": "Germany vs. United States", "seconds": 1.314, "peak_gb": 16.79, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-3-779", "prediction": "Germany vs. United States", "seconds": 2.204, "peak_gb": 17.89, "size": [1706, 1279], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-4-779", "prediction": "Germany vs. United States", "seconds": 2.319, "peak_gb": 17.89, "size": [1706, 1279], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-780", "prediction": "22%", "seconds": 40.895, "peak_gb": 20.17, "size": [2854, 2518], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-2-780", "prediction": "22%", "seconds": 3.657, "peak_gb": 20.05, "size": [3267, 2918], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-3-780", "prediction": "22%", "seconds": 41.013, "peak_gb": 20.17, "size": [2854, 2518], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-4-780", "prediction": "22%", "seconds": 0.783, "peak_gb": 16.12, "size": [907, 718], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-1-788", "prediction": "28.49", "seconds": 2.23, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-788", "prediction": "28.49", "seconds": 1.94, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-788", "prediction": "28.49", "seconds": 2.028, "peak_gb": 17.86, "size": [1707, 1280], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-788", "prediction": "28.49", "seconds": 1.971, "peak_gb": 17.86, "size": [1702, 1276], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-831", "prediction": "9%", "seconds": 0.692, "peak_gb": 16.1, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-831", "prediction": "9%", "seconds": 0.666, "peak_gb": 16.1, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-3-831", "prediction": "9%", "seconds": 0.668, "peak_gb": 16.1, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-831", "prediction": "9", "seconds": 0.612, "peak_gb": 16.1, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-852", "prediction": "The missing data points in the chart for the age groups 25-44 are as follows:\n\n- 22 (Fracture of lower leg and ankle)\n- 55 (Fracture of ribs, sternum and thoracic spine)\n- 51 (Fracture of shoulder and upper arm)\n- 62 (Fracture of forearm)", "seconds": 5.025, "peak_gb": 17.41, "size": [1786, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-2-852", "prediction": "The missing data for the categories \"Fracture of ribs, sternum and thoracic spine\" is as follows:\n\n- 22 (15-24 age group)\n- 55 (25-44 age group)\n- 51 (65-74 age group)\n- 62 (75+ age group)", "seconds": 3.949, "peak_gb": 17.36, "size": [1751, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-3-852", "prediction": "The missing data points in the chart for the age groups 25-44 are as follows:\n\n- 22 (Fracture of lower leg and ankle)\n- 55 (Fracture of ribs, sternum and thoracic spine)\n- 51 (Fracture of shoulder and upper arm)\n- 62 (Fracture of forearm)", "seconds": 3.268, "peak_gb": 17.41, "size": [1786, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-4-852", "prediction": "The missing data for the category \"Fracture of ribs, sternum and thoracic spine\" is as follows:\n\n- 15-24 age group: 22\n- 25-44 age group: 55\n- 45-64 age group: 51\n- 65-74 age group: 62\n- 75+ age group: 62", "seconds": 4.744, "peak_gb": 18.7, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-1-880", "prediction": "0%", "seconds": 0.47, "peak_gb": 16.15, "size": [496, 865], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-2-880", "prediction": "18%", "seconds": 0.707, "peak_gb": 16.69, "size": [1080, 1368], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-3-880", "prediction": "0%", "seconds": 0.466, "peak_gb": 16.15, "size": [496, 865], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "ChartQA-test_human-4-880", "prediction": "20%", "seconds": 1.033, "peak_gb": 17.69, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-1-912", "prediction": "599", "seconds": 1.369, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-912", "prediction": "599", "seconds": 1.368, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "ChartQA-test_human-3-912", "prediction": "599", "seconds": 1.397, "peak_gb": 18.71, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-912", "prediction": "599", "seconds": 1.073, "peak_gb": 17.7, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-93", "prediction": "89", "seconds": 0.672, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-93", "prediction": "100", "seconds": 0.832, "peak_gb": 16.96, "size": [1080, 1548], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-93", "prediction": "89", "seconds": 0.675, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-93", "prediction": "99", "seconds": 0.704, "peak_gb": 16.78, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-938", "prediction": "63", "seconds": 0.792, "peak_gb": 17.0, "size": [1574, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-2-938", "prediction": "63", "seconds": 0.84, "peak_gb": 17.2, "size": [1672, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "ChartQA-test_human-3-938", "prediction": "63", "seconds": 0.793, "peak_gb": 17.0, "size": [1574, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "ChartQA-test_human-4-938", "prediction": "63", "seconds": 0.806, "peak_gb": 17.1, "size": [1633, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-1-991", "prediction": "991", "seconds": 0.857, "peak_gb": 17.15, "size": [1639, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-2-991", "prediction": "991", "seconds": 0.759, "peak_gb": 16.91, "size": [1519, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-3-991", "prediction": "991", "seconds": 0.867, "peak_gb": 17.15, "size": [1639, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "ChartQA-test_human-4-991", "prediction": "991", "seconds": 0.784, "peak_gb": 16.91, "size": [1525, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-1-119", "prediction": "26\"-32\"", "seconds": 19.494, "peak_gb": 20.34, "size": [3369, 3720], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-2-119", "prediction": "12\"-16\"", "seconds": 19.903, "peak_gb": 20.48, "size": [3507, 3198], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-3-119", "prediction": "12\"-16\"", "seconds": 18.762, "peak_gb": 20.32, "size": [3024, 4032], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-4-119", "prediction": "12\"-16\"", "seconds": 18.184, "peak_gb": 20.32, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-1-128", "prediction": "$447.7 million", "seconds": 0.608, "peak_gb": 16.23, "size": [1103, 330], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-2-128", "prediction": "$447.7 million", "seconds": 0.616, "peak_gb": 16.26, "size": [1135, 264], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-3-128", "prediction": "$447.7 million", "seconds": 0.6, "peak_gb": 16.23, "size": [277, 920], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-4-128", "prediction": "$447.7 million", "seconds": 0.598, "peak_gb": 16.21, "size": [1088, 337], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-1-214", "prediction": "273,387", "seconds": 1.082, "peak_gb": 17.54, "size": [1757, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-2-214", "prediction": "273,387", "seconds": 1.092, "peak_gb": 17.54, "size": [1757, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-3-214", "prediction": "273,387", "seconds": 1.092, "peak_gb": 17.54, "size": [1757, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-4-214", "prediction": "273,387", "seconds": 1.204, "peak_gb": 17.89, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-fintabnetqa-1-233", "prediction": "$357 million", "seconds": 1.49, "peak_gb": 18.94, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-2-233", "prediction": "$357 million", "seconds": 1.497, "peak_gb": 18.94, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-3-233", "prediction": "$357 million", "seconds": 0.699, "peak_gb": 16.64, "size": [1725, 770], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-fintabnetqa-4-233", "prediction": "$357 million", "seconds": 1.519, "peak_gb": 18.94, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-fintabnetqa-1-248", "prediction": "$212.5 million", "seconds": 20.004, "peak_gb": 20.32, "size": [3927, 2967], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-2-248", "prediction": "$15.7 million", "seconds": 46.25, "peak_gb": 20.27, "size": [3798, 3087], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-3-248", "prediction": "$15.7 million", "seconds": 48.276, "peak_gb": 20.29, "size": [3432, 2166], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-4-248", "prediction": "$15.7 million", "seconds": 50.502, "peak_gb": 20.32, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-1-33", "prediction": "$3", "seconds": 0.912, "peak_gb": 16.25, "size": [642, 555], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-2-33", "prediction": "$3", "seconds": 1.27, "peak_gb": 17.04, "size": [1478, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-3-33", "prediction": "$7", "seconds": 1.186, "peak_gb": 16.59, "size": [1208, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-4-33", "prediction": "$3", "seconds": 2.503, "peak_gb": 17.9, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-1-39", "prediction": "$4,647.5 million", "seconds": 1.747, "peak_gb": 17.16, "size": [1572, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-2-39", "prediction": "$4,647.5 million", "seconds": 2.27, "peak_gb": 17.06, "size": [1694, 971], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-3-39", "prediction": "$4,647.5", "seconds": 2.588, "peak_gb": 17.88, "size": [1920, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-4-39", "prediction": "$4,647.5 million", "seconds": 4.157, "peak_gb": 18.92, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-1-4", "prediction": "$641.8", "seconds": 3.403, "peak_gb": 18.92, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-2-4", "prediction": "$641.8", "seconds": 3.216, "peak_gb": 18.92, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-3-4", "prediction": "$2,116 million", "seconds": 3.562, "peak_gb": 18.92, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-fintabnetqa-4-4", "prediction": "$641.8", "seconds": 3.233, "peak_gb": 18.92, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-1-47", "prediction": "97,489", "seconds": 1.109, "peak_gb": 16.24, "size": [652, 329], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-2-47", "prediction": "97,489", "seconds": 1.145, "peak_gb": 16.54, "size": [1168, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-3-47", "prediction": "97,489", "seconds": 2.795, "peak_gb": 18.26, "size": [2097, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-4-47", "prediction": "97,489", "seconds": 2.55, "peak_gb": 17.89, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-fintabnetqa-1-68", "prediction": "$7.5 million", "seconds": 1.494, "peak_gb": 16.92, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-2-68", "prediction": "$61.9 million", "seconds": 1.365, "peak_gb": 16.92, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-3-68", "prediction": "$61.9 million", "seconds": 1.499, "peak_gb": 16.92, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-fintabnetqa-4-68", "prediction": "$7.5 million", "seconds": 1.349, "peak_gb": 16.92, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-1-254", "prediction": "False", "seconds": 0.733, "peak_gb": 16.16, "size": [712, 712], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-2-254", "prediction": "False", "seconds": 0.665, "peak_gb": 16.16, "size": [717, 715], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-3-254", "prediction": "False", "seconds": 0.756, "peak_gb": 16.16, "size": [715, 712], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-4-254", "prediction": "False", "seconds": 0.735, "peak_gb": 16.19, "size": [720, 667], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-1-283", "prediction": "False", "seconds": 2.505, "peak_gb": 18.12, "size": [2060, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-2-283", "prediction": "False", "seconds": 2.273, "peak_gb": 17.94, "size": [1981, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-3-283", "prediction": "False", "seconds": 2.875, "peak_gb": 18.57, "size": [2263, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-4-283", "prediction": "False", "seconds": 1.353, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-1-289", "prediction": "False", "seconds": 1.302, "peak_gb": 16.85, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-2-289", "prediction": "False", "seconds": 1.164, "peak_gb": 16.63, "size": [886, 1570], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-3-289", "prediction": "False", "seconds": 1.021, "peak_gb": 16.58, "size": [870, 1570], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-4-289", "prediction": "False", "seconds": 2.102, "peak_gb": 17.79, "size": [1080, 1920], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-1-297", "prediction": "False", "seconds": 0.814, "peak_gb": 16.17, "size": [1152, 310], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-2-297", "prediction": "False", "seconds": 0.671, "peak_gb": 16.15, "size": [1280, 360], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-3-297", "prediction": "False", "seconds": 0.723, "peak_gb": 16.17, "size": [1152, 310], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vtabfact-4-297", "prediction": "False", "seconds": 0.657, "peak_gb": 16.15, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-1-318", "prediction": "False", "seconds": 1.291, "peak_gb": 16.9, "size": [1456, 1080], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-2-318", "prediction": "False", "seconds": 0.906, "peak_gb": 16.4, "size": [1110, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vtabfact-3-318", "prediction": "False", "seconds": 1.252, "peak_gb": 16.56, "size": [1231, 1079], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vtabfact-4-318", "prediction": "False", "seconds": 2.088, "peak_gb": 17.79, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-1-369", "prediction": "True", "seconds": 0.993, "peak_gb": 16.46, "size": [1079, 1159], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-2-369", "prediction": "True", "seconds": 1.538, "peak_gb": 16.53, "size": [1080, 1191], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-3-369", "prediction": "True", "seconds": 0.928, "peak_gb": 16.42, "size": [1080, 1120], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vtabfact-4-369", "prediction": "True", "seconds": 1.115, "peak_gb": 16.61, "size": [1080, 1267], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vtabfact-1-378", "prediction": "True", "seconds": 0.702, "peak_gb": 16.15, "size": [800, 445], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-2-378", "prediction": "True", "seconds": 0.673, "peak_gb": 16.15, "size": [680, 727], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vtabfact-3-378", "prediction": "True", "seconds": 0.707, "peak_gb": 16.15, "size": [1280, 720], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vtabfact-4-378", "prediction": "True", "seconds": 1.516, "peak_gb": 16.19, "size": [720, 748], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-1-464", "prediction": "False", "seconds": 1.027, "peak_gb": 16.65, "size": [1282, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vtabfact-2-464", "prediction": "True", "seconds": 1.317, "peak_gb": 16.87, "size": [1432, 1079], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-3-464", "prediction": "False", "seconds": 1.586, "peak_gb": 17.1, "size": [1079, 1561], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vtabfact-4-464", "prediction": "False", "seconds": 2.197, "peak_gb": 17.81, "size": [1920, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-1-483", "prediction": "True", "seconds": 0.993, "peak_gb": 16.48, "size": [1182, 1079], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vtabfact-2-483", "prediction": "True", "seconds": 1.023, "peak_gb": 16.6, "size": [1080, 1261], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vtabfact-3-483", "prediction": "True", "seconds": 1.03, "peak_gb": 16.69, "size": [1312, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vtabfact-4-483", "prediction": "True", "seconds": 1.247, "peak_gb": 16.96, "size": [1474, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-1-498", "prediction": "True", "seconds": 2.499, "peak_gb": 18.03, "size": [1079, 2033], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vtabfact-2-498", "prediction": "True", "seconds": 0.701, "peak_gb": 16.26, "size": [699, 1570], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vtabfact-3-498", "prediction": "True", "seconds": 48.711, "peak_gb": 20.22, "size": [1080, 2983], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vtabfact-4-498", "prediction": "True", "seconds": 0.914, "peak_gb": 16.4, "size": [960, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-1-1040", "prediction": "Akola", "seconds": 1.32, "peak_gb": 16.88, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq-2-1040", "prediction": "Akola", "seconds": 1.217, "peak_gb": 16.75, "size": [1079, 1350], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq-3-1040", "prediction": "Akola", "seconds": 1.267, "peak_gb": 16.88, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-4-1040", "prediction": "Akola", "seconds": 0.898, "peak_gb": 16.42, "size": [960, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-1-1046", "prediction": "The Safety Dance", "seconds": 47.976, "peak_gb": 20.24, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-2-1046", "prediction": "The Safety Dance", "seconds": 50.387, "peak_gb": 20.24, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-3-1046", "prediction": "The Safety Dance", "seconds": 49.247, "peak_gb": 20.24, "size": [3024, 4032], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-4-1046", "prediction": "The Safety Dance", "seconds": 0.934, "peak_gb": 16.42, "size": [1280, 960], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vwtq-1-1102", "prediction": "Kuuga", "seconds": 1.377, "peak_gb": 16.82, "size": [1411, 1079], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vwtq-2-1102", "prediction": "Kuuga", "seconds": 1.311, "peak_gb": 16.74, "size": [1355, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-3-1102", "prediction": "Kuuga", "seconds": 1.323, "peak_gb": 16.96, "size": [1478, 1079], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-4-1102", "prediction": "Kuuga", "seconds": 1.305, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vwtq-1-1133", "prediction": "Queenstown", "seconds": 3.049, "peak_gb": 18.86, "size": [2373, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-2-1133", "prediction": "Queenstown", "seconds": 2.582, "peak_gb": 18.13, "size": [2078, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-3-1133", "prediction": "Hobart", "seconds": 1.071, "peak_gb": 16.71, "size": [1320, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-4-1133", "prediction": "Queenstown", "seconds": 1.369, "peak_gb": 16.88, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-1-1179", "prediction": "3", "seconds": 0.796, "peak_gb": 16.21, "size": [1440, 498], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-2-1179", "prediction": "3", "seconds": 0.743, "peak_gb": 16.2, "size": [1243, 451], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-3-1179", "prediction": "3", "seconds": 0.682, "peak_gb": 16.19, "size": [1440, 577], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vwtq-4-1179", "prediction": "3", "seconds": 1.296, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-1-1228", "prediction": "33", "seconds": 1.371, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-2-1228", "prediction": "33", "seconds": 1.295, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-3-1228", "prediction": "33", "seconds": 1.292, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vwtq-4-1228", "prediction": "33", "seconds": 1.467, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-1-1320", "prediction": "The Big Bully", "seconds": 1.382, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-2-1320", "prediction": "The Big Bully", "seconds": 1.434, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq-3-1320", "prediction": "The Bin Baby", "seconds": 0.797, "peak_gb": 16.18, "size": [766, 569], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq-4-1320", "prediction": "The Big Bully", "seconds": 1.128, "peak_gb": 16.42, "size": [960, 1280], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-1-1416", "prediction": "3", "seconds": 4.122, "peak_gb": 18.78, "size": [2347, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-2-1416", "prediction": "3", "seconds": 4.161, "peak_gb": 19.59, "size": [2654, 1079], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-3-1416", "prediction": "3", "seconds": 3.782, "peak_gb": 19.83, "size": [2754, 1080], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vwtq-4-1416", "prediction": "3", "seconds": 1.224, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-1-1422", "prediction": "5", "seconds": 47.995, "peak_gb": 20.23, "size": [3507, 2370], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-2-1422", "prediction": "5", "seconds": 2.411, "peak_gb": 18.01, "size": [1706, 1279], "info": {"oracle_orient": {"clockwise": 90}}}
+{"index": "TableVQA-vwtq-3-1422", "prediction": "7", "seconds": 1.309, "peak_gb": 16.93, "size": [1228, 1302], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-4-1422", "prediction": "5", "seconds": 48.261, "peak_gb": 20.25, "size": [4032, 3024], "info": {"oracle_orient": {"clockwise": 180}}}
+{"index": "TableVQA-vwtq-1-1481", "prediction": "KK 35", "seconds": 1.489, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq-2-1481", "prediction": "NGC 1569", "seconds": 1.556, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-3-1481", "prediction": "KK 35", "seconds": 1.301, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq-4-1481", "prediction": "UGCA 105", "seconds": 1.519, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq_syn-1-504", "prediction": "3", "seconds": 1.145, "peak_gb": 16.84, "size": [1080, 1407], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-504", "prediction": "3", "seconds": 1.101, "peak_gb": 16.67, "size": [1079, 1300], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-504", "prediction": "3", "seconds": 1.433, "peak_gb": 17.03, "size": [1080, 1512], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-504", "prediction": "3", "seconds": 1.27, "peak_gb": 16.8, "size": [1079, 1373], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-533", "prediction": "\"I Need You Now\"", "seconds": 48.693, "peak_gb": 20.27, "size": [1078, 3183], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-533", "prediction": "Thin Line", "seconds": 49.509, "peak_gb": 20.32, "size": [1079, 2902], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-533", "prediction": "Thin Line", "seconds": 48.38, "peak_gb": 20.26, "size": [2979, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-533", "prediction": "Thin Line", "seconds": 1.441, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-539", "prediction": "Levski Sofia", "seconds": 49.569, "peak_gb": 20.3, "size": [1582, 2204], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-539", "prediction": "Georgi Asparuhov", "seconds": 0.991, "peak_gb": 16.18, "size": [812, 608], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-539", "prediction": "Levski Sofia", "seconds": 4.245, "peak_gb": 19.96, "size": [1516, 2010], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-539", "prediction": "Georgi Asparuhov", "seconds": 49.338, "peak_gb": 20.23, "size": [4032, 3024], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-547", "prediction": "all hands", "seconds": 2.096, "peak_gb": 17.94, "size": [2160, 996], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-547", "prediction": "18", "seconds": 2.106, "peak_gb": 17.59, "size": [1828, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-547", "prediction": "18 lost", "seconds": 2.07, "peak_gb": 17.64, "size": [1080, 1860], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-547", "prediction": "18 lost", "seconds": 1.582, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-568", "prediction": "Ralph Guglielmi", "seconds": 3.367, "peak_gb": 18.85, "size": [1080, 2373], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-568", "prediction": "Fullback", "seconds": 2.969, "peak_gb": 18.85, "size": [1080, 2373], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-568", "prediction": "Fullback", "seconds": 0.766, "peak_gb": 16.2, "size": [789, 361], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-568", "prediction": "Dick Bielski||Joe Heap", "seconds": 2.809, "peak_gb": 18.85, "size": [2373, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-619", "prediction": "World Junior Championships||European Championships", "seconds": 1.698, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-619", "prediction": "World Youth Championships||European Junior Championships", "seconds": 1.131, "peak_gb": 16.21, "size": [1079, 762], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-619", "prediction": "World Youth Championships||World Junior Championships", "seconds": 1.486, "peak_gb": 16.88, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-619", "prediction": "World Youth Championships||World Junior Championships", "seconds": 1.479, "peak_gb": 16.88, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-628", "prediction": "187", "seconds": 2.166, "peak_gb": 17.94, "size": [976, 2204], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-628", "prediction": "157", "seconds": 1.578, "peak_gb": 17.15, "size": [910, 1938], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-628", "prediction": "1569", "seconds": 2.843, "peak_gb": 18.22, "size": [1954, 1170], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-628", "prediction": "16", "seconds": 47.765, "peak_gb": 20.24, "size": [4032, 3024], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-714", "prediction": "10", "seconds": 47.613, "peak_gb": 20.18, "size": [3120, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq_syn-2-714", "prediction": "10", "seconds": 1.273, "peak_gb": 16.74, "size": [1080, 1337], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-714", "prediction": "10", "seconds": 46.439, "peak_gb": 20.18, "size": [3086, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
+{"index": "TableVQA-vwtq_syn-4-714", "prediction": "10", "seconds": 1.382, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"clockwise": 0}}}
+{"index": "TableVQA-vwtq_syn-1-733", "prediction": "10", "seconds": 0.755, "peak_gb": 16.2, "size": [826, 446], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-733", "prediction": "8", "seconds": 0.77, "peak_gb": 16.18, "size": [759, 487], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-733", "prediction": "8", "seconds": 0.765, "peak_gb": 16.2, "size": [724, 602], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-733", "prediction": "8", "seconds": 1.33, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-1-748", "prediction": "33", "seconds": 1.404, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-2-748", "prediction": "33", "seconds": 1.326, "peak_gb": 16.87, "size": [1080, 1440], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-3-748", "prediction": "1989", "seconds": 1.261, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"skipped": "not_registered"}}}
+{"index": "TableVQA-vwtq_syn-4-748", "prediction": "33", "seconds": 1.495, "peak_gb": 16.87, "size": [1440, 1080], "info": {"oracle_orient": {"clockwise": 270}}}
