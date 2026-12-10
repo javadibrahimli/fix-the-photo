@@ -1,0 +1,6 @@
+{
+ "reused_from": {
+  "results/main/rectify+orient": 1845
+ },
+ "condition": "photos where the classical detector finds a page, or neither detector does, get identical model inputs; only the others are run"
+}

@@ -1,0 +1,16 @@
+target,kind,corrected_answer,found_in,evidence
+TableVQA-vtabfact-464,wrong_label,0,dev,The statement is false on the table; the gold label says true
+ChartQA-test_augmented-1-1666,wrong_photo,,dev,The photo shows a different chart than the question is about
+ChartQA-test_augmented-2-1666,wrong_photo,,dev,The photo shows a different chart than the question is about
+ChartQA-test_augmented-3-1666,wrong_photo,,dev,The photo shows a different chart than the question is about
+ChartQA-test_augmented-1390,wrong_label,Marlboro,main,Marlboro 114.7 billion against Newport 34.9 billion; gold says Newport
+ChartQA-test_augmented-1671,wrong_label,May 2019,main,Moscow 599 in May 2019 against 445 in May 2020; gold says May 2020
+ChartQA-test_augmented-1913,wrong_label,177,main,The 2000 bar is about 177; gold 207.1 is the 2019 bar
+TableVQA-vtabfact-347,wrong_label,0,main,Hale Irwin has 45 wins; 11 wins belong to Dana Quigley; gold says true
+TableVQA-vwtq-1184,wrong_label,9,main,The table lists 9 different opponents; gold says 8
+TableVQA-vwtq-1299,wrong_label,6,main,The 7 goals were scored on 6 different dates; gold says 4
+TableVQA-vwtq_syn-636,wrong_label,79|80|87|88,main,Results 87 and 88 also have consecutive encrypted numbers (48 and 47); gold lists only 79 and 80
+TableVQA-fintabnetqa-3-139,wrong_photo,,main,The photo shows a share repurchase table instead of the spending table
+TableVQA-fintabnetqa-4-63,wrong_photo,,main,The photo shows a share repurchase table instead of the net sales table
+TableVQA-fintabnetqa-4-73,wrong_photo,,main,The photo shows an intangible assets table instead of the weighted-average shares table
+TableVQA-vwtq-3-1413,wrong_photo,,main,The photo shows a table of Estonian commemorative coins instead of the publications table

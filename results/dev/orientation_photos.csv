@@ -147,9 +147,9 @@ ChartQA-test_human-1-48,ChartQA,90,0,True,90
 ChartQA-test_human-2-48,ChartQA,0,0,True,0
 ChartQA-test_human-3-48,ChartQA,90,0,True,90
 ChartQA-test_human-4-48,ChartQA,0,0,True,0
-ChartQA-test_human-1-499,ChartQA,180,0,True,180
+ChartQA-test_human-1-499,ChartQA,180,180,False,180
 ChartQA-test_human-2-499,ChartQA,180,180,True,180
-ChartQA-test_human-3-499,ChartQA,180,0,True,180
+ChartQA-test_human-3-499,ChartQA,180,180,False,180
 ChartQA-test_human-4-499,ChartQA,0,0,True,0
 ChartQA-test_human-1-501,ChartQA,0,0,True,0
 ChartQA-test_human-2-501,ChartQA,0,0,True,0
@@ -198,7 +198,7 @@ ChartQA-test_human-2-991,ChartQA,0,0,True,0
 ChartQA-test_human-3-991,ChartQA,0,0,True,0
 ChartQA-test_human-4-991,ChartQA,0,0,True,0
 TableVQA-fintabnetqa-4-119,TableVQA,0,0,True,0
-TableVQA-fintabnetqa-1-128,TableVQA,270,270,True,270
+TableVQA-fintabnetqa-1-128,TableVQA,270,270,False,270
 TableVQA-fintabnetqa-2-128,TableVQA,270,270,True,270
 TableVQA-fintabnetqa-4-128,TableVQA,0,0,False,0
 TableVQA-fintabnetqa-4-214,TableVQA,90,90,True,90
@@ -289,7 +289,7 @@ TableVQA-vwtq-3-1422,TableVQA,0,0,True,270
 TableVQA-vwtq-4-1422,TableVQA,180,180,True,180
 TableVQA-vwtq-1-1481,TableVQA,0,0,True,0
 TableVQA-vwtq-2-1481,TableVQA,270,90,False,270
-TableVQA-vwtq-3-1481,TableVQA,270,90,True,270
+TableVQA-vwtq-3-1481,TableVQA,270,90,False,270
 TableVQA-vwtq-4-1481,TableVQA,0,0,True,0
 TableVQA-vwtq_syn-1-714,TableVQA,270,0,True,270
 TableVQA-vwtq_syn-3-714,TableVQA,270,0,True,270
