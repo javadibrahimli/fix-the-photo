@@ -236,8 +236,13 @@ The existing corrections are described in [docs/preprocessing.md](docs/preproces
 3. **Be deterministic.** The same input must always give the same output.
 4. **Test it.** Add a test in `tests/`, for example a synthetic page with known corners that must be recovered.
 5. **Keep `info` small.** It is written for every photo; a few hundred bytes, not full reports.
-6. **Tune on development data only.** Choose thresholds on `--subset dev` (no question shared with `main`) or on
-   external labelled data, never on `main`.
+6. **Tune on development data only.** In phase 2 the development data are the 400 photos of `--subset dev` and the
+   2,000 photos of `--subset main`, plus external labelled data. Every change is checked on both and must not make
+   `dev` worse. Never look at any other photo of the full benchmark: the final result comes from the photos whose
+   questions were never used in development.
+7. **Keep neural components optional.** The main system is classical. A neural step may only act where a classical
+   step gives up, under its own correction name (like `rectify_ai` and `orient_ai`), and is reported next to the
+   classical result.
 
 ## Running experiments
 
@@ -282,7 +287,7 @@ fix the code and run it again.
 
 ## Tests
 
-- `python -m pytest -q` runs in a few seconds on CPU. It needs neither the GPU, the model nor the downloaded
+- `python -m pytest -q` runs on the CPU. It needs neither the GPU, the model nor the downloaded
   dataset; the scoring test uses the official WildDoc 72B output from the submodule.
 - The same tests run automatically on every push and every pull request
   ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)). A pull request with a failing check cannot be

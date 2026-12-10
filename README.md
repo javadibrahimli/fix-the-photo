@@ -18,7 +18,7 @@ Javad Ibrahimli &nbsp;&middot;&nbsp; Deniz Karhan
 <table>
 <tr>
 <td align="center">
-<b>Status: under active development.</b> The results on this page are intermediate and will change as the work continues.<br>
+<b>Status: under active development.</b> Phase 1 is complete and phase 2 is under way; the results on this page will change.<br>
 The final evaluation, on all 16,000 ChartQA and TableVQA photos of WildDoc, is still to come.
 </td>
 </tr>
@@ -36,13 +36,13 @@ A vision-language model that answers almost every question about a digital chart
 same printout. Fine-tuning a 7-billion-parameter model for every way a page can be photographed is expensive. This
 project leaves the model untouched and fixes its input instead: classical image processing finds the page, removes
 the perspective and turns the page upright before the model sees it. The preprocessing runs on an ordinary CPU and
-contains no neural network.
+contains no neural network. An optional AI backup steps in only where the classical steps give up.
 
 <div align="center">
 
-| **94.0%** | **+14.0** | **0** |
+| **94.0%** | **+10.9** | **0** |
 |:---:|:---:|:---:|
-| of 12,381 benchmark photos end up upright,<br>against 79.0% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on the<br>development photos (62.8 to 76.8, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
+| of 12,381 benchmark photos end up upright,<br>against 79.0% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on 2,000<br>held-out photos (55.9 to 66.8, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
 
 </div>
 
@@ -50,8 +50,8 @@ contains no neural network.
 
 [The problem](#the-problem) &middot; [Method](#method) &middot; [Results](#results) &middot;
 [Benchmark issues](#benchmark-issues) &middot; [What did not help](#what-did-not-help) &middot;
-[Repository](#repository) &middot; [Reproducing the results](#reproducing-the-results) &middot;
-[References](#references)
+[Future work](#future-work) &middot; [Repository](#repository) &middot;
+[Reproducing the results](#reproducing-the-results) &middot; [References](#references)
 
 ## The problem
 
@@ -114,56 +114,78 @@ synthetic text rendered in 17 fonts, the other has 18 parameters fitted on the d
 Three rules hold throughout. The model stays frozen, so every change in accuracy is caused by the image. When the
 evidence is weak, the photo is left as it is. Every comparison is paired: all variants see the same photos.
 
+**Optional AI backup.** Two neural components can be switched on where the classical steps give up, and nowhere
+else: when no page is found, a neural corner detector ([DocAligner](https://github.com/DocsaidLab/DocAligner),
+Apache-2.0) proposes the four corners; when the orientation decision is not confident, the reading direction of the
+Tesseract OCR engine decides. The main result stays fully classical (`rectify+orient`); the backup is a separate
+setup (`rectify_ai+orient_ai`) and is always reported next to it.
+
 ## Results
 
-All numbers are Qwen2.5-VL-7B accuracy in %. Thresholds and weights were chosen on the 400 development photos, on
-synthetic text and on page-corner labels outside WildDoc; the 2,000-photo held-out subset is run once with the frozen
-system, and the full benchmark (16,000 photos) once at the end. Two scores are reported. The **official** score is the WildDoc metric, unchanged. The **format-robust**
-score additionally accepts a ChartQA answer whose only error is a trailing `%` or a thousands separator (`62%`,
-`18 762.59`, `18,762.59`), which the official metric reads as a different number.
+All numbers are Qwen2.5-VL-7B accuracy in %. Two scores are reported. The **official** score is the WildDoc metric,
+unchanged. The **format-robust** score additionally accepts a ChartQA answer whose only error is a trailing `%` or a
+thousands separator (`62%`, `18 762.59`, `18,762.59`), which the official metric reads as a different number.
+
+The work proceeds in three phases, each on photos the previous phase never used:
+
+| Phase | Photos | Role |
+|:---|:---:|:---|
+| 1 | 400 development photos | Every method, threshold and weight was developed here, together with synthetic text and page-corner labels outside WildDoc |
+| 2 | 2,000 photos | Untouched until phase 1 was frozen; measured once, now the working set for the remaining problems |
+| 3 | all 16,000 photos | The frozen system, run once. Reported on the 11,600 photos whose questions were never used in development, and on all 16,000 for the comparison with the paper |
 
 ### Accuracy
 
 <div align="center">
 
-| Development photos (400) | Raw photo | First version | **Ours** | Digital image |
-|:---|:---:|:---:|:---:|:---:|
-| ChartQA, official | 58.8 | 73.3 | **75.4** | 88.3 |
-| TableVQA, official | 68.8 | 76.3 | **78.8** | 82.5 |
-| Both, official | 62.8 | 74.5 | **76.8** | 86.0 |
-| Both, format-robust | 68.3 | 80.5 | **83.0** | 87.0 |
+| Phase 1: development photos (400) | Raw photo | First version | **Ours** | Ours + AI backup | Digital image |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| ChartQA, official | 58.8 | 73.3 | **76.7** | 77.9 | 88.3 |
+| TableVQA, official | 68.8 | 76.3 | **78.8** | 79.4 | 82.5 |
+| Both, official | 62.8 | 74.5 | **77.5** | 78.5 | 86.0 |
+| Both, format-robust | 68.3 | 81.0 | **83.5** | 84.0 | 87.0 |
 
-| Held-out photos (2,000) | Raw photo | First version | **Ours** | Digital image |
-|:---|:---:|:---:|:---:|:---:|
-| ChartQA, official | 56.1 | 67.3 | **pending** | 88.3 |
-| TableVQA, official | 55.5 | 59.4 | **pending** | 77.5 |
-| Both, official | 55.9 | 64.2 | **pending** | 84.0 |
-| Both, format-robust | 62.9 | 71.6 | **pending** | 86.0 |
+| Phase 2: 2,000 photos, first measurement | Raw photo | First version | **Ours** | Ours + AI backup | Digital image |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| ChartQA, official | 56.1 | 67.3 | **70.2** | 72.3 | 88.3 |
+| TableVQA, official | 55.5 | 59.4 | **61.6** | 63.4 | 77.5 |
+| Both, official | 55.9 | 64.2 | **66.8** | 68.7 | 84.0 |
+| Both, format-robust | 62.9 | 71.6 | **74.0** | 75.9 | 86.0 |
 
-| Full benchmark (16,000 photos), official | Raw photo, ours | Raw photo, WildDoc paper | **Ours** |
-|:---|:---:|:---:|:---:|
-| ChartQA | 58.2 | 64.8 | **pending** |
-| TableVQA | 56.4 | 57.2 | **pending** |
+| Phase 3: full benchmark (16,000 photos), official | Raw photo, ours | Raw photo, WildDoc paper | **Ours** | Ours + AI backup |
+|:---|:---:|:---:|:---:|:---:|
+| ChartQA | 58.2 | 64.8 | to come | to come |
+| TableVQA | 56.4 | 57.2 | to come | to come |
 
 </div>
 
-*First version* is the same pipeline with the earlier rule-based orientation, three cues tried in a fixed order
-(commit `5ce22bb`).
-TableVQA is the mean over its four subsets, as in the official metric. Our raw ChartQA score is 6.6 points below
-the paper's although the prompts are identical and our scorer reproduces the paper's released 72B results
-(66.29 / 64.87 against 66.5 / 64.8); the cause is not known. One known difference: we cap the model input at
-3.2 megapixels instead of 12.8, which affects 8.3% of the ChartQA photos.
+On the 2,000 photos the classical preprocessing adds **+10.9 points** (95% CI 8.6 to 13.3, McNemar p < 0.001) and
+the AI backup about 2 more (49 photos fixed, 10 broken). Consistency, the share of questions answered correctly on all
+four photos, rises from 33.7 to 58.7 on ChartQA and from 31.0 to 43.0 on TableVQA. *First version* is the same
+pipeline with the earlier rule-based orientation, three cues tried in a fixed order (commit `5ce22bb`). TableVQA is
+the mean over its four subsets, as in the official metric.
+
+Our raw ChartQA score is 6.6 points below the paper's although the prompts are identical and our scorer reproduces the
+paper's released 72B results (66.29 / 64.87 against 66.5 / 64.8); the cause is not known. One known difference: we cap
+the model input at 3.2 megapixels instead of 12.8. This does not change the picture: on the 1,815 of the 2,000 photos
+that are not reduced at all, the setting is identical to the paper's and the format-robust score goes from 63.1 to
+74.3, the same gain as on all photos.
 
 ### How much of the loss is recovered
 
 <p align="center">
-<img src="docs/assets/progress.svg" width="860" alt="Development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal-point cue 80.9, bar-chart cue 82.6, new orientation 84.6, goal 85.9 for the digital original; 92% of the way.">
+<img src="docs/assets/progress.svg" width="860" alt="Phase 1, development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal points 80.9, bar cue 82.6, new orientation 85.1, AI backup 85.6, goal 85.9 for the digital original.">
 </p>
 
-Each checkpoint adds one step of the development history to the previous ones. The goal is the model's accuracy
-on the digital original of the same questions: what is left above it are the model's own errors, which no
-preprocessing can remove. This chart uses the format-robust score with the [benchmark issues](#benchmark-issues)
-corrected, identically for every bar and for the goal.
+<p align="center">
+<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 63.7, first version 72.7, new orientation 75.1, AI backup 77.1, goal 87.0 for the digital original.">
+</p>
+
+Each checkpoint adds one step to the previous ones. The goal is the model's accuracy on the digital original of the
+same questions: what is left above it are the model's own errors, which no preprocessing can remove. Both charts use
+the format-robust score with the [benchmark issues](#benchmark-issues) corrected, identically for every bar and for
+the goal. The phase 1 photos are where the system was built, so their chart is optimistic; the phase 2 chart is the
+first measurement on photos the system had never seen, and the starting point of phase 2.
 
 ### Orientation
 
@@ -172,11 +194,11 @@ its own, without the model, on every photo that could be registered to its digit
 
 <div align="center">
 
-| Photos as captured, share upright after correction | Photos | First version | **Ours** |
-|:---|:---:|:---:|:---:|
-| Development (5-fold cross-validation by question) | 296 | 84.8 | **95.3** |
-| Held-out subset | 1,496 | 78.2 | **93.6** |
-| Full benchmark | 12,381 | 79.0 | **94.0** |
+| Photos as captured, share upright after correction | Photos | First version | **Ours** | Ours + AI backup |
+|:---|:---:|:---:|:---:|:---:|
+| Phase 1 (5-fold cross-validation by question) | 296 | 84.8 | **95.3** | |
+| Phase 2 | 1,496 | 78.2 | **93.6** | 96.5 |
+| Full benchmark | 12,381 | 79.0 | **94.0** | to come |
 
 </div>
 
@@ -184,31 +206,64 @@ its own, without the model, on every photo that could be registered to its digit
 <img src="docs/assets/orientation_example.jpg" width="900" alt="Three photos: a ChartQA chart captured upside down, a TableVQA table captured sideways and a ChartQA chart captured sideways. For each, the page is found, the perspective removed, and the first version either leaves the page as it is or turns it the wrong way, while the new method turns it upright. The digital original is shown for reference.">
 </p>
 
-For reference, the Tesseract OCR engine, whose orientation check reads the text with a neural network (LSTM),
-puts 96.9% of the held-out photos upright after the same rectification. Our method comes within 3.3 points of it
-without reading any text.
+### Where the remaining loss comes from
+
+On the 2,000 photos, the photos answered correctly on the digital image but wrongly after correction (with the AI
+backup) account for 11.2 points. Every one is listed with its cause in
+[`results/main/errors.csv`](results/main/errors.csv):
+
+| Cause | Points |
+|:---|:---:|
+| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 4.8 |
+| Page and orientation right, the model still answers wrongly | 4.6 |
+| Photo still not upright | 1.0 |
+| Upright, but no page found | 0.6 |
+| Photo shows a different document (benchmark error) | 0.2 |
+
+Geometry and orientation are now a small part of the loss. The failing photos are no blurrier and show no more glare
+than the correct ones. The released photos are about 1.5 megapixels, so detail lost in capture cannot be recovered by
+any preprocessing.
 
 ## Benchmark issues
 
 While analysing the remaining errors we found problems in the released benchmark. The official scores above are
-computed on the data exactly as released; the corrections are applied only where stated.
+computed on the data exactly as released; the corrections are applied only where stated, and every one is listed with
+its evidence in [`data/benchmark_corrections.csv`](data/benchmark_corrections.csv).
 
 | Issue | Where | Effect |
 |:---|:---|:---|
 | The third ChartQA capture is a byte-identical copy of the first | all 2,500 ChartQA questions | ChartQA has three distinct photos per question, not four; we report results with and without the duplicate |
-| Wrong gold label | TableVQA vtabfact question 464 | The statement is false on the table, the label says true |
-| Photo of a different chart | ChartQA augmented question 1666, captures 1-3 | The question cannot be answered from these photos |
+| Wrong gold label | 8 questions so far (for example TableVQA vtabfact 464, ChartQA augmented 1390, TableVQA vwtq 1299) | The image clearly shows another answer |
+| Photo of a different document | 7 photos so far (ChartQA augmented 1666 captures 1-3, TableVQA fintabnetqa 3-139, 4-63, 4-73, vwtq 3-1413) | The question cannot be answered from these photos |
+| Thousands separators in TableVQA | for example vwtq 1136 | The scorer reads `18,690` as text, so the correct `18690` counts as wrong |
+
+The audit looked at the questions the model gets wrong even on the digital image, and at photos answered
+differently from the other photos of the same question, in the 400 development and the 2,000 phase 2 photos. The rest
+of the benchmark has not been checked.
 
 ## What did not help
 
 | Idea | Outcome |
 |:---|:---|
 | Photometric cleanup (denoising, illumination correction, sharpening, background whitening) | Lowered development accuracy from 78.5 to 76.8; not part of the system |
-| Curved-page flattening with a thin-plate spline | Same accuracy as the plain homography (87.5 with perfect registration); a learned dewarping model would not help here |
-| Upscaling small text before the model | No gain on the photos tested |
+| Curved-page flattening with a thin-plate spline | Same accuracy as the plain homography (87.5 with perfect registration) |
+| Upscaling photos with small text before the model | No gain on the development photos (official score unchanged, format-robust +0.25) |
+| A majority vote over the answers for the raw, corrected and AI-corrected photo | Lower than the best single input (2,000 photos, official: 67.3 against 68.8) |
+| A lower turning threshold when no page is found | No net change on the 2,000 photos |
+| The largest quadrilateral inside the convex hull as an extra page candidate | No gain |
 | Straightening bent table rows | Introduced artifacts |
 | A gate that skips the geometry step when it may hurt | Did not generalise from the development photos |
 | Chart-title position as an orientation cue | Correct direction in only 36-47% of the cases |
+
+## Future work
+
+- Phase 2, page detection: pages that extend beyond the frame, white paper on light tables (texture instead of
+  colour), screen photos, quadrilaterals that spill onto the desk.
+- Phase 2, orientation: confident but wrong decisions (a consistency check between the cues), a column-alignment cue
+  for tables and a cue from chart axes.
+- Other vision-language models, in particular models that cope poorly with rotated input, to see how the gain
+  depends on the model.
+- The frozen system on the full benchmark (phase 3).
 
 ## Repository
 
@@ -226,11 +281,14 @@ bbl/
     orientation/
       evidence.py, cues.py            text evidence and the classical cues
       charshape.py, fusion.py         character-shape vote and the decision
-      ocr.py                          rule-based cascade and the optional Tesseract variant
+      ocr.py                          rule-based cascade and the Tesseract reading used by the AI backup
       models/                         the two classifiers as plain NumPy arrays
+    page_ai.py                        optional neural corner detector (AI backup)
+  corrections.py                      benchmark corrections, applied only where stated
 scripts/                              evaluation, training, analysis and figures
 tests/                                unit and regression tests
 configs/, data/subsets/               subset definitions
+data/benchmark_corrections.csv        benchmark errors found, with evidence
 results/                              configuration, predictions and scores of every reported run
 docs/                                 figures, their sources and the method details
 ```
@@ -243,11 +301,13 @@ Available corrections, chained with `+` on the command line:
 | `orient` | Turns the image by a quarter turn when the orientation evidence is strong (the method above) |
 | `crop` | Cuts the box around the detected page without warping; a control for the zoom effect of `rectify` |
 | `rectify_a4` | As `rectify`, snapped to the A4 aspect ratio when the page looks like a full sheet |
+| `rectify_ai` | As `rectify`; when no page is found, a neural corner detector proposes the corners (AI backup) |
+| `orient_ai` | As `orient`; when the decision is not confident, Tesseract's reading direction decides (AI backup) |
 | `orient_rules` | The rule-based cascade of three cues, revised with an axis gate |
 | `orient_auto` | Asks a locally installed Tesseract for the orientation, with the rules as fallback (not classical) |
 | `scan`, `scan_ocr` | The full scan pipeline with photometric stages |
 
-The evaluated system is `rectify+orient`.
+The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+orient_ai`.
 
 ## Reproducing the results
 
@@ -275,7 +335,16 @@ python scripts/run_eval.py --subset dev --pipeline rectify+orient
 python scripts/run_eval.py --subset dev --pipeline raw --source clean
 python scripts/compare.py --subset dev --runs rectify+orient
 python scripts/eval_orientation_photos.py --subset main
-python scripts/plot_progress.py
+python scripts/error_table.py --subset main          # every wrongly answered photo with its cause
+python scripts/plot_progress.py --subset main
+```
+
+The AI backup needs the corner model (downloaded once, about 80 MB, not part of the repository) and a local
+Tesseract installation for the reading direction:
+
+```bash
+python scripts/get_docaligner.py
+python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ai
 ```
 
 The two classifiers are stored in `bbl/preprocess/orientation/models/` and can be retrained (needs scikit-learn):
@@ -301,6 +370,8 @@ The methods build on the following work.
 | Layout and text axis | O'Gorman, *The document spectrum for page layout analysis*, IEEE TPAMI, 1993 |
 | Up/down orientation | Caprari, *Algorithm for text page up/down orientation determination*, Pattern Recognition Letters, 2000; Aradhye, *A generic method for determining up/down orientation of text in roman and non-roman scripts*, Pattern Recognition, 2005 |
 | OCR-based orientation | Unnikrishnan and Smith, *Combined script and page orientation estimation using the Tesseract OCR engine*, MOCR 2009 |
+| AI backup: page corners | DocsaidLab, [DocAligner](https://github.com/DocsaidLab/DocAligner), heatmap-based document corner detection, Apache-2.0 |
+| AI backup: reading direction | Smith, *An overview of the Tesseract OCR engine*, ICDAR 2007 |
 
 <details>
 <summary><b>BibTeX</b></summary>

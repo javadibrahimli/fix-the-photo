@@ -13,7 +13,9 @@ part of the evaluated system (`rectify+orient`).
 | [`bbl/preprocess/orientation/cues.py`](../bbl/preprocess/orientation/cues.py) | Text axis, glyph baselines, decimal points, bar anchoring, and the rule-based cascade |
 | [`bbl/preprocess/orientation/charshape.py`](../bbl/preprocess/orientation/charshape.py) | Character-shape vote |
 | [`bbl/preprocess/orientation/fusion.py`](../bbl/preprocess/orientation/fusion.py) | Features and the two-stage decision |
-| [`bbl/preprocess/orientation/ocr.py`](../bbl/preprocess/orientation/ocr.py) | Optional Tesseract variant and the adapter of the rule-based cascade |
+| [`bbl/preprocess/orientation/ocr.py`](../bbl/preprocess/orientation/ocr.py) | Tesseract reading direction (used by the AI backup) and the adapter of the rule-based cascade |
+| [`bbl/preprocess/page_ai.py`](../bbl/preprocess/page_ai.py) | AI backup: neural corner detector, used only when no page is found |
+| [`bbl/corrections.py`](../bbl/corrections.py), [`data/benchmark_corrections.csv`](../data/benchmark_corrections.csv) | Benchmark errors found, applied only where stated |
 | [`bbl/preprocess/photometric.py`](../bbl/preprocess/photometric.py), [`scan.py`](../bbl/preprocess/scan.py) | Photometric stages and the full scan pipeline (measured, not used) |
 
 ## Corrections
@@ -28,6 +30,8 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | `rectify` | page detection, homography to a rectangle with the aspect ratio of the page | How much does removing perspective help? |
 | `rectify_a4` | as `rectify`, snapped to 1 : 1.414 when the long/short ratio is 1.15 to 1.75 | Does the true page aspect matter? |
 | `orient` | quarter turn from the two-stage decision below | What does classical orientation achieve? |
+| `rectify_ai` | as `rectify`; when no page is found, a neural corner detector proposes the corners | How much does a neural page backup add? |
+| `orient_ai` | as `orient`; when the decision is not confident, Tesseract's reading direction decides | How much does a neural orientation backup add? |
 | `orient_rules` | quarter turn from the rule-based cascade | Baseline for `orient` |
 | `orient_auto` | Tesseract orientation and readability when installed, rules as fallback | How close is a neural OCR engine? |
 | `scan`, `scan_ocr` | all geometric and photometric stages | What does a full scan-app pipeline give? |
@@ -40,11 +44,13 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | Quadrilaterals | The 25 largest contours of every source, their convex hulls, Douglas-Peucker approximation at four tolerances; only convex quadrilaterals covering at least 15% of the image are kept |
 | Refinement | Each side is refitted to nearby edge pixels with a robust (Welsch) line fit |
 | Ranking | Weighted score of edge support, contrast across the boundary, area, distance from the image border and paper colour inside; the best candidate is accepted above a threshold unless a different runner-up is close |
+| Border-text veto | A candidate that touches the image border is rejected when text is dense just inside its border and the paper mask hardly changes across it: such a border cuts through the page or follows the desk |
 | Rectification | Homography from the four corners to a rectangle with the measured side lengths, bicubic warp |
 
 The weights and thresholds were tuned on the train split of hand-labelled page corners outside WildDoc
 (Roboflow Paper Corner Detection, `tune_page_detector.py`). A second set of weights tuned on the development
 photos was also evaluated (see [Measurements](#page-detection)); it gave the same model accuracy and was not adopted.
+The border-text veto from the same work was adopted.
 
 ## Fallback view
 
@@ -115,6 +121,9 @@ The cues are computed on the image as it stands and turned by 90 degrees. Two lo
 The probability of each quarter turn is the product of the two, and the photo is turned by the most probable one
 only if its probability is at least 0.6. The 18 parameters are fitted on the 296 registered development photos,
 each turned four times (`train_fusion.py`); the script also reports a 5-fold cross-validation grouped by question.
+The stored parameters were fitted before the border-text veto was added to the page detector. With the veto,
+`train_fusion.py` now returns parameters within 0.06 of the stored ones and the same cross-validated result (95.3%);
+the model will be refitted once, when the page detector is frozen.
 
 ## Reference geometry without hand labels
 
@@ -142,11 +151,11 @@ photos left alone plus turned photos turned correctly.
 | Set | Method | Final upright | Turned photos fixed | Turned photos turned wrongly | Upright photos turned |
 |:---|:---|:---:|:---:|:---:|:---:|
 | Development, 296 | first version | 84.8 | 73.6 | 2.5 | 1.5 |
-| Development, 296 | revised rules (`orient_rules`) | 83.8 | 71.8 | 1.2 | 1.5 |
+| Development, 296 | revised rules (`orient_rules`) | 84.5 | 73.0 | 1.2 | 1.5 |
 | Development, 296 | ours, 5-fold cross-validation | 95.3 | 92.6 | 1.2 | 1.5 |
 | Held-out, 1,496 | first version | 78.2 | 65.5 | 3.7 | 6.4 |
-| Held-out, 1,496 | revised rules (`orient_rules`) | 76.7 | 61.4 | 2.8 | 4.6 |
-| Held-out, 1,496 | ours | 93.6 | 90.1 | 2.7 | 2.2 |
+| Held-out, 1,496 | revised rules (`orient_rules`) | 76.9 | 61.5 | 2.8 | 4.4 |
+| Held-out, 1,496 | ours | 93.6 | 90.3 | 2.8 | 2.2 |
 | Full, 12,381 | first version | 79.0 | 65.4 | 4.2 | 5.3 |
 | Full, 12,381 | ours | 94.0 | 90.6 | 2.1 | 2.1 |
 | Held-out, 1,496 | Tesseract (`orient_auto`) | 96.9 | 95.5 | 1.7 | 1.3 |
@@ -173,7 +182,28 @@ Against the registered content boundary of WildDoc photos (`eval_content_corners
 development photos found slightly fewer wrong quadrilaterals (main: 381 of 1,206 accepted against 450 of 1,267)
 while accepting fewer pages (1,538 against 1,642 of 2,000). With the model in the loop the two settings were
 equal on the development photos (official metric 305 and 307 of 400 correct answers, format-robust 333 and 332,
-orientation 95.3% for both), so the settings tuned outside WildDoc were kept.
+orientation 95.3% for both), so the settings tuned outside WildDoc were kept. The border-text veto alone rejects 7 of
+the 400 development pages and 22 of the 2,000 phase 2 pages; on the development photos it corrected 3 answers and
+changed no correct answer.
+
+### AI backup
+
+`rectify_ai` runs the classical detector first. Only when it finds no page, the DocAligner corner model
+(DocsaidLab, Apache-2.0, `fastvit_sa24` heatmap regression, run with OpenCV's DNN module) proposes four corners; a
+non-convex quadrilateral or one smaller than 5% of the image is discarded, and the photo then stays as it is.
+`orient_ai` runs the classical decision first. Only when the most probable quarter turn stays below the threshold, the
+Tesseract orientation (OSD, then the four-rotation readability of the LSTM reader) decides.
+
+| Phase 2 photos (2,000) | Classical | + page backup | + orientation backup |
+|:---|:---:|:---:|:---:|
+| Registered photos upright after correction (1,496) | 93.6 | | 96.5 |
+| Of these, photos where the classical detector finds no page | 82.2 | | 90.5 |
+| Accuracy, official | 66.8 | 67.6 | 68.7 |
+| Accuracy, format-robust | 74.0 | 74.7 | 75.9 |
+
+The classical detector finds no page on 380 of the 2,000 photos; the corner model finds one on 142 of them. Both
+backups were developed on the development photos and the 2,000 phase 2 photos; the convexity and area check was added
+after a degenerate quadrilateral on a phase 2 photo.
 
 ### Perfect geometry
 
@@ -201,11 +231,14 @@ not part of the evaluated system.
 
 ## Development and evaluation discipline
 
-- Thresholds and weights are chosen on the development subset (`configs/subset_dev.json`, no question shared with
-  the held-out subset), on synthetic text and on hand-labelled corners outside WildDoc.
-- The held-out subset is run once with frozen code; the full benchmark once at the end.
-- Official scores are computed on the data as released. Benchmark errors are corrected only in the progress chart,
-  and stated there.
+- Phase 1: thresholds and weights are chosen on the 400 development photos (`configs/subset_dev.json`, no question
+  shared with the other subsets), on synthetic text and on hand-labelled corners outside WildDoc.
+- Phase 2: the 2,000 photos were measured once with the frozen phase 1 system and are now the working set. Every
+  change is also checked on the development photos and must not make them worse.
+- Phase 3: the frozen system runs once on all 16,000 photos. The unbiased result comes from the 11,600 photos whose
+  questions were never used in development; all 16,000 are reported for the comparison with the paper.
+- Official scores are computed on the data as released. Benchmark errors are corrected only where stated, from
+  `data/benchmark_corrections.csv`.
 
 ## Commands
 
@@ -215,6 +248,9 @@ python scripts/match_clean.py --subset dev
 python scripts/train_charshape.py
 python scripts/train_fusion.py
 python scripts/eval_orientation_photos.py --subset main
+python scripts/error_table.py --subset main
+python scripts/get_docaligner.py
+python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ai
 python scripts/eval_orientation.py --subset dev --photos rectify
 python scripts/eval_corners.py --data "<Roboflow export>" --split valid test
 python scripts/eval_content_corners.py --subset main
