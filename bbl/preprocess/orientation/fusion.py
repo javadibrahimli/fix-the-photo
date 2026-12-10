@@ -115,9 +115,25 @@ def estimate_rotation(im: np.ndarray, page_found: bool) -> dict:
                 view=e["kind"], characters=e["n_votes"])
 
 
-def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False) -> np.ndarray:
+def tesseract_rotation(bgr: np.ndarray) -> tuple[int, str] | None:
+    from .ocr import reading_orientation
+
+    r = reading_orientation(bgr, mode="auto")
+    if r["method"] in ("tesseract_osd", "tesseract_four_rotation_readability"):
+        return int(r["clockwise"]) % 360, r["method"]
+    return None
+
+
+def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False, ai_fallback: bool = False) -> np.ndarray:
     image = as_rgb(image)
-    r = estimate_rotation(cv2.cvtColor(image, cv2.COLOR_RGB2BGR), page_found)
+    bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    r = estimate_rotation(bgr, page_found)
+    if ai_fallback and not r["confident"]:
+        # neural OCR (Tesseract LSTM) decides only when the classical evidence is too weak
+        t = tesseract_rotation(bgr)
+        r["fallback"] = t[1] if t else "none"
+        if t:
+            r["clockwise"] = t[0]
     if info is not None:
         info["orientation"] = r
         if not r["clockwise"]:

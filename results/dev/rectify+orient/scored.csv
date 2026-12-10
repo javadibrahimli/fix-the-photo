@@ -40,7 +40,7 @@ ChartQA-test_augmented-2-1709,How much did the sales of gardening tools grow in 
 ChartQA-test_augmented-3-1709,How much did the sales of gardening tools grow in the first half of 2015?,1.1,ChartQA,test_augmented,3,1709,ChartQA-test_augmented-1709,1.1,1.0,1.0
 ChartQA-test_augmented-4-1709,How much did the sales of gardening tools grow in the first half of 2015?,1.1,ChartQA,test_augmented,4,1709,ChartQA-test_augmented-1709,1.1,1.0,1.0
 ChartQA-test_augmented-1-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,1,1745,ChartQA-test_augmented-1745,"18,474.38",0.0,1.0
-ChartQA-test_augmented-2-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,2,1745,ChartQA-test_augmented-1745,18 762.59,0.0,1.0
+ChartQA-test_augmented-2-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,2,1745,ChartQA-test_augmented-1745,18762.59,1.0,1.0
 ChartQA-test_augmented-3-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,3,1745,ChartQA-test_augmented-1745,"18,474.38",0.0,1.0
 ChartQA-test_augmented-4-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,4,1745,ChartQA-test_augmented-1745,18762.59,1.0,1.0
 ChartQA-test_augmented-1-1767,How many app publishers were in Apple's App Store in 2017?,143,ChartQA,test_augmented,1,1767,ChartQA-test_augmented-1767,143,1.0,1.0
@@ -183,9 +183,9 @@ ChartQA-test_human-1-48,What % of the people approve of the way Vladimir Putin i
 ChartQA-test_human-2-48,What % of the people approve of the way Vladimir Putin is handling relations with Ukraine?,83,ChartQA,test_human,2,48,ChartQA-test_human-48,83,1.0,1.0
 ChartQA-test_human-3-48,What % of the people approve of the way Vladimir Putin is handling relations with Ukraine?,83,ChartQA,test_human,3,48,ChartQA-test_human-48,83,1.0,1.0
 ChartQA-test_human-4-48,What % of the people approve of the way Vladimir Putin is handling relations with Ukraine?,83,ChartQA,test_human,4,48,ChartQA-test_human-48,83,1.0,1.0
-ChartQA-test_human-1-499,"Look at Democrats, Find the ratio between the two options?",0.75,ChartQA,test_human,1,499,ChartQA-test_human-499,0.6486,0.0,0.0
+ChartQA-test_human-1-499,"Look at Democrats, Find the ratio between the two options?",0.75,ChartQA,test_human,1,499,ChartQA-test_human-499,0.75,1.0,1.0
 ChartQA-test_human-2-499,"Look at Democrats, Find the ratio between the two options?",0.75,ChartQA,test_human,2,499,ChartQA-test_human-499,0.75,1.0,1.0
-ChartQA-test_human-3-499,"Look at Democrats, Find the ratio between the two options?",0.75,ChartQA,test_human,3,499,ChartQA-test_human-499,0.6486,0.0,0.0
+ChartQA-test_human-3-499,"Look at Democrats, Find the ratio between the two options?",0.75,ChartQA,test_human,3,499,ChartQA-test_human-499,0.75,1.0,1.0
 ChartQA-test_human-4-499,"Look at Democrats, Find the ratio between the two options?",0.75,ChartQA,test_human,4,499,ChartQA-test_human-499,1.25,0.0,0.0
 ChartQA-test_human-1-501,What's the total percentage of people who like and love math?,72,ChartQA,test_human,1,501,ChartQA-test_human-501,64,0.0,0.0
 ChartQA-test_human-2-501,What's the total percentage of people who like and love math?,72,ChartQA,test_human,2,501,ChartQA-test_human-501,64,0.0,0.0
@@ -362,7 +362,7 @@ TableVQA-vwtq-3-1422,what number aerial victory was the only one to result in th
 TableVQA-vwtq-4-1422,what number aerial victory was the only one to result in the the foe being set afire in midair?,5,TableVQA,vwtq,4,1422,TableVQA-vwtq-1422,5,1.0,1.0
 TableVQA-vwtq-1-1481,which member of ic 342 subgroup has the most redshift?,UGCA 105,TableVQA,vwtq,1,1481,TableVQA-vwtq-1481,IC 342,0.0,0.0
 TableVQA-vwtq-2-1481,which member of ic 342 subgroup has the most redshift?,UGCA 105,TableVQA,vwtq,2,1481,TableVQA-vwtq-1481,NGC 1569,0.0,0.0
-TableVQA-vwtq-3-1481,which member of ic 342 subgroup has the most redshift?,UGCA 105,TableVQA,vwtq,3,1481,TableVQA-vwtq-1481,UGCA 92,0.0,0.0
+TableVQA-vwtq-3-1481,which member of ic 342 subgroup has the most redshift?,UGCA 105,TableVQA,vwtq,3,1481,TableVQA-vwtq-1481,KK 35,0.0,0.0
 TableVQA-vwtq-4-1481,which member of ic 342 subgroup has the most redshift?,UGCA 105,TableVQA,vwtq,4,1481,TableVQA-vwtq-1481,UGCA 105,1.0,1.0
 TableVQA-vwtq_syn-1-504,"how many years did davis love iii rank in the top 10, but not have a pga tour win?",3,TableVQA,vwtq_syn,1,504,TableVQA-vwtq_syn-504,3,1.0,1.0
 TableVQA-vwtq_syn-2-504,"how many years did davis love iii rank in the top 10, but not have a pga tour win?",3,TableVQA,vwtq_syn,2,504,TableVQA-vwtq_syn-504,3,1.0,1.0

@@ -21,6 +21,13 @@ def rectify(image: np.ndarray, info: dict) -> np.ndarray:
     return rectify_rgb(image, info, aspect="quad")
 
 
+@register("rectify_ai")
+def rectify_ai(image: np.ndarray, info: dict) -> np.ndarray:
+    from .geometry import rectify_rgb
+
+    return rectify_rgb(image, info, aspect="quad", ai_fallback=True)
+
+
 @register("rectify_a4")
 def rectify_a4(image: np.ndarray, info: dict) -> np.ndarray:
     from .geometry import rectify_rgb
@@ -33,6 +40,13 @@ def orient(image: np.ndarray, info: dict) -> np.ndarray:
     from .orientation.fusion import orient_rgb
 
     return orient_rgb(image, info, page_found=page_found_earlier(info))
+
+
+@register("orient_ai")
+def orient_ai(image: np.ndarray, info: dict) -> np.ndarray:
+    from .orientation.fusion import orient_rgb
+
+    return orient_rgb(image, info, page_found=page_found_earlier(info), ai_fallback=True)
 
 
 @register("orient_rules")

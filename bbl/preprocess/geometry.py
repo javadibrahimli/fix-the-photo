@@ -14,7 +14,46 @@ from .orientation.evidence import text_evidence
 PAGE_SCORE_WEIGHTS = dict(support=0.48, contrast=0.27, area=0.25, border=-0.15, paper=0.0)
 PAGE_ACCEPT_SCORE = 0.64
 PAGE_AMBIGUITY_MARGIN = 0.035
+PAGE_BORDER_VETO_THRESHOLD = 0.25
+PAGE_BOUNDARY_TEXT_THRESHOLD = 0.03
+PAGE_MIN_PAPER_TRANSITION = 0.075
 CANDIDATE_LOG: list | None = None  # set to [] to record every candidate (tuning only)
+
+
+def _boundary_text_conflict(
+    q: np.ndarray, text_mask: np.ndarray, paper_like: np.ndarray, d: int
+) -> bool:
+    h, w = paper_like.shape
+    center = q.mean(axis=0)
+    text_density = []
+    paper_transition = []
+    for a, b in zip(q, np.roll(q, -1, axis=0)):
+        xy = a + (b - a) * np.linspace(0.08, 0.92, 80)[:, None]
+        normal = center - (a + b) / 2
+        normal /= max(np.linalg.norm(normal), 1e-6)
+        offset = max(4, 0.025 * d)
+        inner = np.rint(xy + normal * offset).astype(int)
+        outer = np.rint(xy - normal * offset).astype(int)
+        inner[:, 0] = inner[:, 0].clip(0, w - 1)
+        inner[:, 1] = inner[:, 1].clip(0, h - 1)
+        text_density.append(float(np.mean(text_mask[inner[:, 1], inner[:, 0]] > 0)))
+        valid = (
+            (outer[:, 0] >= 0)
+            & (outer[:, 0] < w)
+            & (outer[:, 1] >= 0)
+            & (outer[:, 1] < h)
+        )
+        if valid.sum() > 30:
+            outer = np.clip(outer, [0, 0], [w - 1, h - 1])
+            paper_transition.append(
+                float(
+                    np.mean(paper_like[inner[valid, 1], inner[valid, 0]])
+                    - np.mean(paper_like[outer[valid, 1], outer[valid, 0]])
+                )
+            )
+    return max(text_density) > PAGE_BOUNDARY_TEXT_THRESHOLD and (
+        not paper_transition or np.median(paper_transition) < PAGE_MIN_PAPER_TRANSITION
+    )
 
 
 def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
@@ -199,6 +238,13 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         best and len(distinct) > 1 and best["score"] - distinct[1]["score"] < PAGE_AMBIGUITY_MARGIN
     )
     found = bool(best and best["score"] >= PAGE_ACCEPT_SCORE and not ambiguous)
+    boundary_conflict = False
+    if found and best["features"]["border"] >= PAGE_BORDER_VETO_THRESHOLD:
+        text_mask, _, _ = text_evidence(work, side=1000)
+        boundary_conflict = _boundary_text_conflict(
+            np.asarray(best["corners"], dtype=np.float32), text_mask, paper_like, d
+        )
+        found = not boundary_conflict
     refinement = dict(applied=False, reason="no_accepted_page")
     if found:
         q = np.float32(best["corners"])
@@ -255,6 +301,8 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         if found
         else "ambiguous"
         if ambiguous
+        else "boundary_text_conflict"
+        if boundary_conflict
         else "insufficient_boundary_evidence",
         score=best["score"] if best else 0.0,
         corners=best["corners"] if found else [],
@@ -529,13 +577,20 @@ def page_summary(page: dict[str, Any]) -> dict[str, Any]:
         found=bool(page["found"]), reason=page["reason"], score=round(float(page["score"]), 3)
     )
     if page["found"]:
-        out["method"] = page["top_candidates"][0]["method"]
+        out["method"] = page.get("method") or page["top_candidates"][0]["method"]
         out["corners"] = np.round(np.asarray(page["corners"], float), 1).tolist()
     return out
 
 
-def detect_rgb(image: np.ndarray, info: dict | None) -> dict[str, Any]:
-    page, _ = detect_page(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+def detect_rgb(image: np.ndarray, info: dict | None, ai_fallback: bool = False) -> dict[str, Any]:
+    bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    page, _ = detect_page(bgr)
+    if ai_fallback and not page["found"]:
+        from .page_ai import docaligner_corners
+
+        q = docaligner_corners(bgr)
+        if q is not None:
+            page = dict(page, found=True, reason="docaligner", method="docaligner", corners=q.tolist())
     if info is not None:
         info["page"] = page_summary(page)
         if not page["found"]:
@@ -560,11 +615,11 @@ def crop_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
 A4_RATIO = math.sqrt(2)
 
 
-def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad") -> np.ndarray:
+def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad", ai_fallback: bool = False) -> np.ndarray:
     if aspect not in ("quad", "a4"):
         raise ValueError("aspect must be 'quad' or 'a4'")
     image = as_rgb(image)
-    page = detect_rgb(image, info)
+    page = detect_rgb(image, info, ai_fallback)
     if not page["found"]:
         return image
     q = order_quad(page["corners"])
