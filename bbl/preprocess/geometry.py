@@ -577,13 +577,20 @@ def page_summary(page: dict[str, Any]) -> dict[str, Any]:
         found=bool(page["found"]), reason=page["reason"], score=round(float(page["score"]), 3)
     )
     if page["found"]:
-        out["method"] = page["top_candidates"][0]["method"]
+        out["method"] = page.get("method") or page["top_candidates"][0]["method"]
         out["corners"] = np.round(np.asarray(page["corners"], float), 1).tolist()
     return out
 
 
-def detect_rgb(image: np.ndarray, info: dict | None) -> dict[str, Any]:
-    page, _ = detect_page(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+def detect_rgb(image: np.ndarray, info: dict | None, ai_fallback: bool = False) -> dict[str, Any]:
+    bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    page, _ = detect_page(bgr)
+    if ai_fallback and not page["found"]:
+        from .page_ai import docaligner_corners
+
+        q = docaligner_corners(bgr)
+        if q is not None:
+            page = dict(page, found=True, reason="docaligner", method="docaligner", corners=q.tolist())
     if info is not None:
         info["page"] = page_summary(page)
         if not page["found"]:
@@ -608,11 +615,11 @@ def crop_rgb(image: np.ndarray, info: dict | None = None) -> np.ndarray:
 A4_RATIO = math.sqrt(2)
 
 
-def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad") -> np.ndarray:
+def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad", ai_fallback: bool = False) -> np.ndarray:
     if aspect not in ("quad", "a4"):
         raise ValueError("aspect must be 'quad' or 'a4'")
     image = as_rgb(image)
-    page = detect_rgb(image, info)
+    page = detect_rgb(image, info, ai_fallback)
     if not page["found"]:
         return image
     q = order_quad(page["corners"])
