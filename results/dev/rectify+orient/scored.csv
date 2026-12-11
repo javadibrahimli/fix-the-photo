@@ -55,10 +55,10 @@ ChartQA-test_augmented-1-1846,What was Aeroflot's passenger count in 2020?,14.6,
 ChartQA-test_augmented-2-1846,What was Aeroflot's passenger count in 2020?,14.6,ChartQA,test_augmented,2,1846,ChartQA-test_augmented-1846,14.6,1.0,1.0
 ChartQA-test_augmented-3-1846,What was Aeroflot's passenger count in 2020?,14.6,ChartQA,test_augmented,3,1846,ChartQA-test_augmented-1846,14.6,1.0,1.0
 ChartQA-test_augmented-4-1846,What was Aeroflot's passenger count in 2020?,14.6,ChartQA,test_augmented,4,1846,ChartQA-test_augmented-1846,14.6,1.0,1.0
-ChartQA-test_augmented-1-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,1,1896,ChartQA-test_augmented-1896,100,0.0,0.0
-ChartQA-test_augmented-2-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,2,1896,ChartQA-test_augmented-1896,113.64,1.0,1.0
-ChartQA-test_augmented-3-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,3,1896,ChartQA-test_augmented-1896,100,0.0,0.0
-ChartQA-test_augmented-4-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,4,1896,ChartQA-test_augmented-1896,118.6,1.0,1.0
+ChartQA-test_augmented-1-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,1,1896,ChartQA-test_augmented-1896,145,0.0,0.0
+ChartQA-test_augmented-2-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,2,1896,ChartQA-test_augmented-1896,112.94,1.0,1.0
+ChartQA-test_augmented-3-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,3,1896,ChartQA-test_augmented-1896,145,0.0,0.0
+ChartQA-test_augmented-4-1896,What was the production of rice in India in fiscal year 2020?,117.94,ChartQA,test_augmented,4,1896,ChartQA-test_augmented-1896,117.43,1.0,1.0
 ChartQA-test_augmented-1-1990,What was the value of Real estate crowdfunding in 2018?,189.2,ChartQA,test_augmented,1,1990,ChartQA-test_augmented-1990,189.2,1.0,1.0
 ChartQA-test_augmented-2-1990,What was the value of Real estate crowdfunding in 2018?,189.2,ChartQA,test_augmented,2,1990,ChartQA-test_augmented-1990,189.2,1.0,1.0
 ChartQA-test_augmented-3-1990,What was the value of Real estate crowdfunding in 2018?,189.2,ChartQA,test_augmented,3,1990,ChartQA-test_augmented-1990,189.2,1.0,1.0
@@ -135,9 +135,9 @@ ChartQA-test_human-1-1111,What is the difference between highest and lowest male
 ChartQA-test_human-2-1111,What is the difference between highest and lowest male life expectancy?,1.98,ChartQA,test_human,2,1111,ChartQA-test_human-1111,1.98,1.0,1.0
 ChartQA-test_human-3-1111,What is the difference between highest and lowest male life expectancy?,1.98,ChartQA,test_human,3,1111,ChartQA-test_human-1111,1.97,1.0,1.0
 ChartQA-test_human-4-1111,What is the difference between highest and lowest male life expectancy?,1.98,ChartQA,test_human,4,1111,ChartQA-test_human-1111,1.98,1.0,1.0
-ChartQA-test_human-1-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,1,1170,ChartQA-test_human-1170,-24.31%,0.0,0.0
+ChartQA-test_human-1-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,1,1170,ChartQA-test_human-1170,-2.65%,0.0,0.0
 ChartQA-test_human-2-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,2,1170,ChartQA-test_human-1170,-29.32%,0.0,1.0
-ChartQA-test_human-3-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,3,1170,ChartQA-test_human-1170,-24.31%,0.0,0.0
+ChartQA-test_human-3-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,3,1170,ChartQA-test_human-1170,-2.65%,0.0,0.0
 ChartQA-test_human-4-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,4,1170,ChartQA-test_human-1170,-29.32%,0.0,1.0
 ChartQA-test_human-1-1182,What is the percentage of the highest blue bar?,31.01,ChartQA,test_human,1,1182,ChartQA-test_human-1182,31.01%,0.0,1.0
 ChartQA-test_human-2-1182,What is the percentage of the highest blue bar?,31.01,ChartQA,test_human,2,1182,ChartQA-test_human-1182,31.01%,0.0,1.0
@@ -266,7 +266,7 @@ TableVQA-fintabnetqa-3-248,What was the value of the deferred income tax assets 
 TableVQA-fintabnetqa-4-248,What was the value of the deferred income tax assets internationally in 2013?,$15.7 million,TableVQA,fintabnetqa,4,248,TableVQA-fintabnetqa-248,$15.7 million,1.0,1.0
 TableVQA-fintabnetqa-1-33,"What is the amount of income recognized on hedged item for foreign currency forward contracts in the year ended December 31, 2013?",3,TableVQA,fintabnetqa,1,33,TableVQA-fintabnetqa-33,$3,1.0,1.0
 TableVQA-fintabnetqa-2-33,"What is the amount of income recognized on hedged item for foreign currency forward contracts in the year ended December 31, 2013?",3,TableVQA,fintabnetqa,2,33,TableVQA-fintabnetqa-33,$3,1.0,1.0
-TableVQA-fintabnetqa-3-33,"What is the amount of income recognized on hedged item for foreign currency forward contracts in the year ended December 31, 2013?",3,TableVQA,fintabnetqa,3,33,TableVQA-fintabnetqa-33,$7,0.0,0.0
+TableVQA-fintabnetqa-3-33,"What is the amount of income recognized on hedged item for foreign currency forward contracts in the year ended December 31, 2013?",3,TableVQA,fintabnetqa,3,33,TableVQA-fintabnetqa-33,$3,1.0,1.0
 TableVQA-fintabnetqa-4-33,"What is the amount of income recognized on hedged item for foreign currency forward contracts in the year ended December 31, 2013?",3,TableVQA,fintabnetqa,4,33,TableVQA-fintabnetqa-33,$3,1.0,1.0
 TableVQA-fintabnetqa-1-39,What was the total net revenue for the year 2018?,"$4,647.5",TableVQA,fintabnetqa,1,39,TableVQA-fintabnetqa-39,"$4,647.5 million",1.0,1.0
 TableVQA-fintabnetqa-2-39,What was the total net revenue for the year 2018?,"$4,647.5",TableVQA,fintabnetqa,2,39,TableVQA-fintabnetqa-39,"$4,647.5 million",1.0,1.0
@@ -320,7 +320,7 @@ TableVQA-vtabfact-1-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1
 TableVQA-vtabfact-2-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,2,483,TableVQA-vtabfact-483,False,0.0,0.0
 TableVQA-vtabfact-3-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,3,483,TableVQA-vtabfact-483,True,1.0,1.0
 TableVQA-vtabfact-4-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,4,483,TableVQA-vtabfact-483,True,1.0,1.0
-TableVQA-vtabfact-1-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,1,498,TableVQA-vtabfact-498,False,0.0,0.0
+TableVQA-vtabfact-1-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,1,498,TableVQA-vtabfact-498,True,1.0,1.0
 TableVQA-vtabfact-2-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,2,498,TableVQA-vtabfact-498,True,1.0,1.0
 TableVQA-vtabfact-3-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,3,498,TableVQA-vtabfact-498,True,1.0,1.0
 TableVQA-vtabfact-4-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,4,498,TableVQA-vtabfact-498,True,1.0,1.0
@@ -331,7 +331,7 @@ TableVQA-vwtq-4-1040,compare the akola district to the jalna. which has the high
 TableVQA-vwtq-1-1046,what men without hats song/disc was released previous to gary numan's warriors?,The Safety Dance,TableVQA,vwtq,1,1046,TableVQA-vwtq-1046,The Safety Dance,1.0,1.0
 TableVQA-vwtq-2-1046,what men without hats song/disc was released previous to gary numan's warriors?,The Safety Dance,TableVQA,vwtq,2,1046,TableVQA-vwtq-1046,The Safety Dance,1.0,1.0
 TableVQA-vwtq-3-1046,what men without hats song/disc was released previous to gary numan's warriors?,The Safety Dance,TableVQA,vwtq,3,1046,TableVQA-vwtq-1046,The Safety Dance,1.0,1.0
-TableVQA-vwtq-4-1046,what men without hats song/disc was released previous to gary numan's warriors?,The Safety Dance,TableVQA,vwtq,4,1046,TableVQA-vwtq-1046,Fish Heads: Barnes & Barnes' Greatest Hits,0.0,0.0
+TableVQA-vwtq-4-1046,what men without hats song/disc was released previous to gary numan's warriors?,The Safety Dance,TableVQA,vwtq,4,1046,TableVQA-vwtq-1046,The Safety Dance,1.0,1.0
 TableVQA-vwtq-1-1102,what other name did asian cougar have?,Kuuga,TableVQA,vwtq,1,1102,TableVQA-vwtq-1102,Kuuga,1.0,1.0
 TableVQA-vwtq-2-1102,what other name did asian cougar have?,Kuuga,TableVQA,vwtq,2,1102,TableVQA-vwtq-1102,Kuuga,1.0,1.0
 TableVQA-vwtq-3-1102,what other name did asian cougar have?,Kuuga,TableVQA,vwtq,3,1102,TableVQA-vwtq-1102,Kuuga,1.0,1.0
