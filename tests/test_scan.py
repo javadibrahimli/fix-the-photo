@@ -38,6 +38,28 @@ def test_detected_corners_and_homography(photo):
     assert np.allclose(mapped, [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], atol=0.01)
 
 
+def test_spilled_corner_is_pulled_back_onto_the_page(photo):
+    image, expected = photo
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    otsu, _ = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    paper_like = (gray > otsu * 0.9) & (hsv[..., 1] < 65)
+    edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 1), 50, 150)
+    distance = cv2.distanceTransform((edges == 0).astype(np.uint8), cv2.DIST_L2, 3)
+    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+
+    def no_text():
+        return np.zeros_like(gray)
+
+    spilled = expected.copy()
+    spilled[1] = [790, 12]
+    refit, moved = geometry._spill_refit(spilled, lab, paper_like, distance, no_text)
+    assert {m["side"] for m in moved} == {0, 1}
+    assert np.max(np.linalg.norm(refit - expected, axis=1)) < 8
+    kept, moved = geometry._spill_refit(expected, lab, paper_like, distance, no_text)
+    assert not moved and np.array_equal(kept, expected)
+
+
 @pytest.mark.parametrize(
     "pipeline", ["scan", "scan_ocr", "crop", "rectify", "rectify_a4", "orient", "orient_auto"]
 )

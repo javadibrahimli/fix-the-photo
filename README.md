@@ -102,7 +102,8 @@ synthetic text rendered in 17 fonts, the other has 18 parameters fitted on the d
 
 | Step | Methods | Code |
 |:---|:---|:---|
-| Page detection | Gaussian smoothing, Canny edges at three thresholds, morphological closing, paper mask (Otsu threshold, low HSV saturation), contour polygon approximation (Douglas-Peucker), convexity and corner-angle checks, edge-based corner refinement, weighted ranking of candidate quadrilaterals | [`geometry.py`](bbl/preprocess/geometry.py) |
+| Page detection | Gaussian smoothing, Canny edges at three thresholds, morphological closing, paper mask (Otsu threshold, low HSV saturation), contour polygon approximation (Douglas-Peucker), convexity and corner-angle checks, edge-based corner refinement, weighted ranking of candidate quadrilaterals, vetoes against borders that cut through text or follow the desk, inward refit of sides that spill onto the desk | [`geometry.py`](bbl/preprocess/geometry.py), [`page_candidates.py`](bbl/preprocess/page_candidates.py) |
+| When no page is accepted | Screens: bright regions with a dark surround after a morphological closing. Paper on a light table: Laws texture energy, paper is smooth and the table is not. Pages cut by the frame: probabilistic Hough lines for the visible sides, the image border for the missing ones | [`screen.py`](bbl/preprocess/screen.py), [`geometry.py`](bbl/preprocess/geometry.py), [`page_candidates.py`](bbl/preprocess/page_candidates.py) |
 | Rectification | Homography from the four page corners, bicubic perspective warp | [`geometry.py`](bbl/preprocess/geometry.py) |
 | Fallback view, when no page is found | Otsu threshold on the morphologically closed background, minimum-area rectangle, projection-profile deskew, inversion of dark pages | [`fallback.py`](bbl/preprocess/fallback.py) |
 | Text evidence | Sauvola adaptive binarisation, removal of ruling lines by morphological opening, connected components filtered by size and shape | [`evidence.py`](bbl/preprocess/orientation/evidence.py) |
@@ -257,10 +258,9 @@ of the benchmark has not been checked.
 
 ## Future work
 
-- Phase 2, page detection: pages that extend beyond the frame, white paper on light tables (texture instead of
-  colour), screen photos, quadrilaterals that spill onto the desk.
-- Phase 2, orientation: confident but wrong decisions (a consistency check between the cues), a column-alignment cue
-  for tables and a cue from chart axes.
+- Phase 2, orientation: crumpled and bent sheets, which are the photos most often left sideways or upside down; wood
+  grain and shadows that the text evidence mistakes for characters; confident but wrong decisions.
+- Phase 2, page detection: quadrilaterals whose side cuts off part of the content.
 - Other vision-language models, in particular models that cope poorly with rotated input, to see how the gain
   depends on the model.
 - The frozen system on the full benchmark (phase 3).
@@ -276,6 +276,7 @@ bbl/
     __init__.py, pipelines.py         registry of corrections, chained with "+"
     imaging.py                        shared image helpers
     geometry.py                       page detection, rectification, skew
+    screen.py, page_candidates.py     screens, pages cut by the frame, the surface veto
     fallback.py                       analysis view when no page is found
     photometric.py, scan.py           photometric stages and the full scan pipeline (evaluated, not used)
     orientation/

@@ -20,9 +20,11 @@ ASSETS = ROOT / "docs" / "assets"
 CHECKPOINTS = {
     "dev": [("Raw photo", "raw", False), ("Orientation", "v1_orient", False), ("Page + persp.", "v1_rectify+orient", False),
             ("Decimal points", "v1_rectify+orient_punct", False), ("Bar cue", "v1_rectify+orient_bars", False),
-            ("New orientation", "rectify+orient", False), ("AI backup", "rectify_ai+orient_ai", True)],
+            ("New orientation", "v2_rectify+orient", False), ("Page detection", "rectify+orient", False),
+            ("AI backup", "rectify_ai+orient_ai", True)],
     "main": [("Raw photo", "raw", False), ("First version", "v1_rectify+orient_bars", False),
-             ("New orientation", "rectify+orient", False), ("AI backup", "rectify_ai+orient_ai", True)],
+             ("New orientation", "v2_rectify+orient", False), ("Page detection", "rectify+orient", False),
+             ("AI backup", "rectify_ai+orient_ai", True)],
 }
 TITLES = {"dev": "Development", "main": "Held-out"}
 OUTPUTS = {"dev": "progress.svg", "main": "progress_heldout.svg"}

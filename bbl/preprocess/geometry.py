@@ -8,6 +8,8 @@ import numpy as np
 
 from .imaging import as_rgb, order_quad, small
 from .orientation.evidence import text_evidence
+from .page_candidates import boundary_surface_conflict, clipped_page_candidate, isolated_frame_corners
+from .screen import screen_window
 
 
 # candidate quads are ranked by a weighted feature sum; tuned on hand-labelled corners outside WildDoc (eval_corners.py)
@@ -17,7 +19,161 @@ PAGE_AMBIGUITY_MARGIN = 0.035
 PAGE_BORDER_VETO_THRESHOLD = 0.25
 PAGE_BOUNDARY_TEXT_THRESHOLD = 0.03
 PAGE_MIN_PAPER_TRANSITION = 0.075
+PAGE_SPILL_SHIFT = (0.03, 0.45)
+PAGE_SPILL_SIDE_TRANSITION = 0.50
+PAGE_SPILL_LINE_SUPPORT = 0.70
+PAGE_SPILL_LINE_TRANSITION = 0.60
+PAGE_SPILL_STRIP_BACKGROUND = 0.80
+PAGE_SPILL_EDGE_PAPER = 0.10
+PAGE_SPILL_STRIP_TEXT = 0.08
 CANDIDATE_LOG: list | None = None  # set to [] to record every candidate (tuning only)
+MASK_SOURCES = ("paper_", "texture_")
+LAWS_VECTORS = dict(L5=(1, 4, 6, 4, 1), E5=(-1, -2, 0, 2, 1), S5=(-1, 0, 2, 0, -1), R5=(1, -4, 6, -4, 1))
+LAWS_FINE_MASKS = ("E5E5", "S5S5", "R5R5", "E5S5", "S5E5")
+TEXTURE_WINDOW = 0.02
+TEXTURE_THRESHOLD_OFFSETS = (-0.6, -0.3, 0.0, 0.3)
+TEXTURE_MIN_BRIGHTNESS = (0.7, 0.9)
+
+
+def laws_texture_energy(gray: np.ndarray, window: int) -> np.ndarray:
+    g = gray.astype(np.float32)
+    energy = np.zeros_like(g)
+    for mask in LAWS_FINE_MASKS:
+        column, row = (np.float32(LAWS_VECTORS[mask[i : i + 2]]) for i in (0, 2))
+        energy += np.abs(cv2.sepFilter2D(g, -1, row, column))
+    return np.log1p(cv2.blur(energy / len(LAWS_FINE_MASKS), (window, window)))
+
+
+def texture_sources(gray: np.ndarray, d: int, otsu: float) -> tuple[list, np.ndarray]:
+    window = max(5, round(TEXTURE_WINDOW * d)) | 1
+    energy = laws_texture_energy(gray, window)
+    lo, hi = float(energy.min()), float(energy.max())
+    scaled = np.uint8(np.clip((energy - lo) / max(hi - lo, 1e-6) * 255, 0, 255))
+    split, _ = cv2.threshold(scaled, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    level = lo + split / 255 * (hi - lo)
+    # The energy window shrinks smooth regions by about half a window; grow them back.
+    grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (window + 7, window + 7))
+    sources = []
+    for factor in TEXTURE_MIN_BRIGHTNESS:
+        bright = gray > max(65.0, otsu * factor)
+        for offset in TEXTURE_THRESHOLD_OFFSETS:
+            smooth = cv2.dilate(((energy < level + offset) & bright).astype(np.uint8) * 255, grow)
+            sources.append((smooth, f"texture_{level + offset:.2f}_{factor}"))
+    return sources, (energy < level) & (gray > max(65.0, otsu * TEXTURE_MIN_BRIGHTNESS[0]))
+
+
+def _sample(image: np.ndarray, xy: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    h, w = image.shape[:2]
+    p = np.rint(xy).astype(int)
+    inside = (p[..., 0] >= 0) & (p[..., 0] < w) & (p[..., 1] >= 0) & (p[..., 1] < h)
+    return image[p[..., 1].clip(0, h - 1), p[..., 0].clip(0, w - 1)], inside
+
+
+def _background_like(
+    lab: np.ndarray, xy: np.ndarray, background: np.ndarray, paper: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    colors, inside = _sample(lab, xy)
+    x = colors[inside].astype(float)
+    to_background = np.min(np.linalg.norm(x[:, None] - background[None], axis=2), axis=1)
+    to_paper = np.min(np.linalg.norm(x[:, None] - paper[None], axis=2), axis=1)
+    like = np.zeros(inside.shape, bool)
+    like[inside] = to_background < to_paper
+    return like, inside
+
+
+def _spill_refit(
+    q: np.ndarray, lab: np.ndarray, paper_like: np.ndarray, distance: np.ndarray, text_mask_fn
+) -> tuple[np.ndarray, list]:
+    h, w = paper_like.shape
+    d = min(h, w)
+    center = q.mean(axis=0)
+    band = max(4, 0.015 * d)
+    t = np.linspace(0.05, 0.95, 80)
+    offsets = np.arange(0, PAGE_SPILL_SHIFT[1] * d, 0.006 * d)
+    o1, o2 = (g.ravel() for g in np.meshgrid(offsets, offsets, indexing="ij"))
+    shifts = o1[:, None] * (1 - t) + o2[:, None] * t
+    steps = np.linspace(1, 3, 5)[:, None, None]
+    lines = [np.cross([*q[i], 1.0], [*q[(i + 1) % 4], 1.0]) for i in range(4)]
+    text_mask = None
+    moved = []
+
+    def crossing(xy, n):
+        inner, _ = _sample(paper_like, xy + n * band)
+        outer, valid = _sample(paper_like, xy - n * band)
+        return inner & ~outer & valid, valid
+
+    def transition(xy, n):
+        edge, valid = crossing(xy, n)
+        return edge.sum(axis=-1) / np.maximum(valid.sum(axis=-1), 1)
+
+    for i in range(4):
+        a, b = q[i].astype(float), q[(i + 1) % 4].astype(float)
+        if any(
+            abs(a[k] - lim) < 4 and abs(b[k] - lim) < 4
+            for k, lim in ((0, 0), (0, w - 1), (1, 0), (1, h - 1))
+        ):
+            continue
+        v = b - a
+        n = np.array([-v[1], v[0]]) / max(np.linalg.norm(v), 1e-6)
+        if n @ (center - (a + b) / 2) < 0:
+            n = -n
+        side = a + v * t[:, None]
+        if transition(side, n) >= PAGE_SPILL_SIDE_TRANSITION:
+            continue  # the side already sits on a paper edge
+        xy = side + n * shifts[..., None]
+        near, _ = _sample(distance, xy)
+        support = np.mean(near < max(2, 0.005 * d), axis=1)
+        options = np.flatnonzero(
+            (support >= PAGE_SPILL_LINE_SUPPORT) & (np.maximum(o1, o2) >= PAGE_SPILL_SHIFT[0] * d)
+        )
+        if not len(options):
+            continue
+        rates = transition(xy[options], n)
+        best = int(np.argmax(support[options] * rates))
+        k = options[best]
+        wide = shifts[k] > 2 * band
+        if rates[best] < PAGE_SPILL_LINE_TRANSITION or wide.mean() < 0.25:
+            continue
+        # colors just outside the old side are background, just inside the new edge are paper
+        background, bg_inside = _sample(lab, side - n * band * steps)
+        paper, paper_inside = _sample(lab, xy[k] + n * band * steps)
+        paper_inside &= crossing(xy[k], n)[0]
+        if bg_inside.sum() < 30 or paper_inside.sum() < 30:
+            continue
+        background, paper = background[bg_inside].astype(float), paper[paper_inside].astype(float)
+        strip = side[wide] + n * (np.linspace(0, 1, 10)[:, None, None] * (shifts[k][wide] - band)[:, None])
+        like, inside = _background_like(lab, strip, background, paper)
+        edge = xy[k][wide] - n * band * np.linspace(0.5, 2.5, 5)[:, None, None]
+        edge_like, edge_inside = _background_like(lab, edge, background, paper)
+        paper_columns = (edge_like.sum(axis=0) < 0.5 * edge_inside.sum(axis=0)) & edge_inside.any(axis=0)
+        if (
+            like.sum() < PAGE_SPILL_STRIP_BACKGROUND * max(inside.sum(), 1)
+            or not edge_inside.any()
+            or paper_columns.mean() > PAGE_SPILL_EDGE_PAPER
+        ):
+            continue
+        if text_mask is None:
+            text_mask = text_mask_fn()
+        ink, _ = _sample(text_mask, strip)
+        if np.mean(ink[inside] > 0) > PAGE_SPILL_STRIP_TEXT:
+            continue
+        lines[i] = np.cross([*xy[k][0], 1.0], [*xy[k][-1], 1.0])
+        moved.append(dict(side=i, shift=[round(float(o1[k] / d), 3), round(float(o2[k] / d), 3)]))
+    if not moved:
+        return q, moved
+    corners = [np.cross(lines[i - 1], lines[i]) for i in range(4)]
+    if min(abs(c[2]) for c in corners) < 1e-9:
+        return q, []
+    refit = np.float32([c[:2] / c[2] for c in corners])
+    if (
+        not cv2.isContourConvex(refit.reshape(4, 1, 2))
+        or cv2.contourArea(refit) < 0.15 * h * w
+        or np.any(refit < -2)
+        or np.any(refit[:, 0] > w + 1)
+        or np.any(refit[:, 1] > h + 1)
+    ):
+        return q, []
+    return refit, moved
 
 
 def _boundary_text_conflict(
@@ -80,178 +236,210 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
     paper_like = (gray > max(65.0, otsu * 0.9)) & (hsv[..., 1] < 65)
     candidates = []
     seen = set()
-    for binary, method in sources:
-        contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-        for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:25]:
-            if cv2.contourArea(contour) < h * w * 0.15:
-                continue
-            for curve in [contour, cv2.convexHull(contour)]:
-                perimeter = cv2.arcLength(curve, True)
-                for eps in [0.008, 0.015, 0.025, 0.04]:
-                    poly = cv2.approxPolyDP(curve, eps * perimeter, True)
-                    if len(poly) != 4 or not cv2.isContourConvex(poly):
-                        continue
-                    q = order_quad(poly)
-                    key = tuple(np.rint(q / 4).astype(int).ravel())
-                    if key in seen:
-                        continue
-                    area = cv2.contourArea(q) / (w * h)
-                    sides = np.linalg.norm(np.roll(q, -1, axis=0) - q, axis=1)
-                    if not 0.15 <= area <= 0.985 or min(sides) < 0.16 * d:
-                        continue
-                    # Check the actual contour against four straight sides.
-                    points = (
-                        (cv2.convexHull(contour) if method.startswith("paper_") else contour)
-                        .reshape(-1, 2)
-                        .astype(np.float32)
-                    )
-                    residuals = []
-                    for a, b in zip(q, np.roll(q, -1, axis=0)):
-                        v = b - a
-                        t = np.clip(((points - a) @ v) / max(float(v @ v), 1e-6), 0, 1)
-                        residuals.append(np.linalg.norm(points - (a + t[:, None] * v), axis=1))
-                    boundary_error = float(np.percentile(np.min(residuals, axis=0), 90) / d)
-                    if boundary_error > (0.085 if method.startswith("paper_") else 0.025):
-                        continue
-                    angles = []
-                    for i in range(4):
-                        a, b = q[i - 1] - q[i], q[(i + 1) % 4] - q[i]
-                        angles.append(
-                            math.degrees(
-                                math.acos(
-                                    float(
-                                        np.clip(
-                                            a @ b / (np.linalg.norm(a) * np.linalg.norm(b)),
-                                            -1,
-                                            1,
+
+    def collect(sources):
+        for binary, method in sources:
+            contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+            for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:25]:
+                if cv2.contourArea(contour) < h * w * 0.15:
+                    continue
+                for curve in [contour, cv2.convexHull(contour)]:
+                    perimeter = cv2.arcLength(curve, True)
+                    for eps in [0.008, 0.015, 0.025, 0.04]:
+                        poly = cv2.approxPolyDP(curve, eps * perimeter, True)
+                        if len(poly) != 4 or not cv2.isContourConvex(poly):
+                            continue
+                        q = order_quad(poly)
+                        key = tuple(np.rint(q / 4).astype(int).ravel())
+                        if key in seen:
+                            continue
+                        area = cv2.contourArea(q) / (w * h)
+                        sides = np.linalg.norm(np.roll(q, -1, axis=0) - q, axis=1)
+                        if not 0.15 <= area <= 0.985 or min(sides) < 0.16 * d:
+                            continue
+                        # Check the actual contour against four straight sides.
+                        points = (
+                            (cv2.convexHull(contour) if method.startswith(MASK_SOURCES) else contour)
+                            .reshape(-1, 2)
+                            .astype(np.float32)
+                        )
+                        residuals = []
+                        for a, b in zip(q, np.roll(q, -1, axis=0)):
+                            v = b - a
+                            t = np.clip(((points - a) @ v) / max(float(v @ v), 1e-6), 0, 1)
+                            residuals.append(np.linalg.norm(points - (a + t[:, None] * v), axis=1))
+                        boundary_error = float(np.percentile(np.min(residuals, axis=0), 90) / d)
+                        if boundary_error > (0.085 if method.startswith(MASK_SOURCES) else 0.025):
+                            continue
+                        angles = []
+                        for i in range(4):
+                            a, b = q[i - 1] - q[i], q[(i + 1) % 4] - q[i]
+                            angles.append(
+                                math.degrees(
+                                    math.acos(
+                                        float(
+                                            np.clip(
+                                                a @ b / (np.linalg.norm(a) * np.linalg.norm(b)),
+                                                -1,
+                                                1,
+                                            )
                                         )
                                     )
                                 )
                             )
-                        )
-                    if min(angles) < 28 or max(angles) > 152:
-                        continue
-                    support, contrast, paper_band = [], [], []
-                    center = q.mean(axis=0)
-                    for a, b in zip(q, np.roll(q, -1, axis=0)):
-                        xy = a + (b - a) * np.linspace(0.05, 0.95, 100)[:, None]
-                        indices = np.rint(xy).astype(int)
-                        indices[:, 0] = indices[:, 0].clip(0, w - 1)
-                        indices[:, 1] = indices[:, 1].clip(0, h - 1)
-                        support.append(
-                            float(
-                                np.mean(distance[indices[:, 1], indices[:, 0]] < max(2, 0.005 * d))
-                            )
-                        )
-                        normal = center - (a + b) / 2
-                        normal /= max(np.linalg.norm(normal), 1e-6)
-                        # Just inside a true page edge there is paper; inside an edge
-                        # that belongs to the background (a table, a wall) there is not.
-                        band = np.rint(xy + normal * max(6, 0.03 * d)).astype(int)
-                        band[:, 0] = band[:, 0].clip(0, w - 1)
-                        band[:, 1] = band[:, 1].clip(0, h - 1)
-                        paper_band.append(float(np.mean(paper_like[band[:, 1], band[:, 0]])))
-                        inner = np.rint(xy + normal * max(4, 0.015 * d)).astype(int)
-                        outer = np.rint(xy - normal * max(4, 0.015 * d)).astype(int)
-                        valid = (
-                            (outer[:, 0] >= 0)
-                            & (outer[:, 0] < w)
-                            & (outer[:, 1] >= 0)
-                            & (outer[:, 1] < h)
-                        )
-                        if valid.sum() > 30:
-                            inner[:, 0] = inner[:, 0].clip(0, w - 1)
-                            inner[:, 1] = inner[:, 1].clip(0, h - 1)
-                            contrast.append(
+                        if min(angles) < 28 or max(angles) > 152:
+                            continue
+                        support, contrast, paper_band = [], [], []
+                        center = q.mean(axis=0)
+                        for a, b in zip(q, np.roll(q, -1, axis=0)):
+                            xy = a + (b - a) * np.linspace(0.05, 0.95, 100)[:, None]
+                            indices = np.rint(xy).astype(int)
+                            indices[:, 0] = indices[:, 0].clip(0, w - 1)
+                            indices[:, 1] = indices[:, 1].clip(0, h - 1)
+                            support.append(
                                 float(
-                                    np.median(
-                                        gray[inner[valid, 1], inner[valid, 0]].astype(float)
-                                        - gray[outer[valid, 1], outer[valid, 0]].astype(float)
-                                    )
+                                    np.mean(distance[indices[:, 1], indices[:, 0]] < max(2, 0.005 * d))
                                 )
                             )
-                    if method.startswith("paper_"):
-                        # A folded sheet has curved sides: validate its actual silhouette,
-                        # rather than demanding that the corner chords coincide with edges.
-                        silhouette = np.zeros_like(gray)
-                        cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED)
-                        inside = cv2.erode(silhouette, np.ones((11, 11), np.uint8))
-                        outside = cv2.dilate(silhouette, np.ones((11, 11), np.uint8))
-                        inner_ring = (silhouette > 0) & (inside == 0)
-                        outer_ring = (outside > 0) & (silhouette == 0)
-                        if inner_ring.sum() < 50 or outer_ring.sum() < 50:
+                            normal = center - (a + b) / 2
+                            normal /= max(np.linalg.norm(normal), 1e-6)
+                            # Just inside a true page edge there is paper; inside an edge
+                            # that belongs to the background (a table, a wall) there is not.
+                            band = np.rint(xy + normal * max(6, 0.03 * d)).astype(int)
+                            band[:, 0] = band[:, 0].clip(0, w - 1)
+                            band[:, 1] = band[:, 1].clip(0, h - 1)
+                            paper_band.append(float(np.mean(paper_like[band[:, 1], band[:, 0]])))
+                            inner = np.rint(xy + normal * max(4, 0.015 * d)).astype(int)
+                            outer = np.rint(xy - normal * max(4, 0.015 * d)).astype(int)
+                            valid = (
+                                (outer[:, 0] >= 0)
+                                & (outer[:, 0] < w)
+                                & (outer[:, 1] >= 0)
+                                & (outer[:, 1] < h)
+                            )
+                            if valid.sum() > 30:
+                                inner[:, 0] = inner[:, 0].clip(0, w - 1)
+                                inner[:, 1] = inner[:, 1].clip(0, h - 1)
+                                contrast.append(
+                                    float(
+                                        np.median(
+                                            gray[inner[valid, 1], inner[valid, 0]].astype(float)
+                                            - gray[outer[valid, 1], outer[valid, 0]].astype(float)
+                                        )
+                                    )
+                                )
+                        if method.startswith(MASK_SOURCES):
+                            # A folded sheet has curved sides: validate its actual silhouette,
+                            # rather than demanding that the corner chords coincide with edges.
+                            silhouette = np.zeros_like(gray)
+                            cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED)
+                            inside = cv2.erode(silhouette, np.ones((11, 11), np.uint8))
+                            outside = cv2.dilate(silhouette, np.ones((11, 11), np.uint8))
+                            inner_ring = (silhouette > 0) & (inside == 0)
+                            outer_ring = (outside > 0) & (silhouette == 0)
+                            if inner_ring.sum() < 50 or outer_ring.sum() < 50:
+                                continue
+                            separation = float(np.median(gray[inner_ring])) - float(
+                                np.median(gray[outer_ring])
+                            )
+                            fill_ratio = cv2.contourArea(contour) / max(cv2.contourArea(q), 1)
+                            if separation < 12 or not 0.80 < fill_ratio < 1.18:
+                                continue
+                            support = [float(np.exp(-boundary_error / 0.25))] * 4
+                            contrast = [separation]
+                        elif min(support) < 0.40 or not contrast or np.median(contrast) < 5:
                             continue
-                        separation = float(np.median(gray[inner_ring])) - float(
-                            np.median(gray[outer_ring])
+                        # Explicit border penalty reduces image-frame and cropped-page detections.
+                        border = np.mean(
+                            (q[:, 0] < 3) | (q[:, 0] > w - 4) | (q[:, 1] < 3) | (q[:, 1] > h - 4)
                         )
-                        fill_ratio = cv2.contourArea(contour) / max(cv2.contourArea(q), 1)
-                        if separation < 12 or not 0.80 < fill_ratio < 1.18:
-                            continue
-                        support = [float(np.exp(-boundary_error / 0.25))] * 4
-                        contrast = [separation]
-                    elif min(support) < 0.40 or not contrast or np.median(contrast) < 5:
-                        continue
-                    # Explicit border penalty reduces image-frame and cropped-page detections.
-                    border = np.mean(
-                        (q[:, 0] < 3) | (q[:, 0] > w - 4) | (q[:, 1] < 3) | (q[:, 1] > h - 4)
-                    )
-                    features = dict(
-                        support=float(np.mean(support)),
-                        contrast=float(np.clip(np.median(contrast) / 65, 0, 1)),
-                        area=float(np.sqrt(area)),
-                        border=float(border),
-                        paper=float(min(paper_band)),
-                    )
-                    score = sum(PAGE_SCORE_WEIGHTS[k] * v for k, v in features.items())
-                    seen.add(key)
-                    candidates.append(
-                        dict(
-                            corners=q.tolist(),
-                            score=float(score),
-                            features=features,
-                            method=method,
-                            area_fraction=float(area),
-                            boundary_p90_fraction=boundary_error,
-                            side_support=support,
-                            contrast=float(np.median(contrast)),
-                            silhouette=contour.reshape(-1, 2)[
-                                :: max(1, len(contour) // 600)
-                            ].tolist(),
+                        features = dict(
+                            support=float(np.mean(support)),
+                            contrast=float(np.clip(np.median(contrast) / 65, 0, 1)),
+                            area=float(np.sqrt(area)),
+                            border=float(border),
+                            paper=float(min(paper_band)),
                         )
-                    )
+                        score = sum(PAGE_SCORE_WEIGHTS[k] * v for k, v in features.items())
+                        seen.add(key)
+                        candidates.append(
+                            dict(
+                                corners=q.tolist(),
+                                score=float(score),
+                                features=features,
+                                method=method,
+                                area_fraction=float(area),
+                                boundary_p90_fraction=boundary_error,
+                                side_support=support,
+                                contrast=float(np.median(contrast)),
+                                silhouette=contour.reshape(-1, 2)[
+                                    :: max(1, len(contour) // 600)
+                                ].tolist(),
+                            )
+                        )
+
+    def select(paper_map):
+        candidates.sort(key=lambda c: -c["score"])
+        distinct = []
+        for c in candidates:
+            if all(
+                np.mean(np.linalg.norm(np.array(c["corners"]) - np.array(old["corners"]), axis=1)) / d
+                > 0.065
+                for old in distinct
+            ):
+                distinct.append(c)
+        best = distinct[0] if distinct else None
+        ambiguous = bool(
+            best and len(distinct) > 1 and best["score"] - distinct[1]["score"] < PAGE_AMBIGUITY_MARGIN
+        )
+        found = bool(best and best["score"] >= PAGE_ACCEPT_SCORE and not ambiguous)
+        boundary_conflict = False
+        if found and best["features"]["border"] >= PAGE_BORDER_VETO_THRESHOLD:
+            text_mask, _, _ = text_evidence(work, side=1000)
+            boundary_conflict = _boundary_text_conflict(
+                np.asarray(best["corners"], dtype=np.float32), text_mask, paper_map(best), d
+            )
+            found = not boundary_conflict
+        surface_conflict = False
+        if found and not best["method"].startswith("texture_"):
+            q = np.float32(best["corners"])
+            # single corners pinned to opposite frame edges with weak sides: the quad follows the desk
+            surface_conflict = isolated_frame_corners(q, gray.shape) and boundary_surface_conflict(q, distance, paper_like)
+            found = not surface_conflict
+        return distinct, best, ambiguous, found, boundary_conflict, surface_conflict
+
+    collect(sources)
     if CANDIDATE_LOG is not None:
         CANDIDATE_LOG.append(
             dict(scale=[im.shape[1] / w, im.shape[0] / h], d=d,
                  candidates=[dict(corners=c["corners"], features=c["features"]) for c in candidates])
         )
-    candidates.sort(key=lambda c: -c["score"])
-    distinct = []
-    for c in candidates:
-        if all(
-            np.mean(np.linalg.norm(np.array(c["corners"]) - np.array(old["corners"]), axis=1)) / d
-            > 0.065
-            for old in distinct
-        ):
-            distinct.append(c)
-    best = distinct[0] if distinct else None
-    ambiguous = bool(
-        best and len(distinct) > 1 and best["score"] - distinct[1]["score"] < PAGE_AMBIGUITY_MARGIN
-    )
-    found = bool(best and best["score"] >= PAGE_ACCEPT_SCORE and not ambiguous)
-    boundary_conflict = False
-    if found and best["features"]["border"] >= PAGE_BORDER_VETO_THRESHOLD:
-        text_mask, _, _ = text_evidence(work, side=1000)
-        boundary_conflict = _boundary_text_conflict(
-            np.asarray(best["corners"], dtype=np.float32), text_mask, paper_like, d
+    text_mask = None
+    distinct, best, ambiguous, found, boundary_conflict, surface_conflict = select(lambda c: paper_like)
+    screen = None if found else screen_window(work, edges)
+    if not found and screen is None:
+        # Fallback for paper on a light table: the paper is smooth, the table is textured.
+        texture, smooth = texture_sources(gray, d, otsu)
+        collect(texture)
+        distinct, best, ambiguous, found, boundary_conflict, surface_conflict = select(
+            lambda c: smooth if c["method"].startswith("texture_") else paper_like
         )
-        found = not boundary_conflict
     refinement = dict(applied=False, reason="no_accepted_page")
+    spill = []
     if found:
         q = np.float32(best["corners"])
-        if best["method"].startswith("paper_"):
+        if best["method"].startswith(MASK_SOURCES):
             refinement = dict(applied=False, reason="curved_silhouette_corners_preserved")
         else:
             q, refinement = refine_boundary(q, edges)
+        if not best["method"].startswith("texture_"):
+            q, spill = _spill_refit(
+                q,
+                cv2.cvtColor(work, cv2.COLOR_BGR2LAB),
+                paper_like,
+                distance,
+                lambda: text_evidence(work, side=1000)[0] if text_mask is None else text_mask,
+            )
         best["corners"] = q.tolist()
     if found:
         # Small color graph-cut recovers shadowed paper excluded by a brightness
@@ -290,26 +478,44 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                         c.reshape(-1, 2)[:: max(1, len(c) // 800)] / scale_xy
                     ).tolist()
                     refinement["silhouette"] = "bounded_color_graph_cut_500px_3_iterations"
+    if screen is not None:
+        q, refinement = refine_boundary(np.float32(screen["q"]), edges)
+        best = dict(corners=q.tolist(), silhouette=q.tolist(), method="screen_window", score=screen["score"])
+        distinct = [best] + distinct
+        found = True
+    overflow = None if found else clipped_page_candidate(blur, edges, sources)
+    if overflow:
+        best = overflow
+        distinct = [best] + distinct
+        refinement = dict(applied=False, reason=overflow["method"])
     factor = np.array([im.shape[1] / w, im.shape[0] / h])
     for c in distinct:
         # OpenCV resize uses pixel-center mapping, rather than a bare scale.
         c["silhouette"] = ((np.array(c["silhouette"]) + 0.5) * factor - 0.5).tolist()
         c["corners"] = ((np.array(c["corners"]) + 0.5) * factor - 0.5).tolist()
     result = dict(
-        found=found,
-        reason="accepted"
+        found=found or bool(overflow),
+        reason="screen_window"
+        if screen is not None
+        else "accepted"
         if found
+        else "frame_overflow"
+        if overflow
+        else "boundary_surface_conflict"
+        if surface_conflict
         else "ambiguous"
         if ambiguous
         else "boundary_text_conflict"
         if boundary_conflict
         else "insufficient_boundary_evidence",
         score=best["score"] if best else 0.0,
-        corners=best["corners"] if found else [],
+        corners=best["corners"] if found or overflow else [],
         top_candidates=distinct[:3],
-        silhouette=best["silhouette"] if found else [],
+        silhouette=best["silhouette"] if found or overflow else [],
+        method=best["method"] if overflow else None,
         score_is_probability=False,
         corner_refinement=refinement,
+        spill=spill,
         coordinate_frame="EXIF-oriented input pixel centers; cyclic TL,TR,BR,BL",
         limitations=[
             "Internal rectangular panels can imitate page boundaries.",
@@ -579,6 +785,8 @@ def page_summary(page: dict[str, Any]) -> dict[str, Any]:
     if page["found"]:
         out["method"] = page.get("method") or page["top_candidates"][0]["method"]
         out["corners"] = np.round(np.asarray(page["corners"], float), 1).tolist()
+        if page.get("spill"):
+            out["spill_sides"] = [m["side"] for m in page["spill"]]
     return out
 
 
@@ -633,8 +841,15 @@ def rectify_rgb(image: np.ndarray, info: dict | None = None, aspect: str = "quad
     w, h = max(2, round(w)), max(2, round(h))
     dst = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
     matrix = cv2.getPerspectiveTransform(q, dst)
+    # a page that runs out of the frame is filled with white paper beyond the photo
+    beyond = page.get("method") == "clipped_hough_frame"
     out = cv2.warpPerspective(
-        image, matrix, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
+        image,
+        matrix,
+        (w, h),
+        flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_CONSTANT if beyond else cv2.BORDER_REPLICATE,
+        borderValue=(255, 255, 255),
     )
     if info is not None:
         info["aspect"] = used

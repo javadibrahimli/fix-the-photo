@@ -7,7 +7,9 @@ part of the evaluated system (`rectify+orient`).
 | File | Contents |
 |:---|:---|
 | [`bbl/preprocess/pipelines.py`](../bbl/preprocess/pipelines.py) | The corrections registered for `run_eval.py` |
-| [`bbl/preprocess/geometry.py`](../bbl/preprocess/geometry.py) | Page detection, rectification, crop, skew estimation, boundary flattening |
+| [`bbl/preprocess/geometry.py`](../bbl/preprocess/geometry.py) | Page detection, texture generator, spill refit, rectification, crop, skew estimation, boundary flattening |
+| [`bbl/preprocess/screen.py`](../bbl/preprocess/screen.py) | Screen window: a chart or table on a monitor |
+| [`bbl/preprocess/page_candidates.py`](../bbl/preprocess/page_candidates.py) | Pages cut by the image frame, and the surface veto |
 | [`bbl/preprocess/fallback.py`](../bbl/preprocess/fallback.py) | Analysis view for photos without a detected page |
 | [`bbl/preprocess/orientation/evidence.py`](../bbl/preprocess/orientation/evidence.py) | Character-sized connected components |
 | [`bbl/preprocess/orientation/cues.py`](../bbl/preprocess/orientation/cues.py) | Text axis, glyph baselines, decimal points, bar anchoring, and the rule-based cascade |
@@ -45,12 +47,24 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | Refinement | Each side is refitted to nearby edge pixels with a robust (Welsch) line fit |
 | Ranking | Weighted score of edge support, contrast across the boundary, area, distance from the image border and paper colour inside; the best candidate is accepted above a threshold unless a different runner-up is close |
 | Border-text veto | A candidate that touches the image border is rejected when text is dense just inside its border and the paper mask hardly changes across it: such a border cuts through the page or follows the desk |
+| Surface veto | A candidate whose only contact with the image border is two single corners on opposite edges is rejected when its sides lack evenly distributed edge support and paper lies on neither side of them, or when its inside is mostly not paper: it follows the desk |
+| Spill refit | A side with no paper edge under it is moved inwards to a parallel line with edge support, provided the strip between the two lines has the colour of the background (nearest of sampled background and paper colours in Lab) and almost no text |
 | Rectification | Homography from the four corners to a rectangle with the measured side lengths, bicubic warp |
+
+When no candidate is accepted, three more generators are tried in this order; the first that finds a page wins.
+
+| Generator | For | Algorithm |
+|:---|:---|:---|
+| Screen window | A chart or table on a monitor | The print is removed by a morphological closing; bright regions at five thresholds and three openings give convex quadrilaterals, whose sides are refitted to the region outline. Every side must have a dark surround (the bezel) and the region must fill the quadrilateral; a side that is bright on both sides near the image border is moved onto the border |
+| Texture | White paper on a light table | Laws texture energy (E5E5, S5S5, R5R5, E5S5, S5E5) in a window of 2% of the image; regions that are smooth (below the Otsu level of the energy) and bright become extra paper masks for the same quadrilateral search |
+| Page cut by the frame | A sheet that runs out of the photo | The visible sides of the paper silhouette are fitted with probabilistic Hough segments that lie on edges; the image border supplies one or two missing sides. The quadrilateral must match the silhouette (IoU of at least 0.9), and the part beyond the photo is filled with white |
 
 The weights and thresholds were tuned on the train split of hand-labelled page corners outside WildDoc
 (Roboflow Paper Corner Detection, `tune_page_detector.py`). A second set of weights tuned on the development
 photos was also evaluated (see [Measurements](#page-detection)); it gave the same model accuracy and was not adopted.
-The border-text veto from the same work was adopted.
+The border-text veto from the same work was adopted. The surface veto and the generator for pages cut by the frame
+are by Deniz Karhan, the screen window, texture generator and spill refit by Javad Ibrahimli; all were developed on
+the development photos and the 2,000 phase 2 photos.
 
 ## Fallback view
 
@@ -185,6 +199,22 @@ equal on the development photos (official metric 305 and 307 of 400 correct answ
 orientation 95.3% for both), so the settings tuned outside WildDoc were kept. The border-text veto alone rejects 7 of
 the 400 development pages and 22 of the 2,000 phase 2 pages; on the development photos it corrected 3 answers and
 changed no correct answer.
+
+Phase 2 added the screen window, the texture generator, pages cut by the frame, the spill refit and the surface veto.
+Photos whose page changed, and the answers this fixed or broke (official metric, same frozen model):
+
+| Change | Development photos | Fixed / broken | Phase 2 photos | Fixed / broken |
+|:---|:---:|:---:|:---:|:---:|
+| Screen window | 12 | 0 / 0 | 51 | 8 / 0 |
+| Texture (paper on a light table) | 33 | 1 / 0 | 158 | 18 / 5 |
+| Page cut by the frame | 12 | 0 / 0 | 40 | 6 / 2 |
+| Accepted page moved by the spill refit or the surface veto | 41 | 2 / 0 | 161 | 12 / 1 |
+| All | 98 | 3 / 0 | 410 | 44 / 8 |
+
+A page is now found on 373 of the 400 development photos (316 before) and on 1,868 of the 2,000 phase 2 photos
+(1,620 before). Accuracy goes from 77.5 to 78.3 on the development photos and from 66.8 to 68.6 on the phase 2
+photos (McNemar p < 0.001). Only photos whose page or quarter turn changed were run through the model again; all
+others have identical model input and keep their answer (`reused.json` in each run folder).
 
 ### AI backup
 
