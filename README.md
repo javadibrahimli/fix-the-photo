@@ -46,18 +46,33 @@ contains no neural network. An optional AI backup steps in only where the classi
 
 </div>
 
-For upside-down and sideways documents, try `rectify+orient_ensemble`. It checks uncertain decisions on nine
-text regions before using the full page and OCR. [Setup, example code and measured results](results/rotation/README.md).
-
-[Previous geometry and orientation evaluation](results/geometry/README.md) covers the new edge refinement,
-two-view orientation and optional OCR check. The original project results below refer to earlier runs.
-
 ## Contents
 
-[The problem](#the-problem) &middot; [Method](#method) &middot; [Results](#results) &middot;
+[Document orientation](#document-orientation) &middot; [The problem](#the-problem) &middot; [Method](#method) &middot; [Results](#results) &middot;
 [Benchmark issues](#benchmark-issues) &middot; [What did not help](#what-did-not-help) &middot;
 [Future work](#future-work) &middot; [Repository](#repository) &middot;
 [Reproducing the results](#reproducing-the-results) &middot; [References](#references)
+
+## Document orientation
+
+**13 December 2026** · The new `rectify+orient_ensemble` pipeline refines page edges at the original resolution
+and checks uncertain rotations with PP-LCNet. It compares nine text regions, then checks the center crop and
+full page at four angles if the regions disagree. Tesseract handles unresolved cases. The classical pipeline remains available.
+
+| Before | After | What changed |
+|:---:|:---:|:---|
+| <img src="docs/assets/orientation/rotation-2-369-before.jpg" width="220" alt="Upside-down football results table photographed at an angle"> | <img src="docs/assets/orientation/rotation-2-369-after.jpg" width="220" alt="Upright table with the season and competition headers at the top"> | **Dense print** · The previous method left the table upside down. Local text votes selected a 180° turn after perspective correction. |
+| <img src="docs/assets/orientation/rotation-2-487-before.jpg" width="220" alt="Sideways white text on a dark, curved sheet"> | <img src="docs/assets/orientation/rotation-2-487-after.jpg" width="220" alt="The curved sheet with column headers at the top and its edges preserved"> | **Curved sheet** · The center and full page agreed on 270° clockwise. With no reliable page boundary, the pipeline kept the full frame. |
+
+<sub>Downscaled WildDoc photos (ByteDance, academic use). Original tables from Wikipedia via TabFact and TableVQA.
+Samples <code>TableVQA-vtabfact-2-369</code> and <code>TableVQA-vtabfact-2-487</code>.</sub>
+
+The ensemble improved upright outputs from **293 to 296** on the 296 registered photos in the 400-photo
+development set, and from **99 to 100** on a second sample. On 100 additional photos with no duplicate JPEGs
+from either set, **98 ended upright**, including all 15 upside-down inputs. One upright input was turned incorrectly.
+These figures measure reading direction. The broader results below describe earlier runs.
+
+[Setup and orientation benchmarks](results/rotation/README.md) · [Page boundary evaluation](results/geometry/README.md)
 
 ## The problem
 
