@@ -85,16 +85,20 @@ def _pipeline_bgr(
             matrix=matrix.tolist(),
             description="Insufficient boundary evidence: perspective correction skipped. The preview may be resized only when a size limit is requested.",
         )
-    orientation = (
-        dict(
-            method="user",
-            clockwise=args.rotate,
-            semantic_direction_resolved=True,
-            reason="explicit_user_override",
-        )
-        if args.rotate is not None
-        else reading_orientation(im, args.orientation, args.osd_min_confidence)
-    )
+    if args.rotate is not None:
+        orientation = dict(method="user", clockwise=args.rotate, semantic_direction_resolved=True,
+                           reason="explicit_user_override")
+    elif args.orientation == "ensemble":
+        from .orientation.fusion import resolve_rotation
+
+        orientation = resolve_rotation(im, page["found"], ai_fallback=True, ensemble=True)
+        method = orientation.get("fallback", "classical")
+        if method == "none":
+            method = "classical"
+        orientation.update(method=method, semantic_direction_resolved=orientation["confident"],
+                           reason=method if orientation["confident"] else "uncertain_orientation")
+    else:
+        orientation = reading_orientation(im, args.orientation, args.osd_min_confidence)
     clockwise = orientation["clockwise"]
     if clockwise:
         im, rotation = quarter_turn(im, clockwise)
@@ -292,7 +296,7 @@ def preprocess_rgb(
     full_report: bool = False,
 ) -> np.ndarray:
     image = as_rgb(image)
-    if orientation not in ("geometry", "auto", "osd", "off"):
+    if orientation not in ("geometry", "auto", "osd", "off", "ensemble"):
         raise ValueError("Unsupported orientation mode")
     if rotate not in (None, 0, 90, 180, 270) or max_side < 0:
         raise ValueError("Invalid rotation or maximum side")

@@ -46,7 +46,10 @@ contains no neural network. An optional AI backup steps in only where the classi
 
 </div>
 
-[Current geometry and orientation evaluation](results/geometry/README.md) covers the new edge refinement,
+For upside-down and sideways documents, try `rectify+orient_ensemble`. It checks uncertain decisions on nine
+text regions before using the full page and OCR. [Setup, example code and measured results](results/rotation/README.md).
+
+[Previous geometry and orientation evaluation](results/geometry/README.md) covers the new edge refinement,
 two-view orientation and optional OCR check. The original project results below refer to earlier runs.
 
 ## Contents

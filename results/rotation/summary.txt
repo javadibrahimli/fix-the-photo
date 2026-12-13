@@ -1,0 +1,39 @@
+dev 400 registered 296 unique registered 246
+All decisions {'lcnet_page': 17, 'classical': 325, 'tesseract_four_rotation_readability': 13, 'lcnet_tiles': 36, 'none': 9}
+previous 293 unique correct 243
+    0 degrees 133/133
+   90 degrees 46/46
+  180 degrees 49/51
+  270 degrees 65/66
+  errors ['TableVQA-vtabfact-2-369', 'TableVQA-vtabfact-4-369', 'TableVQA-vtabfact-1-498']
+turn 296 unique correct 246
+    0 degrees 133/133
+   90 degrees 46/46
+  180 degrees 51/51
+  270 degrees 66/66
+  errors []
+main100 100 registered 100 unique registered 100
+All decisions {'classical': 84, 'lcnet_page': 4, 'tesseract_four_rotation_readability': 3, 'lcnet_tiles': 9}
+previous 99 unique correct 99
+    0 degrees 49/49
+   90 degrees 15/15
+  180 degrees 14/14
+  270 degrees 21/22
+  errors ['TableVQA-vtabfact-2-487']
+turn 100 unique correct 100
+    0 degrees 49/49
+   90 degrees 15/15
+  180 degrees 14/14
+  270 degrees 22/22
+  errors []
+fresh100 100 registered 100 unique registered 100
+All decisions {'classical': 82, 'lcnet_tiles': 9, 'lcnet_page': 4, 'tesseract_four_rotation_readability': 3, 'none': 2}
+turn 98 unique correct 98
+    0 degrees 46/47
+   90 degrees 9/9
+  180 degrees 15/15
+  270 degrees 28/29
+  errors ['ChartQA-test_augmented-2-2226', 'TableVQA-fintabnetqa-3-108']
+Paired OCR candidates 12
+orient_ai mean 16.536 median 13.403
+orient_ensemble mean 9.552 median 5.067

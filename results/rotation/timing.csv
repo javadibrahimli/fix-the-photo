@@ -1,0 +1,13 @@
+index,orient_ai,orient_ensemble,old_turn,new_turn
+TableVQA-fintabnetqa-3-68,9.5436,2.2385,270,270
+ChartQA-test_augmented-4-2167,13.2551,20.6893,0,0
+ChartQA-test_augmented-4-2465,3.2226,0.7633,0,0
+ChartQA-test_human-4-852,30.4714,31.6484,270,270
+TableVQA-vtabfact-2-369,25.537,5.1639,0,180
+TableVQA-fintabnetqa-3-47,17.4314,2.4221,0,0
+TableVQA-vtabfact-4-369,28.0135,5.398,0,270
+TableVQA-vtabfact-2-318,34.4596,29.2371,270,270
+ChartQA-test_human-3-780,13.5503,4.722,90,90
+ChartQA-test_augmented-2-2244,10.6863,4.9708,180,180
+TableVQA-vwtq_syn-3-714,4.937,5.6112,270,270
+ChartQA-test_human-3-56,7.3297,1.7541,0,0

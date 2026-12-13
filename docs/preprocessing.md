@@ -1,7 +1,8 @@
 # Method details and measurements
 
 The classical pipeline uses OpenCV and NumPy. Optional stages can call local Tesseract or DocAligner.
-For the current implementation, datasets and paired measurements see the
+For the optional multi-view orientation classifier see the [rotation report](../results/rotation/README.md).
+For the earlier implementation, datasets and paired measurements see the
 [geometry evaluation](../results/geometry/README.md). The historical tables below predate these changes.
 
 | File | Contents |
@@ -34,6 +35,7 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | `orient` | quarter turn from the two-stage decision below | What does classical orientation achieve? |
 | `rectify_ai` | as `rectify`; when no page is found, a neural corner detector proposes the corners | How much does a neural page backup add? |
 | `orient_ai` | as `orient`; local Tesseract can resolve uncertain or low-score decisions | How much does a neural orientation backup add? |
+| `orient_ensemble` | classical direction with local PP-LCNet voting, rotated page verification and OCR fallback | Can small text resolve uncertain decisions? |
 | `orient_rules` | quarter turn from the rule-based cascade | Baseline for `orient` |
 | `orient_auto` | Tesseract orientation and readability when installed, rules as fallback | How close is a neural OCR engine? |
 | `scan`, `scan_ocr` | all geometric and photometric stages | What does a full scan-app pipeline give? |

@@ -162,11 +162,22 @@ def tesseract_rotation(bgr: np.ndarray) -> tuple[int, str] | None:
     return None
 
 
-def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False, ai_fallback: bool = False) -> np.ndarray:
-    image = as_rgb(image)
-    bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+def resolve_rotation(bgr: np.ndarray, page_found: bool, *, ai_fallback: bool, ensemble: bool,
+                     rgb: np.ndarray | None = None) -> dict:
+    """Decide once so the scan pipeline can compose its own transform matrix."""
     r = estimate_rotation(bgr, page_found)
-    if ai_fallback and (not r["confident"] or r["probability"] < OCR_THRESHOLD):
+    uncertain = not r["confident"] or r["probability"] < OCR_THRESHOLD
+    # A fallback crop has no verified page boundary and needs stronger evidence.
+    check_view = not page_found and r["probability"] < .95
+    decision = None
+    if ensemble and (uncertain or check_view) and r["characters"] >= 20:
+        from .document import document_rotation
+
+        decision = document_rotation(rgb if rgb is not None else cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    if decision:
+        r.update(clockwise=decision["clockwise"], confident=True, fallback=decision["method"],
+                 model_score=decision["score"], classical_probability=r.pop("probability"))
+    elif ai_fallback and uncertain:
         # neural OCR (Tesseract LSTM) decides only when the classical evidence is too weak
         t = tesseract_rotation(bgr)
         r["fallback"] = t[1] if t else "none"
@@ -174,6 +185,14 @@ def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = F
             r["clockwise"] = t[0]
             r["confident"] = True
             r["classical_probability"] = r.pop("probability")
+    return r
+
+
+def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False, ai_fallback: bool = False,
+               ensemble: bool = False) -> np.ndarray:
+    image = as_rgb(image)
+    bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    r = resolve_rotation(bgr, page_found, ai_fallback=ai_fallback, ensemble=ensemble, rgb=image)
     if info is not None:
         info["orientation"] = r
         if not r["clockwise"]:

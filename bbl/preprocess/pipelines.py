@@ -75,3 +75,10 @@ def scan_ocr(image: np.ndarray, info: dict) -> np.ndarray:
     from .scan import preprocess_rgb
 
     return preprocess_rgb(image, info, orientation="auto")
+
+
+@register("orient_ensemble")
+def orient_ensemble(image: np.ndarray, info: dict) -> np.ndarray:
+    from .orientation.fusion import orient_rgb
+
+    return orient_rgb(image, info, page_found=page_found_earlier(info), ai_fallback=True, ensemble=True)

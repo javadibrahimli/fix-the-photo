@@ -26,3 +26,6 @@ third_party/vlmevalkit/
 
 # visual inspection output (derived from WildDoc photos, academic use only)
 results/scan_demo/
+
+# Optional local orientation classifier
+.models/

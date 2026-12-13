@@ -355,7 +355,7 @@ def main() -> int:
         help="Override automatic reading direction; clockwise after perspective, all inputs",
     )
     parser.add_argument(
-        "--orientation", choices=["auto", "geometry", "osd", "off"], default="geometry"
+        "--orientation", choices=["auto", "geometry", "osd", "off", "ensemble"], default="geometry"
     )
     parser.add_argument("--osd-min-confidence", type=float, default=15.0)
     parser.add_argument("--self-test", action="store_true")
