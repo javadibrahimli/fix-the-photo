@@ -1,8 +1,8 @@
 # Method details and measurements
 
-All corrections are classical image processing with OpenCV and NumPy. The only exception is the optional
-`orient_auto` variant, which asks a locally installed Tesseract for the reading direction; it is a reference, not
-part of the evaluated system (`rectify+orient`).
+The classical pipeline uses OpenCV and NumPy. Optional stages can call local Tesseract or DocAligner.
+For the current implementation, datasets and paired measurements see the
+[geometry evaluation](../results/geometry/README.md). The historical tables below predate these changes.
 
 | File | Contents |
 |:---|:---|
@@ -33,7 +33,7 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | `rectify_a4` | as `rectify`, snapped to 1 : 1.414 when the long/short ratio is 1.15 to 1.75 | Does the true page aspect matter? |
 | `orient` | quarter turn from the two-stage decision below | What does classical orientation achieve? |
 | `rectify_ai` | as `rectify`; when no page is found, a neural corner detector proposes the corners | How much does a neural page backup add? |
-| `orient_ai` | as `orient`; when the decision is not confident, Tesseract's reading direction decides | How much does a neural orientation backup add? |
+| `orient_ai` | as `orient`; local Tesseract can resolve uncertain or low-score decisions | How much does a neural orientation backup add? |
 | `orient_rules` | quarter turn from the rule-based cascade | Baseline for `orient` |
 | `orient_auto` | Tesseract orientation and readability when installed, rules as fallback | How close is a neural OCR engine? |
 | `scan`, `scan_ocr` | all geometric and photometric stages | What does a full scan-app pipeline give? |
@@ -51,7 +51,12 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | Spill refit | A side with no paper edge under it is moved inwards to a parallel line with edge support, provided the strip between the two lines has the colour of the background (nearest of sampled background and paper colours in Lab) and almost no text |
 | Rectification | Homography from the four corners to a rectangle with the measured side lengths, bicubic warp |
 
-When no candidate is accepted, three more generators are tried in this order; the first that finds a page wins.
+Mask detections also undergo a native-resolution contrast check. For low-contrast recovery, a search for
+four signed boundaries runs after the screen and texture detectors and before the clipped-page detector.
+It can also replace a mask near the frame if a large, enclosed sheet has all four sides verified.
+See [boundary.py](../bbl/preprocess/boundary.py) for support and displacement checks.
+
+The other generators are listed below.
 
 | Generator | For | Algorithm |
 |:---|:---|:---|
@@ -132,8 +137,10 @@ The cues are computed on the image as it stands and turned by 90 degrees. Two lo
 | Axis | Difference between the two orientations in characters on shared lines, glyph-score strength, decimal votes, vote margin and component count; neighbour-alignment ratio; projection-energy ratio; axis-hint flag; axis margin of the character vote; median glyph aspect ratio (10) | p(text runs vertically) |
 | Direction | Glyph score weighted by its support; decimal votes, normalised and signed log; bar score, used only on a detected page; direction margin of the character vote, raw and clipped (6) | p(upright \| axis), shared by both axes |
 
-The probability of each quarter turn is the product of the two, and the photo is turned by the most probable one
-only if its probability is at least 0.6. The 18 parameters are fitted on the 296 registered development photos,
+Each view scores the four turns by multiplying the axis and direction probabilities. When the maximum is
+below 0.75 and at least 20 character votes are available, a second scale and rotated view can contribute a
+second distribution. The two distributions are averaged after mapping angles back. A turn requires at least
+ten votes and a final score of 0.60. The 18 parameters are fitted on the 296 registered development photos,
 each turned four times (`train_fusion.py`); the script also reports a 5-fold cross-validation grouped by question.
 The stored parameters were fitted before the border-text veto was added to the page detector. With the veto,
 `train_fusion.py` now returns parameters within 0.06 of the stored ones and the same cross-validated result (95.3%);
@@ -221,8 +228,8 @@ others have identical model input and keep their answer (`reused.json` in each r
 `rectify_ai` runs the classical detector first. Only when it finds no page, the DocAligner corner model
 (DocsaidLab, Apache-2.0, `fastvit_sa24` heatmap regression, run with OpenCV's DNN module) proposes four corners; a
 non-convex quadrilateral or one smaller than 5% of the image is discarded, and the photo then stays as it is.
-`orient_ai` runs the classical decision first. Only when the most probable quarter turn stays below the threshold, the
-Tesseract orientation (OSD, then the four-rotation readability of the LSTM reader) decides.
+`orient_ai` runs the classical decision first. If the score is below 0.90 or the decision is unresolved,
+Tesseract checks OSD and then four-way readability. An inconclusive check leaves the classical result intact.
 
 | Phase 2 photos (2,000) | Classical | + page backup | + orientation backup |
 |:---|:---:|:---:|:---:|

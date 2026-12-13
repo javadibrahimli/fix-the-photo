@@ -1,0 +1,50 @@
+dev
+before
+clockwise N=400, registered=296, raw label agreement=283, upright=286, harmed=3, fixed=156, originally upright=133
+found 375 accepted 281 IoU>=.90 99 IoU<.80 103 coverage>=.98 218 median error % 3.654086770092905
+clockwise N=246, registered=246, raw label agreement=235, upright=238, harmed=2, fixed=127, originally upright=113
+found 235 accepted 235 IoU>=.90 94 IoU<.80 80 coverage>=.98 183 median error % 3.241363082805107
+ocr_turn N=400, registered=296, raw label agreement=288, upright=291, harmed=3, fixed=161, originally upright=133
+found 375 accepted 281 IoU>=.90 99 IoU<.80 103 coverage>=.98 218 median error % 3.654086770092905
+ocr_turn N=246, registered=246, raw label agreement=239, upright=242, harmed=2, fixed=131, originally upright=113
+found 235 accepted 235 IoU>=.90 94 IoU<.80 80 coverage>=.98 183 median error % 3.241363082805107
+final
+clockwise N=400, registered=296, raw label agreement=286, upright=289, harmed=1, fixed=157, originally upright=133
+found 375 accepted 281 IoU>=.90 98 IoU<.80 103 coverage>=.98 218 median error % 3.6027227984276466
+clockwise N=246, registered=246, raw label agreement=237, upright=240, harmed=1, fixed=128, originally upright=113
+found 235 accepted 235 IoU>=.90 93 IoU<.80 80 coverage>=.98 183 median error % 3.241363082805107
+ocr_turn N=400, registered=296, raw label agreement=290, upright=293, harmed=0, fixed=160, originally upright=133
+found 375 accepted 281 IoU>=.90 98 IoU<.80 103 coverage>=.98 218 median error % 3.6027227984276466
+ocr_turn N=246, registered=246, raw label agreement=240, upright=243, harmed=0, fixed=130, originally upright=113
+found 235 accepted 235 IoU>=.90 93 IoU<.80 80 coverage>=.98 183 median error % 3.241363082805107
+clockwise gains 5 losses 2
+fixed ['ChartQA-test_augmented-4-1709', 'ChartQA-test_human-4-852', 'ChartQA-test_human-1-991', 'ChartQA-test_human-3-991', 'TableVQA-vtabfact-1-498']
+regressions ['ChartQA-test_augmented-2-2234', 'TableVQA-vtabfact-4-483']
+remaining ['ChartQA-test_augmented-1-1767', 'ChartQA-test_augmented-2-1767', 'ChartQA-test_augmented-3-1767', 'ChartQA-test_augmented-2-2234', 'TableVQA-vtabfact-2-369', 'TableVQA-vtabfact-4-369', 'TableVQA-vtabfact-4-483']
+ocr_turn gains 3 losses 1
+fixed ['ChartQA-test_augmented-4-1709', 'ChartQA-test_human-1-991', 'ChartQA-test_human-3-991']
+regressions ['TableVQA-vtabfact-1-498']
+remaining ['TableVQA-vtabfact-2-369', 'TableVQA-vtabfact-4-369', 'TableVQA-vtabfact-1-498']
+main100
+before
+clockwise N=100, registered=100, raw label agreement=93, upright=94, harmed=1, fixed=46, originally upright=49
+found 97 accepted 97 IoU>=.90 44 IoU<.80 31 coverage>=.98 75 median error % 3.112288827218801
+ocr_turn N=100, registered=100, raw label agreement=95, upright=96, harmed=1, fixed=48, originally upright=49
+found 97 accepted 97 IoU>=.90 44 IoU<.80 31 coverage>=.98 75 median error % 3.112288827218801
+final
+clockwise N=100, registered=100, raw label agreement=92, upright=93, harmed=0, fixed=44, originally upright=49
+found 97 accepted 97 IoU>=.90 44 IoU<.80 31 coverage>=.98 75 median error % 3.112288827218801
+ocr_turn N=100, registered=100, raw label agreement=98, upright=99, harmed=0, fixed=50, originally upright=49
+found 97 accepted 97 IoU>=.90 44 IoU<.80 31 coverage>=.98 75 median error % 3.112288827218801
+clockwise gains 1 losses 2
+fixed ['ChartQA-test_augmented-4-2116']
+regressions ['ChartQA-test_human-3-1028', 'TableVQA-fintabnetqa-2-152']
+remaining ['ChartQA-test_human-1-1151', 'ChartQA-test_human-3-1028', 'ChartQA-test_augmented-1-1777', 'TableVQA-vwtq-1-985', 'TableVQA-vtabfact-2-487', 'TableVQA-fintabnetqa-2-152', 'TableVQA-vwtq-1-1446']
+ocr_turn gains 3 losses 0
+fixed ['ChartQA-test_augmented-4-2116', 'ChartQA-test_augmented-1-1777', 'TableVQA-vwtq-1-1446']
+regressions []
+remaining ['TableVQA-vtabfact-2-487']
+boundaries-before 100 found 94 IoU>=.90 89 all four within 1% 89 median error % 0.050805183000000004
+boundaries-final 100 found 97 IoU>=.90 95 all four within 1% 95 median error % 0.05016893
+validation-before 100 found 93 IoU>=.90 91 all four within 1% 91 median error % 0.05029676
+validation-final 100 found 94 IoU>=.90 94 all four within 1% 94 median error % 0.050107095000000004

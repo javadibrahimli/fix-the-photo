@@ -6,6 +6,7 @@ from typing import Any
 import cv2
 import numpy as np
 
+from .boundary import contrast_page, localize_edges
 from .imaging import as_rgb, order_quad, small
 from .orientation.evidence import text_evidence
 from .page_candidates import boundary_surface_conflict, clipped_page_candidate, isolated_frame_corners
@@ -483,6 +484,27 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         best = dict(corners=q.tolist(), silhouette=q.tolist(), method="screen_window", score=screen["score"])
         distinct = [best] + distinct
         found = True
+    # A bright desktop can absorb a page into its silhouette. Only replace
+    # a near-frame mask with a large, fully supported quadrilateral inside it.
+    inspect_mask = False
+    if found and best["method"].startswith(MASK_SOURCES):
+        mask_quad = np.float32(best["corners"])
+        margin = np.minimum(mask_quad, [w-1, h-1] - mask_quad)
+        inspect_mask = (margin.min(axis=1) < .05 * d).sum() >= 2
+    if inspect_mask or (not found and not (boundary_conflict or surface_conflict)):
+        recovered = contrast_page(work, gray)
+        if recovered is not None and inspect_mask:
+            area = cv2.contourArea(np.float32(recovered))
+            common, _ = cv2.intersectConvexConvex(mask_quad, np.float32(recovered))
+            if not (.50 < area / cv2.contourArea(mask_quad) < .93 and common > .97 * area):
+                recovered = None
+        if recovered is not None:
+            best = dict(corners=recovered.tolist(), silhouette=recovered.tolist(),
+                        method="contrast_lines", score=0.0)
+            spill = []
+            distinct.insert(0, best)
+            found = True
+            refinement = dict(applied=True, reason="four_supported_sides")
     overflow = None if found else clipped_page_candidate(blur, edges, sources)
     if overflow:
         best = overflow
@@ -493,6 +515,11 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         # OpenCV resize uses pixel-center mapping, rather than a bare scale.
         c["silhouette"] = ((np.array(c["silhouette"]) + 0.5) * factor - 0.5).tolist()
         c["corners"] = ((np.array(c["corners"]) + 0.5) * factor - 0.5).tolist()
+    if found and best["method"].startswith(MASK_SOURCES):
+        localized, count = localize_edges(im, np.asarray(best["corners"]))
+        if count >= 3:
+            best["corners"] = localized.tolist()
+            refinement.update(applied=True, reason="native_contrast_lines", supported_sides=count)
     result = dict(
         found=found or bool(overflow),
         reason="screen_window"

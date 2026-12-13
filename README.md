@@ -46,6 +46,9 @@ contains no neural network. An optional AI backup steps in only where the classi
 
 </div>
 
+[Current geometry and orientation evaluation](results/geometry/README.md) covers the new edge refinement,
+two-view orientation and optional OCR check. The original project results below refer to earlier runs.
+
 ## Contents
 
 [The problem](#the-problem) &middot; [Method](#method) &middot; [Results](#results) &middot;

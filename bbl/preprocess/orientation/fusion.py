@@ -5,7 +5,7 @@ import numpy as np
 
 from ..fallback import fallback_view
 from ..imaging import as_rgb, quarter_turn
-from .charshape import character_components, character_vote
+from .charshape import character_components, character_features, rotation_log_likelihood
 from .cues import DIRECTION_SIDE, axis_orientation, bar_direction, punctuation_votes, text_direction
 
 MODEL = Path(__file__).parent / "models" / "fusion.npz"
@@ -22,8 +22,9 @@ def weights() -> dict:
     return _weights
 
 
-def analysis_side(im: np.ndarray) -> int:
-    _, stats = character_components(im, DIRECTION_SIDE)
+def analysis_side(im: np.ndarray, stats=None) -> int:
+    if stats is None:
+        _, stats = character_components(im, DIRECTION_SIDE)
     if len(stats) < 10:
         return DIRECTION_SIDE
     height = float(np.median(stats[:, 3]))
@@ -63,9 +64,18 @@ def cue_values(im: np.ndarray, side: int) -> dict:
 
 def orientation_evidence(im: np.ndarray, page_found: bool) -> dict:
     view, kind = analysis_view(im, page_found)
-    side = analysis_side(view)
-    scores, n = character_vote(view, side)
-    return dict(kind=kind, side=side, aspect=glyph_aspect(character_components(view, side)[1]), votes=scores, n_votes=n,
+    return _view_evidence(view, kind)
+
+
+def _view_evidence(view: np.ndarray, kind: str, side: int | None = None) -> dict:
+    labels, stats = character_components(view, side or DIRECTION_SIDE)
+    if side is None:
+        side = analysis_side(view, stats)
+        if side != DIRECTION_SIDE:
+            labels, stats = character_components(view, side)
+    features = character_features(labels, stats)
+    scores = rotation_log_likelihood(features) if len(features) else np.zeros(4)
+    return dict(kind=kind, side=side, aspect=glyph_aspect(stats), votes=scores, n_votes=len(features),
                 as_is=cue_values(view, side), turned=cue_values(quarter_turn(view, 90)[0], side))
 
 
@@ -106,13 +116,41 @@ def rotation_probabilities(e: dict) -> dict[int, float]:
     return {0: (1 - vertical) * upright, 180: (1 - vertical) * (1 - upright), 90: vertical * sideways, 270: vertical * (1 - sideways)}
 
 
+# Preserve a native decision with 3:1 odds against all other classes combined.
+RECHECK_THRESHOLD = 0.75
+OCR_THRESHOLD = 0.90
+
+
+def _second_view(view: np.ndarray, e: dict) -> dict[int, float] | None:
+    # A second scale changes binarization and component splits. Swapping
+    # axes also counteracts the axis classifier's asymmetric features.
+    long = max(view.shape[:2])
+    side = min(2000, round(1.6 * min(long, e["side"])))
+    if side <= 1.1 * min(long, e["side"]):
+        side = round(.8 * e["side"])
+    probe = cv2.rotate(view, cv2.ROTATE_90_CLOCKWISE)
+    if long < side:
+        probe = cv2.resize(probe, None, fx=side / long, fy=side / long, interpolation=cv2.INTER_CUBIC)
+    alt = _view_evidence(probe, e["kind"], side)
+    if alt["n_votes"] < 20:
+        return None
+    return {(turn + 90) % 360: p for turn, p in rotation_probabilities(alt).items()}
+
+
 def estimate_rotation(im: np.ndarray, page_found: bool) -> dict:
-    e = orientation_evidence(im, page_found)
+    view, kind = analysis_view(im, page_found)
+    e = _view_evidence(view, kind)
     probs = rotation_probabilities(e)
+    initial = max(probs.values())
+    alt = None
+    if initial < RECHECK_THRESHOLD and e["n_votes"] >= 20:
+        alt = _second_view(view, e)
+        if alt:
+            probs = {k: (p + alt[k]) / 2 for k, p in probs.items()}
     best = max(probs, key=probs.get)
-    confident = probs[best] >= TURN_THRESHOLD
+    confident = probs[best] >= TURN_THRESHOLD and e["n_votes"] >= 10
     return dict(clockwise=best if confident else 0, confident=bool(confident), probability=round(probs[best], 3),
-                view=e["kind"], characters=e["n_votes"])
+                view=kind, characters=e["n_votes"], rechecked=bool(alt), first_score=round(initial, 3))
 
 
 def tesseract_rotation(bgr: np.ndarray) -> tuple[int, str] | None:
@@ -128,12 +166,14 @@ def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = F
     image = as_rgb(image)
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     r = estimate_rotation(bgr, page_found)
-    if ai_fallback and not r["confident"]:
+    if ai_fallback and (not r["confident"] or r["probability"] < OCR_THRESHOLD):
         # neural OCR (Tesseract LSTM) decides only when the classical evidence is too weak
         t = tesseract_rotation(bgr)
         r["fallback"] = t[1] if t else "none"
         if t:
             r["clockwise"] = t[0]
+            r["confident"] = True
+            r["classical_probability"] = r.pop("probability")
     if info is not None:
         info["orientation"] = r
         if not r["clockwise"]:
