@@ -1,6 +1,6 @@
 index,question,answer,bench,subset,capture,qid,group,prediction,score,score_format_robust
 ChartQA-test_augmented-1-1250,How many stores did Saint Laurent operate in Western Europe in 2020?,47,ChartQA,test_augmented,1,1250,ChartQA-test_augmented-1250,47,1.0,1.0
-ChartQA-test_augmented-2-1250,How many stores did Saint Laurent operate in Western Europe in 2020?,47,ChartQA,test_augmented,2,1250,ChartQA-test_augmented-1250,33,0.0,0.0
+ChartQA-test_augmented-2-1250,How many stores did Saint Laurent operate in Western Europe in 2020?,47,ChartQA,test_augmented,2,1250,ChartQA-test_augmented-1250,47,1.0,1.0
 ChartQA-test_augmented-3-1250,How many stores did Saint Laurent operate in Western Europe in 2020?,47,ChartQA,test_augmented,3,1250,ChartQA-test_augmented-1250,47,1.0,1.0
 ChartQA-test_augmented-4-1250,How many stores did Saint Laurent operate in Western Europe in 2020?,47,ChartQA,test_augmented,4,1250,ChartQA-test_augmented-1250,47,1.0,1.0
 ChartQA-test_augmented-1-1254,How many companies were in Hungary's insurance market in 2013?,36,ChartQA,test_augmented,1,1254,ChartQA-test_augmented-1254,32,0.0,0.0
@@ -87,9 +87,9 @@ ChartQA-test_augmented-1-1441,What was the main source of petroleum products for
 ChartQA-test_augmented-2-1441,What was the main source of petroleum products for the UK in 2019?,Netherlands,ChartQA,test_augmented,2,1441,ChartQA-test_augmented-1441,Netherlands,1.0,1.0
 ChartQA-test_augmented-3-1441,What was the main source of petroleum products for the UK in 2019?,Netherlands,ChartQA,test_augmented,3,1441,ChartQA-test_augmented-1441,Netherlands,1.0,1.0
 ChartQA-test_augmented-4-1441,What was the main source of petroleum products for the UK in 2019?,Netherlands,ChartQA,test_augmented,4,1441,ChartQA-test_augmented-1441,Netherlands,1.0,1.0
-ChartQA-test_augmented-1-1443,What was the number of unemployed men in May 2020?,9.96,ChartQA,test_augmented,1,1443,ChartQA-test_augmented-1443,4.9,0.0,0.0
+ChartQA-test_augmented-1-1443,What was the number of unemployed men in May 2020?,9.96,ChartQA,test_augmented,1,1443,ChartQA-test_augmented-1443,9.96,1.0,1.0
 ChartQA-test_augmented-2-1443,What was the number of unemployed men in May 2020?,9.96,ChartQA,test_augmented,2,1443,ChartQA-test_augmented-1443,9.96,1.0,1.0
-ChartQA-test_augmented-3-1443,What was the number of unemployed men in May 2020?,9.96,ChartQA,test_augmented,3,1443,ChartQA-test_augmented-1443,4.9,0.0,0.0
+ChartQA-test_augmented-3-1443,What was the number of unemployed men in May 2020?,9.96,ChartQA,test_augmented,3,1443,ChartQA-test_augmented-1443,9.96,1.0,1.0
 ChartQA-test_augmented-4-1443,What was the number of unemployed men in May 2020?,9.96,ChartQA,test_augmented,4,1443,ChartQA-test_augmented-1443,9.96,1.0,1.0
 ChartQA-test_augmented-1-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,1,1447,ChartQA-test_augmented-1447,1345.8,0.0,0.0
 ChartQA-test_augmented-2-1447,What was Bridgestone's worldwide revenue in the 2020 fiscal year?,2994.52,ChartQA,test_augmented,2,1447,ChartQA-test_augmented-1447,2917.5,1.0,1.0
@@ -104,7 +104,7 @@ ChartQA-test_augmented-2-1460,What is the average monthly income for Airbnb user
 ChartQA-test_augmented-3-1460,What is the average monthly income for Airbnb users?,924,ChartQA,test_augmented,3,1460,ChartQA-test_augmented-1460,924,1.0,1.0
 ChartQA-test_augmented-4-1460,What is the average monthly income for Airbnb users?,924,ChartQA,test_augmented,4,1460,ChartQA-test_augmented-1460,924,1.0,1.0
 ChartQA-test_augmented-1-1473,Who did 45 percent of adults say they had read poems by?,Emily Dickinson,ChartQA,test_augmented,1,1473,ChartQA-test_augmented-1473,Emily Dickinson,1.0,1.0
-ChartQA-test_augmented-2-1473,Who did 45 percent of adults say they had read poems by?,Emily Dickinson,ChartQA,test_augmented,2,1473,ChartQA-test_augmented-1473,Maya Angelou,0.0,0.0
+ChartQA-test_augmented-2-1473,Who did 45 percent of adults say they had read poems by?,Emily Dickinson,ChartQA,test_augmented,2,1473,ChartQA-test_augmented-1473,Robert Frost,0.0,0.0
 ChartQA-test_augmented-3-1473,Who did 45 percent of adults say they had read poems by?,Emily Dickinson,ChartQA,test_augmented,3,1473,ChartQA-test_augmented-1473,Emily Dickinson,1.0,1.0
 ChartQA-test_augmented-4-1473,Who did 45 percent of adults say they had read poems by?,Emily Dickinson,ChartQA,test_augmented,4,1473,ChartQA-test_augmented-1473,Emily Dickinson,1.0,1.0
 ChartQA-test_augmented-1-1480,Which prefecture had the second highest number of hospital-acquired infections?,Hokkaido,ChartQA,test_augmented,1,1480,ChartQA-test_augmented-1480,Hokkaido,1.0,1.0
@@ -203,9 +203,9 @@ ChartQA-test_augmented-1-1671,When did Moscow have the largest parc of HCVs?,May
 ChartQA-test_augmented-2-1671,When did Moscow have the largest parc of HCVs?,May 2020,ChartQA,test_augmented,2,1671,ChartQA-test_augmented-1671,May 2019,0.0,0.0
 ChartQA-test_augmented-3-1671,When did Moscow have the largest parc of HCVs?,May 2020,ChartQA,test_augmented,3,1671,ChartQA-test_augmented-1671,May 2019,0.0,0.0
 ChartQA-test_augmented-4-1671,When did Moscow have the largest parc of HCVs?,May 2020,ChartQA,test_augmented,4,1671,ChartQA-test_augmented-1671,May 2019,0.0,0.0
-ChartQA-test_augmented-1-1676,In what city did 82 percent of billionaires inherit their wealth in 2015?,Bielefeld-Detmold,ChartQA,test_augmented,1,1676,ChartQA-test_augmented-1676,"Nice, Monaco",0.0,0.0
+ChartQA-test_augmented-1-1676,In what city did 82 percent of billionaires inherit their wealth in 2015?,Bielefeld-Detmold,ChartQA,test_augmented,1,1676,ChartQA-test_augmented-1676,Bielefeld-Detmold,1.0,1.0
 ChartQA-test_augmented-2-1676,In what city did 82 percent of billionaires inherit their wealth in 2015?,Bielefeld-Detmold,ChartQA,test_augmented,2,1676,ChartQA-test_augmented-1676,Bielefeld-Detmold,1.0,1.0
-ChartQA-test_augmented-3-1676,In what city did 82 percent of billionaires inherit their wealth in 2015?,Bielefeld-Detmold,ChartQA,test_augmented,3,1676,ChartQA-test_augmented-1676,"Nice, Monaco",0.0,0.0
+ChartQA-test_augmented-3-1676,In what city did 82 percent of billionaires inherit their wealth in 2015?,Bielefeld-Detmold,ChartQA,test_augmented,3,1676,ChartQA-test_augmented-1676,Bielefeld-Detmold,1.0,1.0
 ChartQA-test_augmented-4-1676,In what city did 82 percent of billionaires inherit their wealth in 2015?,Bielefeld-Detmold,ChartQA,test_augmented,4,1676,ChartQA-test_augmented-1676,Bielefeld-Detmold,1.0,1.0
 ChartQA-test_augmented-1-1681,What is the estimated number of passengers traveling to and from the U.S. in 2019?,252,ChartQA,test_augmented,1,1681,ChartQA-test_augmented-1681,252,1.0,1.0
 ChartQA-test_augmented-2-1681,What is the estimated number of passengers traveling to and from the U.S. in 2019?,252,ChartQA,test_augmented,2,1681,ChartQA-test_augmented-1681,252,1.0,1.0
@@ -330,7 +330,7 @@ ChartQA-test_augmented-4-1957,How much money did universities give to students i
 ChartQA-test_augmented-1-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,1,1960,ChartQA-test_augmented-1960,43000,1.0,1.0
 ChartQA-test_augmented-2-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,2,1960,ChartQA-test_augmented-1960,43500,1.0,1.0
 ChartQA-test_augmented-3-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,3,1960,ChartQA-test_augmented-1960,43000,1.0,1.0
-ChartQA-test_augmented-4-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,4,1960,ChartQA-test_augmented-1960,35000,0.0,0.0
+ChartQA-test_augmented-4-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,4,1960,ChartQA-test_augmented-1960,45 000,0.0,1.0
 ChartQA-test_augmented-1-1965,What is Netflix's global share?,23,ChartQA,test_augmented,1,1965,ChartQA-test_augmented-1965,23%,0.0,1.0
 ChartQA-test_augmented-2-1965,What is Netflix's global share?,23,ChartQA,test_augmented,2,1965,ChartQA-test_augmented-1965,23%,0.0,1.0
 ChartQA-test_augmented-3-1965,What is Netflix's global share?,23,ChartQA,test_augmented,3,1965,ChartQA-test_augmented-1965,23%,0.0,1.0
@@ -363,13 +363,13 @@ ChartQA-test_augmented-1-1996,"How many Coach International stores did Tapestry,
 ChartQA-test_augmented-2-1996,"How many Coach International stores did Tapestry, Inc. operate as of June 27, 2020?",583,ChartQA,test_augmented,2,1996,ChartQA-test_augmented-1996,583,1.0,1.0
 ChartQA-test_augmented-3-1996,"How many Coach International stores did Tapestry, Inc. operate as of June 27, 2020?",583,ChartQA,test_augmented,3,1996,ChartQA-test_augmented-1996,583,1.0,1.0
 ChartQA-test_augmented-4-1996,"How many Coach International stores did Tapestry, Inc. operate as of June 27, 2020?",583,ChartQA,test_augmented,4,1996,ChartQA-test_augmented-1996,583,1.0,1.0
-ChartQA-test_augmented-1-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,1,2009,ChartQA-test_augmented-2009,37700,0.0,0.0
+ChartQA-test_augmented-1-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,1,2009,ChartQA-test_augmented-2009,13750,0.0,0.0
 ChartQA-test_augmented-2-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,2,2009,ChartQA-test_augmented-2009,31780,1.0,1.0
-ChartQA-test_augmented-3-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,3,2009,ChartQA-test_augmented-2009,37700,0.0,0.0
+ChartQA-test_augmented-3-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,3,2009,ChartQA-test_augmented-2009,13750,0.0,0.0
 ChartQA-test_augmented-4-2009,What was the average national gross income per person in the Bahamas in 2019?,31780,ChartQA,test_augmented,4,2009,ChartQA-test_augmented-2009,31780,1.0,1.0
-ChartQA-test_augmented-1-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,1,2010,ChartQA-test_augmented-2010,"16,230",0.0,1.0
+ChartQA-test_augmented-1-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,1,2010,ChartQA-test_augmented-2010,16 230,0.0,1.0
 ChartQA-test_augmented-2-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,2,2010,ChartQA-test_augmented-2010,16 230,0.0,1.0
-ChartQA-test_augmented-3-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,3,2010,ChartQA-test_augmented-2010,"16,230",0.0,1.0
+ChartQA-test_augmented-3-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,3,2010,ChartQA-test_augmented-2010,16 230,0.0,1.0
 ChartQA-test_augmented-4-2010,What is Uruguay's national income per person?,16230,ChartQA,test_augmented,4,2010,ChartQA-test_augmented-2010,16230,1.0,1.0
 ChartQA-test_augmented-1-2024,How many home runs has George Brett hit?,317,ChartQA,test_augmented,1,2024,ChartQA-test_augmented-2024,197,0.0,0.0
 ChartQA-test_augmented-2-2024,How many home runs has George Brett hit?,317,ChartQA,test_augmented,2,2024,ChartQA-test_augmented-2024,317,1.0,1.0
@@ -452,7 +452,7 @@ ChartQA-test_augmented-2-2154,What was the small business index score in the fou
 ChartQA-test_augmented-3-2154,What was the small business index score in the fourth quarter of 2020?,72,ChartQA,test_augmented,3,2154,ChartQA-test_augmented-2154,132,0.0,0.0
 ChartQA-test_augmented-4-2154,What was the small business index score in the fourth quarter of 2020?,72,ChartQA,test_augmented,4,2154,ChartQA-test_augmented-2154,72,1.0,1.0
 ChartQA-test_augmented-1-2155,What was the number of women who had jobs or were seeking employment in 2020?,75.54,ChartQA,test_augmented,1,2155,ChartQA-test_augmented-2155,84.1,0.0,0.0
-ChartQA-test_augmented-2-2155,What was the number of women who had jobs or were seeking employment in 2020?,75.54,ChartQA,test_augmented,2,2155,ChartQA-test_augmented-2155,100,0.0,0.0
+ChartQA-test_augmented-2-2155,What was the number of women who had jobs or were seeking employment in 2020?,75.54,ChartQA,test_augmented,2,2155,ChartQA-test_augmented-2155,79.4,1.0,1.0
 ChartQA-test_augmented-3-2155,What was the number of women who had jobs or were seeking employment in 2020?,75.54,ChartQA,test_augmented,3,2155,ChartQA-test_augmented-2155,84.1,0.0,0.0
 ChartQA-test_augmented-4-2155,What was the number of women who had jobs or were seeking employment in 2020?,75.54,ChartQA,test_augmented,4,2155,ChartQA-test_augmented-2155,56.1,0.0,0.0
 ChartQA-test_augmented-1-2160,Which country recorded the highest number of people who died of coronavirus per one million population?,Hungary,ChartQA,test_augmented,1,2160,ChartQA-test_augmented-2160,Hungary,1.0,1.0
@@ -511,9 +511,9 @@ ChartQA-test_augmented-1-2278,How many smartphones did OPPO ship in the first qu
 ChartQA-test_augmented-2-2278,How many smartphones did OPPO ship in the first quarter of 2021?,37.5,ChartQA,test_augmented,2,2278,ChartQA-test_augmented-2278,37.5,1.0,1.0
 ChartQA-test_augmented-3-2278,How many smartphones did OPPO ship in the first quarter of 2021?,37.5,ChartQA,test_augmented,3,2278,ChartQA-test_augmented-2278,37.5,1.0,1.0
 ChartQA-test_augmented-4-2278,How many smartphones did OPPO ship in the first quarter of 2021?,37.5,ChartQA,test_augmented,4,2278,ChartQA-test_augmented-2278,37.5,1.0,1.0
-ChartQA-test_augmented-1-2279,What was the total amount of investments in road transport infrastructure in 2016?,810,ChartQA,test_augmented,1,2279,ChartQA-test_augmented-2279,500,0.0,0.0
+ChartQA-test_augmented-1-2279,What was the total amount of investments in road transport infrastructure in 2016?,810,ChartQA,test_augmented,1,2279,ChartQA-test_augmented-2279,750,0.0,0.0
 ChartQA-test_augmented-2-2279,What was the total amount of investments in road transport infrastructure in 2016?,810,ChartQA,test_augmented,2,2279,ChartQA-test_augmented-2279,805,1.0,1.0
-ChartQA-test_augmented-3-2279,What was the total amount of investments in road transport infrastructure in 2016?,810,ChartQA,test_augmented,3,2279,ChartQA-test_augmented-2279,500,0.0,0.0
+ChartQA-test_augmented-3-2279,What was the total amount of investments in road transport infrastructure in 2016?,810,ChartQA,test_augmented,3,2279,ChartQA-test_augmented-2279,750,0.0,0.0
 ChartQA-test_augmented-4-2279,What was the total amount of investments in road transport infrastructure in 2016?,810,ChartQA,test_augmented,4,2279,ChartQA-test_augmented-2279,805,1.0,1.0
 ChartQA-test_augmented-1-2285,What percentage of all ADE cases in 2014 were attributable to antibiotics and anti-infectives?,21.6,ChartQA,test_augmented,1,2285,ChartQA-test_augmented-2285,21.6,1.0,1.0
 ChartQA-test_augmented-2-2285,What percentage of all ADE cases in 2014 were attributable to antibiotics and anti-infectives?,21.6,ChartQA,test_augmented,2,2285,ChartQA-test_augmented-2285,21.6,1.0,1.0
@@ -524,12 +524,12 @@ ChartQA-test_augmented-2-2296,"Which UK auto brand had the highest brand value a
 ChartQA-test_augmented-3-2296,"Which UK auto brand had the highest brand value as of December 31, 2014?",Land Rover,ChartQA,test_augmented,3,2296,ChartQA-test_augmented-2296,Land Rover,1.0,1.0
 ChartQA-test_augmented-4-2296,"Which UK auto brand had the highest brand value as of December 31, 2014?",Land Rover,ChartQA,test_augmented,4,2296,ChartQA-test_augmented-2296,Land Rover,1.0,1.0
 ChartQA-test_augmented-1-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,1,2297,ChartQA-test_augmented-2297,6521,1.0,1.0
-ChartQA-test_augmented-2-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,2,2297,ChartQA-test_augmented-2297,6529,1.0,1.0
+ChartQA-test_augmented-2-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,2,2297,ChartQA-test_augmented-2297,5 231,0.0,0.0
 ChartQA-test_augmented-3-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,3,2297,ChartQA-test_augmented-2297,6521,1.0,1.0
 ChartQA-test_augmented-4-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,4,2297,ChartQA-test_augmented-2297,6521,1.0,1.0
-ChartQA-test_augmented-1-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,1,2298,ChartQA-test_augmented-2298,23.8 billion euros,0.0,0.0
+ChartQA-test_augmented-1-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,1,2298,ChartQA-test_augmented-2298,23.8,1.0,1.0
 ChartQA-test_augmented-2-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,2,2298,ChartQA-test_augmented-2298,23.8 billion euros,0.0,0.0
-ChartQA-test_augmented-3-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,3,2298,ChartQA-test_augmented-2298,23.8 billion euros,0.0,0.0
+ChartQA-test_augmented-3-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,3,2298,ChartQA-test_augmented-2298,23.8,1.0,1.0
 ChartQA-test_augmented-4-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,4,2298,ChartQA-test_augmented-2298,23.8,1.0,1.0
 ChartQA-test_augmented-1-2307,How much more did people between the ages of 55 and 64 spend on eating out or takeaways in 2013 than they had spent in 2011?,25,ChartQA,test_augmented,1,2307,ChartQA-test_augmented-2307,25%,0.0,1.0
 ChartQA-test_augmented-2-2307,How much more did people between the ages of 55 and 64 spend on eating out or takeaways in 2013 than they had spent in 2011?,25,ChartQA,test_augmented,2,2307,ChartQA-test_augmented-2307,25%,0.0,1.0
@@ -568,11 +568,11 @@ ChartQA-test_augmented-2-2399,What was the death rate per 100 thousand populatio
 ChartQA-test_augmented-3-2399,What was the death rate per 100 thousand population?,57.7,ChartQA,test_augmented,3,2399,ChartQA-test_augmented-2399,57.7,1.0,1.0
 ChartQA-test_augmented-4-2399,What was the death rate per 100 thousand population?,57.7,ChartQA,test_augmented,4,2399,ChartQA-test_augmented-2399,57.7,1.0,1.0
 ChartQA-test_augmented-1-2400,What was Austria's youth unemployment rate in 2019?,8.51,ChartQA,test_augmented,1,2400,ChartQA-test_augmented-2400,8.51,1.0,1.0
-ChartQA-test_augmented-2-2400,What was Austria's youth unemployment rate in 2019?,8.51,ChartQA,test_augmented,2,2400,ChartQA-test_augmented-2400,11.2%,0.0,0.0
+ChartQA-test_augmented-2-2400,What was Austria's youth unemployment rate in 2019?,8.51,ChartQA,test_augmented,2,2400,ChartQA-test_augmented-2400,8.51,1.0,1.0
 ChartQA-test_augmented-3-2400,What was Austria's youth unemployment rate in 2019?,8.51,ChartQA,test_augmented,3,2400,ChartQA-test_augmented-2400,8.51,1.0,1.0
 ChartQA-test_augmented-4-2400,What was Austria's youth unemployment rate in 2019?,8.51,ChartQA,test_augmented,4,2400,ChartQA-test_augmented-2400,8.51,1.0,1.0
 ChartQA-test_augmented-1-2401,From what continent did Sweden have the largest number of foreign-born inhabitants in 2020?,Asia,ChartQA,test_augmented,1,2401,ChartQA-test_augmented-2401,Asia,1.0,1.0
-ChartQA-test_augmented-2-2401,From what continent did Sweden have the largest number of foreign-born inhabitants in 2020?,Asia,ChartQA,test_augmented,2,2401,ChartQA-test_augmented-2401,Europe,0.0,0.0
+ChartQA-test_augmented-2-2401,From what continent did Sweden have the largest number of foreign-born inhabitants in 2020?,Asia,ChartQA,test_augmented,2,2401,ChartQA-test_augmented-2401,Asia,1.0,1.0
 ChartQA-test_augmented-3-2401,From what continent did Sweden have the largest number of foreign-born inhabitants in 2020?,Asia,ChartQA,test_augmented,3,2401,ChartQA-test_augmented-2401,Asia,1.0,1.0
 ChartQA-test_augmented-4-2401,From what continent did Sweden have the largest number of foreign-born inhabitants in 2020?,Asia,ChartQA,test_augmented,4,2401,ChartQA-test_augmented-2401,Asia,1.0,1.0
 ChartQA-test_augmented-1-2425,How many homicides were recorded in Ireland in 2007?,152,ChartQA,test_augmented,1,2425,ChartQA-test_augmented-2425,152,1.0,1.0
@@ -631,9 +631,9 @@ ChartQA-test_human-1-1029,What's the difference between Red 1 and Red 2 in 2012-
 ChartQA-test_human-2-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,2,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
 ChartQA-test_human-3-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,3,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
 ChartQA-test_human-4-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,4,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
-ChartQA-test_human-1-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,1,1046,ChartQA-test_human-1046,-10%,0.0,0.0
+ChartQA-test_human-1-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,1,1046,ChartQA-test_human-1046,-3%,0.0,1.0
 ChartQA-test_human-2-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,2,1046,ChartQA-test_human-1046,-3%,0.0,1.0
-ChartQA-test_human-3-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,3,1046,ChartQA-test_human-1046,-10%,0.0,0.0
+ChartQA-test_human-3-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,3,1046,ChartQA-test_human-1046,-3%,0.0,1.0
 ChartQA-test_human-4-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,4,1046,ChartQA-test_human-1046,-3%,0.0,1.0
 ChartQA-test_human-1-1048,What is the mode of the navy blue bars?,0.1,ChartQA,test_human,1,1048,ChartQA-test_human-1048,0.1%,0.0,1.0
 ChartQA-test_human-2-1048,What is the mode of the navy blue bars?,0.1,ChartQA,test_human,2,1048,ChartQA-test_human-1048,0.1%,0.0,1.0
@@ -679,9 +679,9 @@ ChartQA-test_human-1-1150,what is the least percentage value in the chart ?,10,C
 ChartQA-test_human-2-1150,what is the least percentage value in the chart ?,10,ChartQA,test_human,2,1150,ChartQA-test_human-1150,10%,0.0,1.0
 ChartQA-test_human-3-1150,what is the least percentage value in the chart ?,10,ChartQA,test_human,3,1150,ChartQA-test_human-1150,10%,0.0,1.0
 ChartQA-test_human-4-1150,what is the least percentage value in the chart ?,10,ChartQA,test_human,4,1150,ChartQA-test_human-1150,10%,0.0,1.0
-ChartQA-test_human-1-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,1,1151,ChartQA-test_human-1151,28%,0.0,0.0
-ChartQA-test_human-2-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,2,1151,ChartQA-test_human-1151,17%,0.0,0.0
-ChartQA-test_human-3-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,3,1151,ChartQA-test_human-1151,28%,0.0,0.0
+ChartQA-test_human-1-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,1,1151,ChartQA-test_human-1151,18%,0.0,1.0
+ChartQA-test_human-2-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,2,1151,ChartQA-test_human-1151,18%,0.0,1.0
+ChartQA-test_human-3-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,3,1151,ChartQA-test_human-1151,18%,0.0,1.0
 ChartQA-test_human-4-1151,What is the difference between highest value and lowest value in Yes category ?,18,ChartQA,test_human,4,1151,ChartQA-test_human-1151,18%,0.0,1.0
 ChartQA-test_human-1-1157,"How many more times did people say ""No"" than ""Yes""?",74.6,ChartQA,test_human,1,1157,ChartQA-test_human-1157,7.6,0.0,0.0
 ChartQA-test_human-2-1157,"How many more times did people say ""No"" than ""Yes""?",74.6,ChartQA,test_human,2,1157,ChartQA-test_human-1157,7.6,0.0,0.0
@@ -972,7 +972,7 @@ ChartQA-test_human-2-52,Does the light blue bar have smallest value which is 22?
 ChartQA-test_human-3-52,Does the light blue bar have smallest value which is 22?,Yes,ChartQA,test_human,3,52,ChartQA-test_human-52,No,0.0,0.0
 ChartQA-test_human-4-52,Does the light blue bar have smallest value which is 22?,Yes,ChartQA,test_human,4,52,ChartQA-test_human-52,No,0.0,0.0
 ChartQA-test_human-1-528,Which country represented by Largest value bar?,Japan,ChartQA,test_human,1,528,ChartQA-test_human-528,Japan,1.0,1.0
-ChartQA-test_human-2-528,Which country represented by Largest value bar?,Japan,ChartQA,test_human,2,528,ChartQA-test_human-528,Russia,0.0,0.0
+ChartQA-test_human-2-528,Which country represented by Largest value bar?,Japan,ChartQA,test_human,2,528,ChartQA-test_human-528,Japan,1.0,1.0
 ChartQA-test_human-3-528,Which country represented by Largest value bar?,Japan,ChartQA,test_human,3,528,ChartQA-test_human-528,Japan,1.0,1.0
 ChartQA-test_human-4-528,Which country represented by Largest value bar?,Japan,ChartQA,test_human,4,528,ChartQA-test_human-528,Japan,1.0,1.0
 ChartQA-test_human-1-549,What is the difference in all the bar and the largest bar?,25,ChartQA,test_human,1,549,ChartQA-test_human-549,25,1.0,1.0
@@ -1104,7 +1104,7 @@ ChartQA-test_human-2-769,What is the sum of least two countries?,12,ChartQA,test
 ChartQA-test_human-3-769,What is the sum of least two countries?,12,ChartQA,test_human,3,769,ChartQA-test_human-769,12%,0.0,1.0
 ChartQA-test_human-4-769,What is the sum of least two countries?,12,ChartQA,test_human,4,769,ChartQA-test_human-769,12%,0.0,1.0
 ChartQA-test_human-1-784,What category does the red color indicate?,Robku TV,ChartQA,test_human,1,784,ChartQA-test_human-784,Robku TV,1.0,1.0
-ChartQA-test_human-2-784,What category does the red color indicate?,Robku TV,ChartQA,test_human,2,784,ChartQA-test_human-784,Android TV*,0.0,0.0
+ChartQA-test_human-2-784,What category does the red color indicate?,Robku TV,ChartQA,test_human,2,784,ChartQA-test_human-784,Robku TV,1.0,1.0
 ChartQA-test_human-3-784,What category does the red color indicate?,Robku TV,ChartQA,test_human,3,784,ChartQA-test_human-784,Robku TV,1.0,1.0
 ChartQA-test_human-4-784,What category does the red color indicate?,Robku TV,ChartQA,test_human,4,784,ChartQA-test_human-784,Robku TV,1.0,1.0
 ChartQA-test_human-1-8,What was the 4th most popular emotion?,Inspired,ChartQA,test_human,1,8,ChartQA-test_human-8,Inspired,1.0,1.0
@@ -1122,18 +1122,21 @@ ChartQA-test_human-4-85,What is the ratio between good and bad in Total ?,0.4843
 ChartQA-test_human-1-853,"Use blue bar data and grey bar data, find top highest number from each group and find the average of all the nubmers?",70,ChartQA,test_human,1,853,ChartQA-test_human-853,108,0.0,0.0
 ChartQA-test_human-2-853,"Use blue bar data and grey bar data, find top highest number from each group and find the average of all the nubmers?",70,ChartQA,test_human,2,853,ChartQA-test_human-853,102,0.0,0.0
 ChartQA-test_human-3-853,"Use blue bar data and grey bar data, find top highest number from each group and find the average of all the nubmers?",70,ChartQA,test_human,3,853,ChartQA-test_human-853,108,0.0,0.0
-ChartQA-test_human-4-853,"Use blue bar data and grey bar data, find top highest number from each group and find the average of all the nubmers?",70,ChartQA,test_human,4,853,ChartQA-test_human-853,"To find the top highest number from each group (blue and grey bars) and then calculate the average:
+ChartQA-test_human-4-853,"Use blue bar data and grey bar data, find top highest number from each group and find the average of all the nubmers?",70,ChartQA,test_human,4,853,ChartQA-test_human-853,"To find the top highest number from each group (blue and grey bars) and then calculate the average, follow these steps:
 
 1. Identify the highest numbers in each group:
-   - Blue bars: 108, 75, 69, 62, 56, 55, 51, 37, 35, 32, 30, 26, 24, 22, 21, 19, 18, 17, 15, 15, 13, 11, 10",0.0,0.0
+   - Blue bars: 35, 43, 37, 47, 32, 30, 32, 31, 22
+   - Grey bars: 69, 69, 60, 75, 58, 69, 55, 51, 31
+
+2. Find the maximum values in each group:",0.0,0.0
 ChartQA-test_human-1-858,Which year segment did 'principal diagnosis' have the highest number of hospitalizations?,2007-2008,ChartQA,test_human,1,858,ChartQA-test_human-858,2007-2008,1.0,1.0
 ChartQA-test_human-2-858,Which year segment did 'principal diagnosis' have the highest number of hospitalizations?,2007-2008,ChartQA,test_human,2,858,ChartQA-test_human-858,2007-2008,1.0,1.0
 ChartQA-test_human-3-858,Which year segment did 'principal diagnosis' have the highest number of hospitalizations?,2007-2008,ChartQA,test_human,3,858,ChartQA-test_human-858,2007-2008,1.0,1.0
 ChartQA-test_human-4-858,Which year segment did 'principal diagnosis' have the highest number of hospitalizations?,2007-2008,ChartQA,test_human,4,858,ChartQA-test_human-858,2007-2008,1.0,1.0
-ChartQA-test_human-1-863,What is the average of general population data ?,5.76,ChartQA,test_human,1,863,ChartQA-test_human-863,7.5,0.0,0.0
+ChartQA-test_human-1-863,What is the average of general population data ?,5.76,ChartQA,test_human,1,863,ChartQA-test_human-863,5.62,1.0,1.0
 ChartQA-test_human-2-863,What is the average of general population data ?,5.76,ChartQA,test_human,2,863,ChartQA-test_human-863,5.72,1.0,1.0
-ChartQA-test_human-3-863,What is the average of general population data ?,5.76,ChartQA,test_human,3,863,ChartQA-test_human-863,7.5,0.0,0.0
-ChartQA-test_human-4-863,What is the average of general population data ?,5.76,ChartQA,test_human,4,863,ChartQA-test_human-863,5.62,1.0,1.0
+ChartQA-test_human-3-863,What is the average of general population data ?,5.76,ChartQA,test_human,3,863,ChartQA-test_human-863,5.62,1.0,1.0
+ChartQA-test_human-4-863,What is the average of general population data ?,5.76,ChartQA,test_human,4,863,ChartQA-test_human-863,7.5,0.0,0.0
 ChartQA-test_human-1-866,"What is the sum total value of No,it could not ?",58,ChartQA,test_human,1,866,ChartQA-test_human-866,58%,0.0,1.0
 ChartQA-test_human-2-866,"What is the sum total value of No,it could not ?",58,ChartQA,test_human,2,866,ChartQA-test_human-866,58%,0.0,1.0
 ChartQA-test_human-3-866,"What is the sum total value of No,it could not ?",58,ChartQA,test_human,3,866,ChartQA-test_human-866,58%,0.0,1.0
@@ -1311,7 +1314,7 @@ TableVQA-fintabnetqa-2-198,How much are the purchase obligations for less than 1
 TableVQA-fintabnetqa-3-198,How much are the purchase obligations for less than 1 year?,"$5,290",TableVQA,fintabnetqa,3,198,TableVQA-fintabnetqa-198,"$5,290",1.0,1.0
 TableVQA-fintabnetqa-4-198,How much are the purchase obligations for less than 1 year?,"$5,290",TableVQA,fintabnetqa,4,198,TableVQA-fintabnetqa-198,"$1,101",0.0,0.0
 TableVQA-fintabnetqa-1-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,1,203,TableVQA-fintabnetqa-203,$47.0 million,0.0,0.0
-TableVQA-fintabnetqa-2-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,2,203,TableVQA-fintabnetqa-203,$47.0 million,0.0,0.0
+TableVQA-fintabnetqa-2-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,2,203,TableVQA-fintabnetqa-203,$51.8 million,0.0,0.0
 TableVQA-fintabnetqa-3-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,3,203,TableVQA-fintabnetqa-203,47.0 million,0.0,0.0
 TableVQA-fintabnetqa-4-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,4,203,TableVQA-fintabnetqa-203,$47.0 million,0.0,0.0
 TableVQA-fintabnetqa-1-204,"What was the balance of Treasury Stock Shares at December 31, 2010?","60,245,718",TableVQA,fintabnetqa,1,204,TableVQA-fintabnetqa-204,"60,245,718",1.0,1.0
@@ -1374,7 +1377,7 @@ TableVQA-fintabnetqa-1-76,What is the current target for fixed income?,55%,Table
 TableVQA-fintabnetqa-2-76,What is the current target for fixed income?,55%,TableVQA,fintabnetqa,2,76,TableVQA-fintabnetqa-76,55%,1.0,1.0
 TableVQA-fintabnetqa-3-76,What is the current target for fixed income?,55%,TableVQA,fintabnetqa,3,76,TableVQA-fintabnetqa-76,55%,1.0,1.0
 TableVQA-fintabnetqa-4-76,What is the current target for fixed income?,55%,TableVQA,fintabnetqa,4,76,TableVQA-fintabnetqa-76,25%,0.0,0.0
-TableVQA-fintabnetqa-1-8,What was the volatility for the Stock Purchase Plans in 2003?,48%,TableVQA,fintabnetqa,1,8,TableVQA-fintabnetqa-8,67%,0.0,0.0
+TableVQA-fintabnetqa-1-8,What was the volatility for the Stock Purchase Plans in 2003?,48%,TableVQA,fintabnetqa,1,8,TableVQA-fintabnetqa-8,48%,1.0,1.0
 TableVQA-fintabnetqa-2-8,What was the volatility for the Stock Purchase Plans in 2003?,48%,TableVQA,fintabnetqa,2,8,TableVQA-fintabnetqa-8,48%,1.0,1.0
 TableVQA-fintabnetqa-3-8,What was the volatility for the Stock Purchase Plans in 2003?,48%,TableVQA,fintabnetqa,3,8,TableVQA-fintabnetqa-8,0.5,0.0,0.0
 TableVQA-fintabnetqa-4-8,What was the volatility for the Stock Purchase Plans in 2003?,48%,TableVQA,fintabnetqa,4,8,TableVQA-fintabnetqa-8,78%,0.0,0.0
@@ -1687,7 +1690,7 @@ TableVQA-vwtq-2-1299,in how many international games did marcos pizzelli score a
 TableVQA-vwtq-3-1299,in how many international games did marcos pizzelli score at least one goal?,4,TableVQA,vwtq,3,1299,TableVQA-vwtq-1299,6,0.0,0.0
 TableVQA-vwtq-4-1299,in how many international games did marcos pizzelli score at least one goal?,4,TableVQA,vwtq,4,1299,TableVQA-vwtq-1299,6,0.0,0.0
 TableVQA-vwtq-1-1316,which competition had the same number of games as the jupiler league in the 2006/2007 season?,Belgian Second Division,TableVQA,vwtq,1,1316,TableVQA-vwtq-1316,Belgian Second Division,1.0,1.0
-TableVQA-vwtq-2-1316,which competition had the same number of games as the jupiler league in the 2006/2007 season?,Belgian Second Division,TableVQA,vwtq,2,1316,TableVQA-vwtq-1316,Belgian Second Division,1.0,1.0
+TableVQA-vwtq-2-1316,which competition had the same number of games as the jupiler league in the 2006/2007 season?,Belgian Second Division,TableVQA,vwtq,2,1316,TableVQA-vwtq-1316,Jupiler League,0.0,0.0
 TableVQA-vwtq-3-1316,which competition had the same number of games as the jupiler league in the 2006/2007 season?,Belgian Second Division,TableVQA,vwtq,3,1316,TableVQA-vwtq-1316,Belgian Second Division,1.0,1.0
 TableVQA-vwtq-4-1316,which competition had the same number of games as the jupiler league in the 2006/2007 season?,Belgian Second Division,TableVQA,vwtq,4,1316,TableVQA-vwtq-1316,Belgian Second Division,1.0,1.0
 TableVQA-vwtq-1-1368,how many times did this team face chelsea this season?,2,TableVQA,vwtq,1,1368,TableVQA-vwtq-1368,2,1.0,1.0
@@ -1708,7 +1711,7 @@ TableVQA-vwtq-3-1398,how many athletes got more than 500 preliminary points?,2,T
 TableVQA-vwtq-4-1398,how many athletes got more than 500 preliminary points?,2,TableVQA,vwtq,4,1398,TableVQA-vwtq-1398,3,0.0,0.0
 TableVQA-vwtq-1-1413,which title was published previous to the route to advanced communications?,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),TableVQA,vwtq,1,1413,TableVQA-vwtq-1413,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),1.0,1.0
 TableVQA-vwtq-2-1413,which title was published previous to the route to advanced communications?,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),TableVQA,vwtq,2,1413,TableVQA-vwtq-1413,Regional Structure and Telecommunications Demand Case Study of Kenya (Ph.D. thesis),0.0,0.0
-TableVQA-vwtq-3-1413,which title was published previous to the route to advanced communications?,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),TableVQA,vwtq,3,1413,TableVQA-vwtq-1413,Advanced Communications,0.0,0.0
+TableVQA-vwtq-3-1413,which title was published previous to the route to advanced communications?,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),TableVQA,vwtq,3,1413,TableVQA-vwtq-1413,The Flag of Estonia - 2024,0.0,0.0
 TableVQA-vwtq-4-1413,which title was published previous to the route to advanced communications?,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),TableVQA,vwtq,4,1413,TableVQA-vwtq-1413,Regional Structure and Telecommunications Demand: A Case Study of Kenya (Ph.D. thesis),1.0,1.0
 TableVQA-vwtq-1-1431,was the score at kentucky higher than florida?,No,TableVQA,vwtq,1,1431,TableVQA-vwtq-1431,No,1.0,1.0
 TableVQA-vwtq-2-1431,was the score at kentucky higher than florida?,No,TableVQA,vwtq,2,1431,TableVQA-vwtq-1431,No,1.0,1.0
@@ -1798,7 +1801,7 @@ TableVQA-vwtq-1-981,which swimmer has the most letters in his/her name?,Apostolo
 TableVQA-vwtq-2-981,which swimmer has the most letters in his/her name?,Apostolos Antonopoulos,TableVQA,vwtq,2,981,TableVQA-vwtq-981,Grant Hackett,0.0,0.0
 TableVQA-vwtq-3-981,which swimmer has the most letters in his/her name?,Apostolos Antonopoulos,TableVQA,vwtq,3,981,TableVQA-vwtq-981,Nicholas Rostoucher,0.0,0.0
 TableVQA-vwtq-4-981,which swimmer has the most letters in his/her name?,Apostolos Antonopoulos,TableVQA,vwtq,4,981,TableVQA-vwtq-981,Nicholas Sprenger,0.0,0.0
-TableVQA-vwtq-1-985,how many skiers had their best jump in the 2nd attempt?,5,TableVQA,vwtq,1,985,TableVQA-vwtq-985,11,0.0,0.0
+TableVQA-vwtq-1-985,how many skiers had their best jump in the 2nd attempt?,5,TableVQA,vwtq,1,985,TableVQA-vwtq-985,1,0.0,0.0
 TableVQA-vwtq-2-985,how many skiers had their best jump in the 2nd attempt?,5,TableVQA,vwtq,2,985,TableVQA-vwtq-985,1,0.0,0.0
 TableVQA-vwtq-3-985,how many skiers had their best jump in the 2nd attempt?,5,TableVQA,vwtq,3,985,TableVQA-vwtq-985,1,0.0,0.0
 TableVQA-vwtq-4-985,how many skiers had their best jump in the 2nd attempt?,5,TableVQA,vwtq,4,985,TableVQA-vwtq-985,3,0.0,0.0
@@ -1939,7 +1942,7 @@ TableVQA-vwtq_syn-2-656,"what was the first interval of five years to have more 
 TableVQA-vwtq_syn-3-656,"what was the first interval of five years to have more than 100,000 deaths?",1965-1970,TableVQA,vwtq_syn,3,656,TableVQA-vwtq_syn-656,1960-1965,0.0,0.0
 TableVQA-vwtq_syn-4-656,"what was the first interval of five years to have more than 100,000 deaths?",1965-1970,TableVQA,vwtq_syn,4,656,TableVQA-vwtq_syn-656,1960-1965,0.0,0.0
 TableVQA-vwtq_syn-1-657,"besides lord high steward, what other position is vacant?",Lord High Constable,TableVQA,vwtq_syn,1,657,TableVQA-vwtq_syn-657,Lord High Chancellor,0.0,0.0
-TableVQA-vwtq_syn-2-657,"besides lord high steward, what other position is vacant?",Lord High Constable,TableVQA,vwtq_syn,2,657,TableVQA-vwtq_syn-657,Lord High Chancellor,0.0,0.0
+TableVQA-vwtq_syn-2-657,"besides lord high steward, what other position is vacant?",Lord High Constable,TableVQA,vwtq_syn,2,657,TableVQA-vwtq_syn-657,Lord High Constable,1.0,1.0
 TableVQA-vwtq_syn-3-657,"besides lord high steward, what other position is vacant?",Lord High Constable,TableVQA,vwtq_syn,3,657,TableVQA-vwtq_syn-657,Lord High Constable,1.0,1.0
 TableVQA-vwtq_syn-4-657,"besides lord high steward, what other position is vacant?",Lord High Constable,TableVQA,vwtq_syn,4,657,TableVQA-vwtq_syn-657,Lord High Constable,1.0,1.0
 TableVQA-vwtq_syn-1-661,which person finished before stefan groothuis?,Yevgeny Lalenkov,TableVQA,vwtq_syn,1,661,TableVQA-vwtq_syn-661,Lee Kyou-hyuk,0.0,0.0
@@ -1959,7 +1962,7 @@ TableVQA-vwtq_syn-2-673,what language has the most speakers after hindi?,Bengali
 TableVQA-vwtq_syn-3-673,what language has the most speakers after hindi?,Bengali,TableVQA,vwtq_syn,3,673,TableVQA-vwtq_syn-673,Bengali,1.0,1.0
 TableVQA-vwtq_syn-4-673,what language has the most speakers after hindi?,Bengali,TableVQA,vwtq_syn,4,673,TableVQA-vwtq_syn-673,Bengali,1.0,1.0
 TableVQA-vwtq_syn-1-676,how many seasons have the colorado rapids women finished 6th place or better in the usl w-league western division 1?,7,TableVQA,vwtq_syn,1,676,TableVQA-vwtq_syn-676,5,0.0,0.0
-TableVQA-vwtq_syn-2-676,how many seasons have the colorado rapids women finished 6th place or better in the usl w-league western division 1?,7,TableVQA,vwtq_syn,2,676,TableVQA-vwtq_syn-676,3,0.0,0.0
+TableVQA-vwtq_syn-2-676,how many seasons have the colorado rapids women finished 6th place or better in the usl w-league western division 1?,7,TableVQA,vwtq_syn,2,676,TableVQA-vwtq_syn-676,5,0.0,0.0
 TableVQA-vwtq_syn-3-676,how many seasons have the colorado rapids women finished 6th place or better in the usl w-league western division 1?,7,TableVQA,vwtq_syn,3,676,TableVQA-vwtq_syn-676,5,0.0,0.0
 TableVQA-vwtq_syn-4-676,how many seasons have the colorado rapids women finished 6th place or better in the usl w-league western division 1?,7,TableVQA,vwtq_syn,4,676,TableVQA-vwtq_syn-676,3,0.0,0.0
 TableVQA-vwtq_syn-1-679,what school is the first to reach 800 api and what year?,Francisco Bravo Medical Magnet High School|2007,TableVQA,vwtq_syn,1,679,TableVQA-vwtq_syn-679,"Francisco Bravo Medical Magnet High School, 2007",0.0,0.0

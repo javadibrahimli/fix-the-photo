@@ -1,8 +1,8 @@
 {
  "reused_from": {
   "results/main/rectify+orient": 1968,
-  "results/main/v2_rectify_ai+orient_ai": 31,
-  "results/main/v2_rectify_ai+orient": 1
+  "results/main/v2_rectify_ai+orient": 31,
+  "results/main/v2_rectify_ai+orient_ai": 1
  },
  "run": 0,
  "condition": "photos whose page corners, page method and quarter turn are identical to an earlier run get identical model inputs; only the others are run"

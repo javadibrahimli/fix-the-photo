@@ -7,9 +7,13 @@ from ..fallback import fallback_view
 from ..imaging import as_rgb, quarter_turn
 from .charshape import character_components, character_vote
 from .cues import DIRECTION_SIDE, axis_orientation, bar_direction, punctuation_votes, text_direction
+from .evidence import paper_background
 
 MODEL = Path(__file__).parent / "models" / "fusion.npz"
 TURN_THRESHOLD = 0.6
+RECHECK_THRESHOLD = 0.75
+MIN_TURN_CHARACTERS = 10
+PAPER_BACKGROUND = 0.65
 SMALL_GLYPH_PX = 7
 MIN_FALLBACK_CHARS = 30
 _weights: dict | None = None
@@ -61,12 +65,30 @@ def cue_values(im: np.ndarray, side: int) -> dict:
                 a_row=a.get("row_energy", np.nan), a_col=a.get("column_energy", np.nan))
 
 
-def orientation_evidence(im: np.ndarray, page_found: bool) -> dict:
-    view, kind = analysis_view(im, page_found)
-    side = analysis_side(view)
+def view_evidence(view: np.ndarray, kind: str, side: int | None = None) -> dict:
+    side = side or analysis_side(view)
     scores, n = character_vote(view, side)
     return dict(kind=kind, side=side, aspect=glyph_aspect(character_components(view, side)[1]), votes=scores, n_votes=n,
                 as_is=cue_values(view, side), turned=cue_values(quarter_turn(view, 90)[0], side))
+
+
+def orientation_evidence(im: np.ndarray, page_found: bool) -> dict:
+    return view_evidence(*analysis_view(im, page_found))
+
+
+def second_view(view: np.ndarray, e: dict) -> dict[int, float] | None:
+    # another scale, turned by 90 degrees: other binarisation and component splits, the axis features swap roles
+    long = max(view.shape[:2])
+    side = min(2000, round(1.6 * min(long, e["side"])))
+    if side <= 1.1 * min(long, e["side"]):
+        side = round(0.8 * e["side"])
+    probe = cv2.rotate(view, cv2.ROTATE_90_CLOCKWISE)
+    if long < side:
+        probe = cv2.resize(probe, None, fx=side / long, fy=side / long, interpolation=cv2.INTER_CUBIC)
+    alt = view_evidence(probe, e["kind"], side)
+    if alt["n_votes"] < 20:
+        return None
+    return {(turn + 90) % 360: p for turn, p in rotation_probabilities(alt).items()}
 
 
 def _line_support(c: dict) -> list[float]:
@@ -89,7 +111,7 @@ def direction_features(e: dict, vertical: bool) -> np.ndarray:
     up, down = (3, 1) if vertical else (0, 2)
     vote = (s[up] - s[down]) / n if e["n_votes"] >= 20 else 0.0
     net = c["p_up"] - c["p_down"]
-    bars = c["b_score"] * float(c["b_acc"]) * (e["kind"] == "page")
+    bars = c["b_score"] * float(c["b_acc"])
     return np.array([c["g_score"] * min(c["g_used"], 150) / 150, net / (c["p_up"] + c["p_down"] + 2),
                      np.sign(net) * np.log1p(abs(net)), bars, vote * 5, np.clip(vote * 5, -1, 1)])
 
@@ -106,13 +128,18 @@ def rotation_probabilities(e: dict) -> dict[int, float]:
     return {0: (1 - vertical) * upright, 180: (1 - vertical) * (1 - upright), 90: vertical * sideways, 270: vertical * (1 - sideways)}
 
 
-def estimate_rotation(im: np.ndarray, page_found: bool) -> dict:
-    e = orientation_evidence(im, page_found)
-    probs = rotation_probabilities(e)
+def estimate_rotation(im: np.ndarray, page_found: bool, paper: bool = False) -> dict:
+    with paper_background(PAPER_BACKGROUND if paper else 0.0):
+        view, kind = analysis_view(im, page_found)
+        e = view_evidence(view, kind)
+        probs = rotation_probabilities(e)
+        alt = second_view(view, e) if max(probs.values()) < RECHECK_THRESHOLD and e["n_votes"] >= 20 else None
+    if alt:
+        probs = {k: (p + alt[k]) / 2 for k, p in probs.items()}
     best = max(probs, key=probs.get)
-    confident = probs[best] >= TURN_THRESHOLD
+    confident = probs[best] >= TURN_THRESHOLD and e["n_votes"] >= MIN_TURN_CHARACTERS
     return dict(clockwise=best if confident else 0, confident=bool(confident), probability=round(probs[best], 3),
-                view=e["kind"], characters=e["n_votes"])
+                view=kind, characters=e["n_votes"], rechecked=bool(alt))
 
 
 def tesseract_rotation(bgr: np.ndarray) -> tuple[int, str] | None:
@@ -124,10 +151,11 @@ def tesseract_rotation(bgr: np.ndarray) -> tuple[int, str] | None:
     return None
 
 
-def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False, ai_fallback: bool = False) -> np.ndarray:
+def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False, ai_fallback: bool = False,
+               paper: bool = False) -> np.ndarray:
     image = as_rgb(image)
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-    r = estimate_rotation(bgr, page_found)
+    r = estimate_rotation(bgr, page_found, paper)
     if ai_fallback and not r["confident"]:
         # neural OCR (Tesseract LSTM) decides only when the classical evidence is too weak
         t = tesseract_rotation(bgr)

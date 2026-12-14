@@ -39,9 +39,9 @@ ChartQA-test_augmented-1-1709,How much did the sales of gardening tools grow in 
 ChartQA-test_augmented-2-1709,How much did the sales of gardening tools grow in the first half of 2015?,1.1,ChartQA,test_augmented,2,1709,ChartQA-test_augmented-1709,1.1,1.0,1.0
 ChartQA-test_augmented-3-1709,How much did the sales of gardening tools grow in the first half of 2015?,1.1,ChartQA,test_augmented,3,1709,ChartQA-test_augmented-1709,1.1,1.0,1.0
 ChartQA-test_augmented-4-1709,How much did the sales of gardening tools grow in the first half of 2015?,1.1,ChartQA,test_augmented,4,1709,ChartQA-test_augmented-1709,1.1,1.0,1.0
-ChartQA-test_augmented-1-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,1,1745,ChartQA-test_augmented-1745,"18,474.38",0.0,1.0
-ChartQA-test_augmented-2-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,2,1745,ChartQA-test_augmented-1745,18762.59,1.0,1.0
-ChartQA-test_augmented-3-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,3,1745,ChartQA-test_augmented-1745,"18,474.38",0.0,1.0
+ChartQA-test_augmented-1-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,1,1745,ChartQA-test_augmented-1745,18762.59,1.0,1.0
+ChartQA-test_augmented-2-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,2,1745,ChartQA-test_augmented-1745,2588.17,0.0,0.0
+ChartQA-test_augmented-3-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,3,1745,ChartQA-test_augmented-1745,18762.59,1.0,1.0
 ChartQA-test_augmented-4-1745,How much money did Asda make in sales in 2010?,18762.59,ChartQA,test_augmented,4,1745,ChartQA-test_augmented-1745,18762.59,1.0,1.0
 ChartQA-test_augmented-1-1767,How many app publishers were in Apple's App Store in 2017?,143,ChartQA,test_augmented,1,1767,ChartQA-test_augmented-1767,143,1.0,1.0
 ChartQA-test_augmented-2-1767,How many app publishers were in Apple's App Store in 2017?,143,ChartQA,test_augmented,2,1767,ChartQA-test_augmented-1767,143,1.0,1.0
@@ -135,9 +135,9 @@ ChartQA-test_human-1-1111,What is the difference between highest and lowest male
 ChartQA-test_human-2-1111,What is the difference between highest and lowest male life expectancy?,1.98,ChartQA,test_human,2,1111,ChartQA-test_human-1111,1.98,1.0,1.0
 ChartQA-test_human-3-1111,What is the difference between highest and lowest male life expectancy?,1.98,ChartQA,test_human,3,1111,ChartQA-test_human-1111,1.97,1.0,1.0
 ChartQA-test_human-4-1111,What is the difference between highest and lowest male life expectancy?,1.98,ChartQA,test_human,4,1111,ChartQA-test_human-1111,1.98,1.0,1.0
-ChartQA-test_human-1-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,1,1170,ChartQA-test_human-1170,-2.65%,0.0,0.0
+ChartQA-test_human-1-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,1,1170,ChartQA-test_human-1170,-27.32%,0.0,0.0
 ChartQA-test_human-2-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,2,1170,ChartQA-test_human-1170,-29.32%,0.0,1.0
-ChartQA-test_human-3-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,3,1170,ChartQA-test_human-1170,-2.65%,0.0,0.0
+ChartQA-test_human-3-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,3,1170,ChartQA-test_human-1170,-27.32%,0.0,0.0
 ChartQA-test_human-4-1170,The shortest light blue bar minus the tallest blue bar yields what value??,-30.03,ChartQA,test_human,4,1170,ChartQA-test_human-1170,-29.32%,0.0,1.0
 ChartQA-test_human-1-1182,What is the percentage of the highest blue bar?,31.01,ChartQA,test_human,1,1182,ChartQA-test_human-1182,31.01%,0.0,1.0
 ChartQA-test_human-2-1182,What is the percentage of the highest blue bar?,31.01,ChartQA,test_human,2,1182,ChartQA-test_human-1182,31.01%,0.0,1.0
@@ -218,12 +218,12 @@ ChartQA-test_human-4-831,By how much percentage is Social media less than that o
 ChartQA-test_human-1-852,"Find the missing data , 22,55,51,62 ?",108,ChartQA,test_human,1,852,ChartQA-test_human-852,108,1.0,1.0
 ChartQA-test_human-2-852,"Find the missing data , 22,55,51,62 ?",108,ChartQA,test_human,2,852,ChartQA-test_human-852,108,1.0,1.0
 ChartQA-test_human-3-852,"Find the missing data , 22,55,51,62 ?",108,ChartQA,test_human,3,852,ChartQA-test_human-852,108,1.0,1.0
-ChartQA-test_human-4-852,"Find the missing data , 22,55,51,62 ?",108,ChartQA,test_human,4,852,ChartQA-test_human-852,"The missing data points in the image are:
+ChartQA-test_human-4-852,"Find the missing data , 22,55,51,62 ?",108,ChartQA,test_human,4,852,ChartQA-test_human-852,"The missing data points in the image are as follows:
 
-- 22 (Fracture of ribs, sternum, and thoracic spine)
-- 55 (Fracture of lower leg and ankle)
-- 51 (Intracranial injury)
-- 62 (Open wound on head)",0.0,0.0
+- 22: Fracture of lower leg and ankle (age group 15-24)
+- 55: Fracture of spine (age group 25-44)
+- 51: Fracture of ribs, sternum, and thoracic spine (age group 45-64)
+- 62: Fracture of forearm (age group 75+)",0.0,0.0
 ChartQA-test_human-1-880,What is your expected response time for social media questions or complaints in the USA for immediate?,20,ChartQA,test_human,1,880,ChartQA-test_human-880,20%,0.0,1.0
 ChartQA-test_human-2-880,What is your expected response time for social media questions or complaints in the USA for immediate?,20,ChartQA,test_human,2,880,ChartQA-test_human-880,20%,0.0,1.0
 ChartQA-test_human-3-880,What is your expected response time for social media questions or complaints in the USA for immediate?,20,ChartQA,test_human,3,880,ChartQA-test_human-880,20%,0.0,1.0
@@ -318,7 +318,7 @@ TableVQA-vtabfact-3-464,"cc - link , interbus , lonworks , modbus , and sercos i
 TableVQA-vtabfact-4-464,"cc - link , interbus , lonworks , modbus , and sercos interface all have 'no' in all category",1,TableVQA,vtabfact,4,464,TableVQA-vtabfact-464,False,0.0,0.0
 TableVQA-vtabfact-1-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,1,483,TableVQA-vtabfact-483,True,1.0,1.0
 TableVQA-vtabfact-2-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,2,483,TableVQA-vtabfact-483,False,0.0,0.0
-TableVQA-vtabfact-3-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,3,483,TableVQA-vtabfact-483,True,1.0,1.0
+TableVQA-vtabfact-3-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,3,483,TableVQA-vtabfact-483,False,0.0,0.0
 TableVQA-vtabfact-4-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,4,483,TableVQA-vtabfact-483,True,1.0,1.0
 TableVQA-vtabfact-1-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,1,498,TableVQA-vtabfact-498,True,1.0,1.0
 TableVQA-vtabfact-2-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,2,498,TableVQA-vtabfact-498,True,1.0,1.0

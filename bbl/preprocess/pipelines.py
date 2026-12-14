@@ -7,6 +7,12 @@ def page_found_earlier(info: dict) -> bool:
     return any(isinstance(s, dict) and s.get("page", {}).get("found") for s in info.get("_earlier", {}).values())
 
 
+def paper_page_earlier(info: dict) -> bool:
+    # a page was found and it is paper, not a screen: text must then sit on a bright background
+    pages = [s["page"] for s in info.get("_earlier", {}).values() if isinstance(s, dict) and s.get("page", {}).get("found")]
+    return bool(pages) and pages[0].get("method") != "screen_window"
+
+
 @register("crop")
 def crop(image: np.ndarray, info: dict) -> np.ndarray:
     from .geometry import crop_rgb
@@ -39,14 +45,14 @@ def rectify_a4(image: np.ndarray, info: dict) -> np.ndarray:
 def orient(image: np.ndarray, info: dict) -> np.ndarray:
     from .orientation.fusion import orient_rgb
 
-    return orient_rgb(image, info, page_found=page_found_earlier(info))
+    return orient_rgb(image, info, page_found=page_found_earlier(info), paper=paper_page_earlier(info))
 
 
 @register("orient_ai")
 def orient_ai(image: np.ndarray, info: dict) -> np.ndarray:
     from .orientation.fusion import orient_rgb
 
-    return orient_rgb(image, info, page_found=page_found_earlier(info), ai_fallback=True)
+    return orient_rgb(image, info, page_found=page_found_earlier(info), ai_fallback=True, paper=paper_page_earlier(info))
 
 
 @register("orient_rules")

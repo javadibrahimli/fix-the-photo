@@ -40,9 +40,9 @@ contains no neural network. An optional AI backup steps in only where the classi
 
 <div align="center">
 
-| **94.0%** | **+10.9** | **0** |
+| **96.9%** | **+13.5** | **0** |
 |:---:|:---:|:---:|
-| of 12,381 benchmark photos end up upright,<br>against 79.0% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on 2,000<br>held-out photos (55.9 to 66.8, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
+| of 1,496 registered phase 2 photos end up upright,<br>against 78.2% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on 2,000<br>phase 2 photos (55.9 to 69.4, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
 
 </div>
 
@@ -106,11 +106,11 @@ synthetic text rendered in 17 fonts, the other has 18 parameters fitted on the d
 | When no page is accepted | Screens: bright regions with a dark surround after a morphological closing. Paper on a light table: Laws texture energy, paper is smooth and the table is not. Pages cut by the frame: probabilistic Hough lines for the visible sides, the image border for the missing ones | [`screen.py`](bbl/preprocess/screen.py), [`geometry.py`](bbl/preprocess/geometry.py), [`page_candidates.py`](bbl/preprocess/page_candidates.py) |
 | Rectification | Homography from the four page corners, bicubic perspective warp | [`geometry.py`](bbl/preprocess/geometry.py) |
 | Fallback view, when no page is found | Otsu threshold on the morphologically closed background, minimum-area rectangle, projection-profile deskew, inversion of dark pages | [`fallback.py`](bbl/preprocess/fallback.py) |
-| Text evidence | Sauvola adaptive binarisation, removal of ruling lines by morphological opening, connected components filtered by size and shape | [`evidence.py`](bbl/preprocess/orientation/evidence.py) |
+| Text evidence | Sauvola adaptive binarisation, removal of ruling lines by morphological opening, connected components filtered by size and shape; on a paper page only marks on a bright background count (morphological closing), so wood grain and shadows do not vote | [`evidence.py`](bbl/preprocess/orientation/evidence.py) |
 | Text-line cues | Glyph bottoms align on a baseline while tops do not; decimal points sit at the bottom of a line | [`cues.py`](bbl/preprocess/orientation/cues.py) |
 | Layout cues | Bars of a chart share one baseline; nearest-neighbour alignment and projection energy of the characters give the text axis | [`cues.py`](bbl/preprocess/orientation/cues.py) |
 | Character-shape vote | HOG descriptor and an 8x8 patch of every character, multinomial logistic regression over the four quarter turns, log-probabilities summed over the page | [`charshape.py`](bbl/preprocess/orientation/charshape.py) |
-| Decision | Two-stage logistic regression: first the text axis, then its direction; the page is turned only when the best of the four turns reaches probability 0.6 | [`fusion.py`](bbl/preprocess/orientation/fusion.py) |
+| Decision | Two-stage logistic regression: first the text axis, then its direction; when the result is unsure, the same evidence from a second view (another scale, turned by 90 degrees) is averaged in; the page is turned only when the best of the four turns reaches probability 0.6 | [`fusion.py`](bbl/preprocess/orientation/fusion.py) |
 
 Three rules hold throughout. The model stays frozen, so every change in accuracy is caused by the image. When the
 evidence is weak, the photo is left as it is. Every comparison is paired: all variants see the same photos.
@@ -139,19 +139,19 @@ The work proceeds in three phases, each on photos the previous phase never used:
 
 <div align="center">
 
-| Phase 1: development photos (400) | Raw photo | First version | **Ours** | Ours + AI backup | Digital image |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| ChartQA, official | 58.8 | 73.3 | **76.7** | 77.9 | 88.3 |
-| TableVQA, official | 68.8 | 76.3 | **78.8** | 79.4 | 82.5 |
-| Both, official | 62.8 | 74.5 | **77.5** | 78.5 | 86.0 |
-| Both, format-robust | 68.3 | 81.0 | **83.5** | 84.0 | 87.0 |
+| Development photos (400) | Raw photo | First version | End of phase 1 | **Ours** | Ours + AI backup | Digital image |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| ChartQA, official | 58.8 | 73.3 | 76.7 | **77.1** | 77.5 | 88.3 |
+| TableVQA, official | 68.8 | 76.3 | 78.8 | **80.0** | 79.4 | 82.5 |
+| Both, official | 62.8 | 74.5 | 77.5 | **78.3** | 78.3 | 86.0 |
+| Both, format-robust | 68.3 | 81.0 | 83.5 | **83.8** | 83.8 | 87.0 |
 
-| Phase 2: 2,000 photos, first measurement | Raw photo | First version | **Ours** | Ours + AI backup | Digital image |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| ChartQA, official | 56.1 | 67.3 | **70.2** | 72.3 | 88.3 |
-| TableVQA, official | 55.5 | 59.4 | **61.6** | 63.4 | 77.5 |
-| Both, official | 55.9 | 64.2 | **66.8** | 68.7 | 84.0 |
-| Both, format-robust | 62.9 | 71.6 | **74.0** | 75.9 | 86.0 |
+| Phase 2 photos (2,000) | Raw photo | First version | End of phase 1 | **Ours** | Ours + AI backup | Digital image |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| ChartQA, official | 56.1 | 67.3 | 70.2 | **73.3** | 73.9 | 88.3 |
+| TableVQA, official | 55.5 | 59.4 | 61.6 | **63.5** | 64.6 | 77.5 |
+| Both, official | 55.9 | 64.2 | 66.8 | **69.4** | 70.2 | 84.0 |
+| Both, format-robust | 62.9 | 71.6 | 74.0 | **76.8** | 77.6 | 86.0 |
 
 | Phase 3: full benchmark (16,000 photos), official | Raw photo, ours | Raw photo, WildDoc paper | **Ours** | Ours + AI backup |
 |:---|:---:|:---:|:---:|:---:|
@@ -160,11 +160,16 @@ The work proceeds in three phases, each on photos the previous phase never used:
 
 </div>
 
-On the 2,000 photos the classical preprocessing adds **+10.9 points** (95% CI 8.6 to 13.3, McNemar p < 0.001) and
-the AI backup about 2 more (49 photos fixed, 10 broken). Consistency, the share of questions answered correctly on all
-four photos, rises from 33.7 to 58.7 on ChartQA and from 31.0 to 43.0 on TableVQA. *First version* is the same
-pipeline with the earlier rule-based orientation, three cues tried in a fixed order (commit `5ce22bb`). TableVQA is
-the mean over its four subsets, as in the official metric.
+*End of phase 1* is the frozen phase 1 system, measured once on the 2,000 photos before they were used for anything
+else: it added +10.9 points (95% CI 8.6 to 13.3). Phase 2 then worked on these photos, first on page detection and
+then on orientation, and the classical preprocessing now adds **+13.5 points** (95% CI 11.0 to 16.0, McNemar
+p < 0.001). Because the photos are now the working set, this number is optimistic; the unbiased result comes from
+phase 3. On the development photos the phase 2 changes raise the official score from 77.5 to 78.3 (page detection
++0.8; the orientation changes fix two answers and break two). The AI backup adds 0.9 points on the 2,000 photos
+(18 answers fixed, 1 broken). Consistency, the share of questions answered correctly on all four photos, rises from
+33.7 to 64.0 on ChartQA and from 31.0 to 46.5 on TableVQA. *First version* is the same pipeline with the earlier
+rule-based orientation, three cues tried in a fixed order (commit `5ce22bb`). TableVQA is the mean over its four
+subsets, as in the official metric.
 
 Our raw ChartQA score is 6.6 points below the paper's although the prompts are identical and our scorer reproduces the
 paper's released 72B results (66.29 / 64.87 against 66.5 / 64.8); the cause is not known. One known difference: we cap
@@ -175,18 +180,19 @@ that are not reduced at all, the setting is identical to the paper's and the for
 ### How much of the loss is recovered
 
 <p align="center">
-<img src="docs/assets/progress.svg" width="860" alt="Phase 1, development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal points 80.9, bar cue 82.6, new orientation 85.1, AI backup 85.6, goal 85.9 for the digital original.">
+<img src="docs/assets/progress.svg" width="860" alt="Development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal points 80.9, bar cue 82.6, new orientation 85.1, phase 2 85.4, AI backup 85.4, goal 85.9 for the digital original.">
 </p>
 
 <p align="center">
-<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 63.7, first version 72.7, new orientation 75.1, AI backup 77.1, goal 87.0 for the digital original.">
+<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 63.7, first version 72.7, new orientation 75.1, page detection 76.9, orientation fixes 78.0, AI backup 78.8, goal 87.0 for the digital original.">
 </p>
 
 Each checkpoint adds one step to the previous ones. The goal is the model's accuracy on the digital original of the
 same questions: what is left above it are the model's own errors, which no preprocessing can remove. Both charts use
 the format-robust score with the [benchmark issues](#benchmark-issues) corrected, identically for every bar and for
-the goal. The phase 1 photos are where the system was built, so their chart is optimistic; the phase 2 chart is the
-first measurement on photos the system had never seen, and the starting point of phase 2.
+the goal. The development photos are where the system was built, so their chart is optimistic; on it, *phase 2*
+combines page detection (85.9) and the orientation changes (85.4). On the phase 2 chart, *new orientation* is the first
+measurement on photos the system had never seen; the two later steps were developed on these photos.
 
 ### Orientation
 
@@ -197,11 +203,15 @@ its own, without the model, on every photo that could be registered to its digit
 
 | Photos as captured, share upright after correction | Photos | First version | **Ours** | Ours + AI backup |
 |:---|:---:|:---:|:---:|:---:|
-| Phase 1 (5-fold cross-validation by question) | 296 | 84.8 | **95.3** | |
-| Phase 2 | 1,496 | 78.2 | **93.6** | 96.5 |
-| Full benchmark | 12,381 | 79.0 | **94.0** | to come |
+| Development, phase 1 system (5-fold cross-validation by question) | 296 | 84.8 | **95.3** | |
+| Phase 2 | 1,496 | 78.2 | **96.9** | 97.9 |
+| Full benchmark, phase 1 system | 12,381 | 79.0 | **94.0** | to come |
 
 </div>
+
+On the 1,496 phase 2 photos the share rose from 93.6 with the phase 1 system to 95.0 with the new page detection and
+96.9 with the paper filter and the second view, the same as asking Tesseract for the orientation (96.9). The
+full-benchmark row is the phase 1 system; it is measured again in phase 3.
 
 <p align="center">
 <img src="docs/assets/orientation_example.jpg" width="900" alt="Three photos: a ChartQA chart captured upside down, a TableVQA table captured sideways and a ChartQA chart captured sideways. For each, the page is found, the perspective removed, and the first version either leaves the page as it is or turns it the wrong way, while the new method turns it upright. The digital original is shown for reference.">
@@ -210,15 +220,15 @@ its own, without the model, on every photo that could be registered to its digit
 ### Where the remaining loss comes from
 
 On the 2,000 photos, the photos answered correctly on the digital image but wrongly after correction (with the AI
-backup) account for 11.2 points. Every one is listed with its cause in
+backup) account for 9.7 points (11.2 at the end of phase 1). Every one is listed with its cause in
 [`results/main/errors.csv`](results/main/errors.csv):
 
 | Cause | Points |
 |:---|:---:|
-| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 4.8 |
+| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 4.3 |
 | Page and orientation right, the model still answers wrongly | 4.6 |
-| Photo still not upright | 1.0 |
-| Upright, but no page found | 0.6 |
+| Photo still not upright | 0.5 |
+| Upright, but no page found | 0.1 |
 | Photo shows a different document (benchmark error) | 0.2 |
 
 Geometry and orientation are now a small part of the loss. The failing photos are no blurrier and show no more glare
@@ -255,11 +265,13 @@ of the benchmark has not been checked.
 | Straightening bent table rows | Introduced artifacts |
 | A gate that skips the geometry step when it may hurt | Did not generalise from the development photos |
 | Chart-title position as an orientation cue | Correct direction in only 36-47% of the cases |
+| Orientation votes in nine overlapping page tiles, majority over the tiles | No gain on the development photos; more photos turned wrongly on the 2,000 |
+| A turning threshold of 0.55 instead of 0.6 on top of the phase 2 orientation | No gain on the development photos |
 
 ## Future work
 
-- Phase 2, orientation: crumpled and bent sheets, which are the photos most often left sideways or upside down; wood
-  grain and shadows that the text evidence mistakes for characters; confident but wrong decisions.
+- Phase 2, orientation: crumpled and bent sheets, which are still the photos most often left sideways or upside down,
+  and decisions that are not confident enough to turn the page.
 - Phase 2, page detection: quadrilaterals whose side cuts off part of the content.
 - Other vision-language models, in particular models that cope poorly with rotated input, to see how the gain
   depends on the model.
