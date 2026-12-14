@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from bbl.corrections import load_corrections, question_of  # noqa: E402
 from bbl.data import SUBSET_DIR  # noqa: E402
 
-CLASSICAL, AI = "rectify+orient", "rectify_ai+orient_ai"
+CLASSICAL, AI = "rectify+orient", "rectify_ai+orient_ensemble"
 METRIC = "score_format_robust"
 
 
