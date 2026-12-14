@@ -1,0 +1,8 @@
+{
+ "reused_from": {
+  "results/dev/v2_rectify+orient": 302,
+  "earlier runs of the page detection work": 95
+ },
+ "run": 3,
+ "condition": "photos whose page corners, page method and quarter turn are identical to an earlier run get identical model inputs; only the others are run"
+}

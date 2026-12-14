@@ -7,7 +7,9 @@ part of the evaluated system (`rectify+orient`).
 | File | Contents |
 |:---|:---|
 | [`bbl/preprocess/pipelines.py`](../bbl/preprocess/pipelines.py) | The corrections registered for `run_eval.py` |
-| [`bbl/preprocess/geometry.py`](../bbl/preprocess/geometry.py) | Page detection, rectification, crop, skew estimation, boundary flattening |
+| [`bbl/preprocess/geometry.py`](../bbl/preprocess/geometry.py) | Page detection, texture generator, spill refit, rectification, crop, skew estimation, boundary flattening |
+| [`bbl/preprocess/screen.py`](../bbl/preprocess/screen.py) | Screen window: a chart or table on a monitor |
+| [`bbl/preprocess/page_candidates.py`](../bbl/preprocess/page_candidates.py) | Pages cut by the image frame, and the surface veto |
 | [`bbl/preprocess/fallback.py`](../bbl/preprocess/fallback.py) | Analysis view for photos without a detected page |
 | [`bbl/preprocess/orientation/evidence.py`](../bbl/preprocess/orientation/evidence.py) | Character-sized connected components |
 | [`bbl/preprocess/orientation/cues.py`](../bbl/preprocess/orientation/cues.py) | Text axis, glyph baselines, decimal points, bar anchoring, and the rule-based cascade |
@@ -45,12 +47,24 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | Refinement | Each side is refitted to nearby edge pixels with a robust (Welsch) line fit |
 | Ranking | Weighted score of edge support, contrast across the boundary, area, distance from the image border and paper colour inside; the best candidate is accepted above a threshold unless a different runner-up is close |
 | Border-text veto | A candidate that touches the image border is rejected when text is dense just inside its border and the paper mask hardly changes across it: such a border cuts through the page or follows the desk |
+| Surface veto | A candidate whose only contact with the image border is two single corners on opposite edges is rejected when its sides lack evenly distributed edge support and paper lies on neither side of them, or when its inside is mostly not paper: it follows the desk |
+| Spill refit | A side with no paper edge under it is moved inwards to a parallel line with edge support, provided the strip between the two lines has the colour of the background (nearest of sampled background and paper colours in Lab) and almost no text |
 | Rectification | Homography from the four corners to a rectangle with the measured side lengths, bicubic warp |
+
+When no candidate is accepted, three more generators are tried in this order; the first that finds a page wins.
+
+| Generator | For | Algorithm |
+|:---|:---|:---|
+| Screen window | A chart or table on a monitor | The print is removed by a morphological closing; bright regions at five thresholds and three openings give convex quadrilaterals, whose sides are refitted to the region outline. Every side must have a dark surround (the bezel) and the region must fill the quadrilateral; a side that is bright on both sides near the image border is moved onto the border |
+| Texture | White paper on a light table | Laws texture energy (E5E5, S5S5, R5R5, E5S5, S5E5) in a window of 2% of the image; regions that are smooth (below the Otsu level of the energy) and bright become extra paper masks for the same quadrilateral search |
+| Page cut by the frame | A sheet that runs out of the photo | The visible sides of the paper silhouette are fitted with probabilistic Hough segments that lie on edges; the image border supplies one or two missing sides. The quadrilateral must match the silhouette (IoU of at least 0.9), and the part beyond the photo is filled with white |
 
 The weights and thresholds were tuned on the train split of hand-labelled page corners outside WildDoc
 (Roboflow Paper Corner Detection, `tune_page_detector.py`). A second set of weights tuned on the development
 photos was also evaluated (see [Measurements](#page-detection)); it gave the same model accuracy and was not adopted.
-The border-text veto from the same work was adopted.
+The border-text veto from the same work was adopted. The surface veto and the generator for pages cut by the frame
+are by Deniz Karhan, the screen window, texture generator and spill refit by Javad Ibrahimli; all were developed on
+the development photos and the 2,000 phase 2 photos.
 
 ## Fallback view
 
@@ -75,6 +89,11 @@ The image is scaled to 1,300 pixels on its longer side and binarised with Sauvol
 Long horizontal and vertical runs, found by morphological opening, are removed as ruling lines. The remaining
 connected components are filtered by size and aspect ratio to character-sized marks. When the median character is
 shorter than 7 pixels, the analysis resolution is raised in proportion, up to 2,600 pixels.
+
+**Paper filter.** On a detected paper page (not a screen), a mark counts only if it sits on a bright background: the
+grey image is closed with a square of 1/40 of the short side, which removes the print, and the closed value under the
+mark must reach 0.65 of its 95th percentile. Wood grain, fabric and shadows beside a page produce many
+character-sized marks with random shapes; this removes them before any cue or vote.
 
 ### Cues
 
@@ -116,10 +135,14 @@ The cues are computed on the image as it stands and turned by 90 degrees. Two lo
 | Model | Features | Output |
 |:---|:---|:---|
 | Axis | Difference between the two orientations in characters on shared lines, glyph-score strength, decimal votes, vote margin and component count; neighbour-alignment ratio; projection-energy ratio; axis-hint flag; axis margin of the character vote; median glyph aspect ratio (10) | p(text runs vertically) |
-| Direction | Glyph score weighted by its support; decimal votes, normalised and signed log; bar score, used only on a detected page; direction margin of the character vote, raw and clipped (6) | p(upright \| axis), shared by both axes |
+| Direction | Glyph score weighted by its support; decimal votes, normalised and signed log; bar score; direction margin of the character vote, raw and clipped (6) | p(upright \| axis), shared by both axes |
 
-The probability of each quarter turn is the product of the two, and the photo is turned by the most probable one
-only if its probability is at least 0.6. The 18 parameters are fitted on the 296 registered development photos,
+The probability of each quarter turn is the product of the two. When the best of the four stays below 0.75 and at
+least 20 characters voted, the same evidence is computed a second time on the view turned by 90 degrees and at
+another scale (1.6 times larger, or 0.8 times when the view is already large): binarisation, component splits and the
+roles of the two axes change, and the second distribution, mapped back to the original angles, is averaged with the
+first (second view, from Deniz Karhan's orientation work). The photo is turned by the most probable quarter turn
+only if its probability is at least 0.6 and at least 10 characters voted. The 18 parameters are fitted on the 296 registered development photos,
 each turned four times (`train_fusion.py`); the script also reports a 5-fold cross-validation grouped by question.
 The stored parameters were fitted before the border-text veto was added to the page detector. With the veto,
 `train_fusion.py` now returns parameters within 0.06 of the stored ones and the same cross-validated result (95.3%);
@@ -154,8 +177,10 @@ photos left alone plus turned photos turned correctly.
 | Development, 296 | revised rules (`orient_rules`) | 84.5 | 73.0 | 1.2 | 1.5 |
 | Development, 296 | ours, 5-fold cross-validation | 95.3 | 92.6 | 1.2 | 1.5 |
 | Held-out, 1,496 | first version | 78.2 | 65.5 | 3.7 | 6.4 |
-| Held-out, 1,496 | revised rules (`orient_rules`) | 76.9 | 61.5 | 2.8 | 4.4 |
-| Held-out, 1,496 | ours | 93.6 | 90.3 | 2.8 | 2.2 |
+| Held-out, 1,496 | revised rules (`orient_rules`) | 78.8 | 65.2 | 2.6 | 4.6 |
+| Held-out, 1,496 | ours, phase 1 system | 93.6 | 90.3 | 2.8 | 2.2 |
+| Held-out, 1,496 | ours, after the phase 2 page detection | 95.0 | 92.7 | 1.7 | 2.2 |
+| Held-out, 1,496 | ours, with the paper filter and the second view | 96.9 | 95.5 | 1.7 | 1.3 |
 | Full, 12,381 | first version | 79.0 | 65.4 | 4.2 | 5.3 |
 | Full, 12,381 | ours | 94.0 | 90.6 | 2.1 | 2.1 |
 | Held-out, 1,496 | Tesseract (`orient_auto`) | 96.9 | 95.5 | 1.7 | 1.3 |
@@ -163,8 +188,43 @@ photos left alone plus turned photos turned correctly.
 All values in %. The *first version* is the cascade of three cues at commit `5ce22bb`, the one behind the *first
 version* columns of the accuracy tables. The *revised rules* add an axis gate and a neighbour-alignment axis hint to
 it; they turn fewer upright photos but also fix fewer turned ones. The decision model was fitted on the development
-photos, which are part of the full benchmark (296 of 12,381). `eval_orientation_photos.py --subset main` reproduces
-the revised rules and ours.
+photos, which are part of the full benchmark (296 of 12,381). The full-benchmark rows are the phase 1 system.
+`eval_orientation_photos.py --subset main` reproduces the revised rules and the last row.
+
+### Orientation, phase 2
+
+The registered photos are the easy ones: a crumpled sheet or a photo of a screen often cannot be registered, and
+these are exactly the photos most often left turned. To measure them too, each unregistered development and phase 2
+photo was compared with its digital original by the angle of matched SIFT keypoints: the most common difference of
+keypoint orientations, within 20 degrees of a quarter turn, gives the turn of the photo. With at least 15 votes, 40% of
+the matches and a runner-up below 35% of the winner, this label agreed with the registration on all 304 registered
+photos where it applied, and it labels 445 of the 608 unregistered photos. It needs the digital original, so it is a
+measurement tool only. With it, 378 of the 400 development photos and 1,859 of the 2,000 phase 2 photos have a known
+orientation. Share upright after correction, replayed from the logged page corners:
+
+| Change | Development (378) | Phase 2 (1,859) | Phase 2, fixed / broken |
+|:---|:---:|:---:|:---:|
+| After the phase 2 page detection | 95.5 | 93.2 | |
+| Paper filter | 96.8 | 94.7 | 37 / 9 |
+| Bar cue in every view, not only on a detected page | 95.5 | 93.3 | 3 / 0 |
+| Paper filter and bar cue | 96.8 | 94.8 | 40 / 9 |
+| Second view alone | 96.6 | 93.3 | 21 / 19 |
+| All three (adopted) | 97.9 | 95.3 | 48 / 9 |
+| All three, plus a majority vote over nine page tiles when unsure | 97.6 | 95.2 | 50 / 13 |
+
+The paper filter does most of the work; the second view alone fixes as many photos as it breaks, but on the filtered
+evidence it adds eight. The final code, run on the photos themselves rather than replayed, gives 97.6 and 95.3 (52
+photos fixed, 11 broken on phase 2). With the model, only the 72 photos whose quarter turn changed were run again:
+
+| Accuracy | Development, official | Development, format-robust | Phase 2, official | Phase 2, format-robust |
+|:---|:---:|:---:|:---:|:---:|
+| After the phase 2 page detection | 78.3 | 84.3 | 68.6 | 75.7 |
+| All three (adopted) | 78.3 (2 fixed, 2 broken) | 83.8 (0 fixed, 2 broken) | 69.4 (19 fixed, 3 broken) | 76.8 (25 fixed, 3 broken) |
+| Paper filter and bar cue only | 77.8 | 83.8 | 69.1 | 76.5 |
+
+On phase 2 the gain is significant (McNemar p < 0.001). On the development photos the official score is unchanged and
+the format-robust score loses two photos, one upright table turned upside down and one sideways chart turned the other
+wrong way; without the second view two other development photos are lost instead.
 
 ### Page detection
 
@@ -186,6 +246,22 @@ orientation 95.3% for both), so the settings tuned outside WildDoc were kept. Th
 the 400 development pages and 22 of the 2,000 phase 2 pages; on the development photos it corrected 3 answers and
 changed no correct answer.
 
+Phase 2 added the screen window, the texture generator, pages cut by the frame, the spill refit and the surface veto.
+Photos whose page changed, and the answers this fixed or broke (official metric, same frozen model):
+
+| Change | Development photos | Fixed / broken | Phase 2 photos | Fixed / broken |
+|:---|:---:|:---:|:---:|:---:|
+| Screen window | 12 | 0 / 0 | 51 | 8 / 0 |
+| Texture (paper on a light table) | 33 | 1 / 0 | 158 | 18 / 5 |
+| Page cut by the frame | 12 | 0 / 0 | 40 | 6 / 2 |
+| Accepted page moved by the spill refit or the surface veto | 41 | 2 / 0 | 161 | 12 / 1 |
+| All | 98 | 3 / 0 | 410 | 44 / 8 |
+
+A page is now found on 373 of the 400 development photos (316 before) and on 1,868 of the 2,000 phase 2 photos
+(1,620 before). Accuracy goes from 77.5 to 78.3 on the development photos and from 66.8 to 68.6 on the phase 2
+photos (McNemar p < 0.001). Only photos whose page or quarter turn changed were run through the model again; all
+others have identical model input and keep their answer (`reused.json` in each run folder).
+
 ### AI backup
 
 `rectify_ai` runs the classical detector first. Only when it finds no page, the DocAligner corner model
@@ -196,12 +272,13 @@ Tesseract orientation (OSD, then the four-rotation readability of the LSTM reade
 
 | Phase 2 photos (2,000) | Classical | + page backup | + orientation backup |
 |:---|:---:|:---:|:---:|
-| Registered photos upright after correction (1,496) | 93.6 | | 96.5 |
-| Of these, photos where the classical detector finds no page | 82.2 | | 90.5 |
-| Accuracy, official | 66.8 | 67.6 | 68.7 |
-| Accuracy, format-robust | 74.0 | 74.7 | 75.9 |
+| Registered photos upright after correction (1,496) | 96.9 | | 97.9 |
+| Of these, photos where the classical detector finds no page (69) | 84.1 | | 89.9 |
+| Accuracy, official | 69.4 | 69.5 | 70.2 |
+| Accuracy, format-robust | 76.8 | 76.9 | 77.6 |
 
-The classical detector finds no page on 380 of the 2,000 photos; the corner model finds one on 142 of them. Both
+The classical detector finds no page on 132 of the 2,000 photos (380 at the end of phase 1); the corner model finds
+one on 32 of them. At the end of phase 1 the backups added 1.9 points; on the phase 2 system they add 0.9. Both
 backups were developed on the development photos and the 2,000 phase 2 photos; the convexity and area check was added
 after a degenerate quadrilateral on a phase 2 photo.
 
@@ -234,7 +311,8 @@ not part of the evaluated system.
 - Phase 1: thresholds and weights are chosen on the 400 development photos (`configs/subset_dev.json`, no question
   shared with the other subsets), on synthetic text and on hand-labelled corners outside WildDoc.
 - Phase 2: the 2,000 photos were measured once with the frozen phase 1 system and are now the working set. Every
-  change is also checked on the development photos and must not make them worse.
+  change is also checked on the development photos and must not make them worse. The one exception so far is listed
+  in [Orientation, phase 2](#orientation-phase-2): two of the 400 photos in the format-robust score.
 - Phase 3: the frozen system runs once on all 16,000 photos. The unbiased result comes from the 11,600 photos whose
   questions were never used in development; all 16,000 are reported for the comparison with the paper.
 - Official scores are computed on the data as released. Benchmark errors are corrected only where stated, from

@@ -1,6 +1,10 @@
 {
  "reused_from": {
-  "results/main/rectify_ai+orient": 1916
+  "results/main/rectify+orient": 1936,
+  "results/main/v2_rectify_ai+orient_ai": 19,
+  "results/main/rectify_ai+orient": 32,
+  "results/main/v3_rectify+orient": 4
  },
- "condition": "photos where the classical orientation is confident, or the Tesseract fallback does not turn, get identical model inputs; only the others are run"
+ "run": 9,
+ "condition": "photos whose page corners, page method and quarter turn are identical to an earlier run get identical model inputs; only the others are run"
 }

@@ -50,3 +50,30 @@ def test_orient_knows_whether_rectify_found_a_page(page):
     out, info = apply_pipeline(rgb, "orient")
     assert info["orient"]["orientation"]["view"] != "page"
     assert out.shape[:2] == page.shape[:2]
+
+
+def test_paper_filter_drops_marks_on_a_dark_background(page):
+    from bbl.preprocess.orientation.evidence import paper_background, text_evidence
+
+    image = page.copy()
+    rng = np.random.default_rng(0)
+    image[:, 450:] = np.clip(70 + rng.normal(0, 25, image[:, 450:].shape), 0, 255).astype(np.uint8)
+    _, centers, _ = text_evidence(image, 1300)
+    with paper_background(0.65):
+        _, kept, _ = text_evidence(image, 1300)
+    assert (centers[:, 0] >= 470).sum() > 20
+    assert len(kept) > 100 and (kept[:, 0] >= 470).sum() == 0
+
+
+@pytest.mark.parametrize("turn", [90, 180, 270])
+def test_second_view_maps_its_angles_back(page, turn):
+    view = quarter_turn(page, turn)[0]
+    alt = fusion.second_view(view, fusion.orientation_evidence(view, True))
+    assert alt is not None
+    assert (max(alt, key=alt.get) + turn) % 360 == 0
+
+
+@pytest.mark.parametrize("turn", [0, 90, 180, 270])
+def test_turned_paper_page_is_put_upright(page, turn):
+    r = fusion.estimate_rotation(quarter_turn(page, turn)[0], True, paper=True)
+    assert r["confident"] and (r["clockwise"] + turn) % 360 == 0

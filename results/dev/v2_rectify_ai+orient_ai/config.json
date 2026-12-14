@@ -1,0 +1,20 @@
+{
+  "subset": "dev",
+  "pipeline": "rectify_ai+orient_ai",
+  "limit": null,
+  "max_pixels": 3211264,
+  "source": "wild",
+  "stop_at": null,
+  "tag": "",
+  "image_dir": null,
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "min_pixels": 1003520,
+  "git_commit": "f5a0239366b1ae9b0f1f2a12b189d0979448fef2",
+  "git_dirty": true,
+  "resumed_with": [
+    {
+      "git_commit": "f5a0239366b1ae9b0f1f2a12b189d0979448fef2",
+      "git_dirty": true
+    }
+  ]
+}
