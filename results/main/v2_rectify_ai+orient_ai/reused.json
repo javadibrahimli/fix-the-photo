@@ -1,0 +1,6 @@
+{
+ "reused_from": {
+  "results/main/rectify_ai+orient": 1916
+ },
+ "condition": "photos where the classical orientation is confident, or the Tesseract fallback does not turn, get identical model inputs; only the others are run"
+}
