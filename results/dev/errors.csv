@@ -13,8 +13,8 @@ ChartQA-test_human-1-779,ChartQA,test_human,Which pair of Russia vs. Australia a
 ChartQA-test_human-2-779,ChartQA,test_human,Which pair of Russia vs. Australia and Germany vs. United States has a smaller difference in terms of lignite reserves in 2018?,"[Germany,United States]",False,False,False,False,Germany vs. United States,Germany vs. United States,True,accepted,True,False,,270,270,,,False,not registered to the digital image (cause not checkable)
 ChartQA-test_human-3-779,ChartQA,test_human,Which pair of Russia vs. Australia and Germany vs. United States has a smaller difference in terms of lignite reserves in 2018?,"[Germany,United States]",False,False,False,False,Germany vs. United States,Germany vs. United States,True,accepted,True,False,,180,180,,,False,not registered to the digital image (cause not checkable)
 TableVQA-fintabnetqa-3-4,TableVQA,fintabnetqa,What are the total contractual cash obligations for less than 1 year?,$641.8,True,False,False,False,$211.6 million,$211.6 million,True,accepted,True,False,,180,180,,,False,not registered to the digital image (cause not checkable)
-TableVQA-vtabfact-2-483,TableVQA,vtabfact,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,True,True,False,False,False,False,True,accepted,True,False,,90,90,,,True,not registered to the digital image (cause not checkable)
-TableVQA-vtabfact-3-483,TableVQA,vtabfact,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,True,True,False,False,False,False,True,accepted,True,False,,180,180,,,True,not registered to the digital image (cause not checkable)
+TableVQA-vtabfact-2-483,TableVQA,vtabfact,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,True,True,False,True,False,True,True,accepted,True,False,,90,270,,,True,not registered to the digital image (cause not checkable)
+TableVQA-vtabfact-3-483,TableVQA,vtabfact,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,True,True,False,True,False,True,True,accepted,True,False,,180,0,,,True,not registered to the digital image (cause not checkable)
 TableVQA-vwtq_syn-1-533,TableVQA,vwtq_syn,what is sinnamon's only hit of 1984?,Thin Line,True,False,False,False,"""I Need You Now""","""I Need You Now""",True,accepted,True,False,,90,90,,,False,not registered to the digital image (cause not checkable)
 TableVQA-vwtq_syn-1-547,TableVQA,vwtq_syn,what are the number of lives lost on the hydrus?,28,False,False,False,False,28 lost,28 lost,True,accepted,True,False,,0,0,,,False,not registered to the digital image (cause not checkable)
 TableVQA-vwtq_syn-1-568,TableVQA,vwtq_syn,alan ameche played the same position as?,Dick Bielski,False,False,False,False,Dick Bielski||Dickey Moegle,Dick Bielski||Dickey Moegle,True,frame_overflow,True,False,,90,90,,,False,not registered to the digital image (cause not checkable)
@@ -33,17 +33,12 @@ TableVQA-vwtq_syn-3-733,TableVQA,vwtq_syn,how many total aired in 1997?,10,False
 TableVQA-vwtq_syn-4-619,TableVQA,vwtq_syn,which competitions did she compete in before the 2001 world championships?,World Youth Championships|World Junior Championships|European Junior Championships,True,False,False,False,World Youth Championships||World Junior Championships,World Youth Championships||World Junior Championships,True,accepted,True,False,,0,0,,,False,not registered to the digital image (cause not checkable)
 TableVQA-vwtq_syn-4-628,TableVQA,vwtq_syn,how many more reptiles are there in costa rica then there are in panama?,16,False,True,False,False,156,156,True,accepted,True,False,,0,0,,,True,not registered to the digital image (cause not checkable)
 TableVQA-vwtq_syn-4-733,TableVQA,vwtq_syn,how many total aired in 1997?,10,False,False,False,False,8,8,True,accepted,True,False,,0,0,,,False,not registered to the digital image (cause not checkable)
-ChartQA-test_human-4-852,ChartQA,test_human,"Find the missing data , 22,55,51,62 ?",108,True,False,False,False,"The missing data points in the image are as follows:
+ChartQA-test_human-4-852,ChartQA,test_human,"Find the missing data , 22,55,51,62 ?",108,True,False,False,True,"The missing data points in the image are as follows:
 
 - 22: Fracture of lower leg and ankle (age group 15-24)
 - 55: Fracture of spine (age group 25-44)
 - 51: Fracture of ribs, sternum, and thoracic spine (age group 45-64)
-- 62: Fracture of forearm (age group 75+)","The missing data points in the image are as follows:
-
-- 22: Fracture of lower leg and ankle (age group 15-24)
-- 55: Fracture of spine (age group 25-44)
-- 51: Fracture of ribs, sternum, and thoracic spine (age group 45-64)
-- 62: Fracture of forearm (age group 75+)",True,accepted,True,True,270.0,90,90,False,False,False,not upright after correction
+- 62: Fracture of forearm (age group 75+)",108,True,accepted,True,True,270.0,90,270,False,True,False,not upright after correction
 ChartQA-test_augmented-1-2065,ChartQA,test_augmented,What was Kuwait's inflation rate in 2019?,1.1,False,False,False,False,2.1%,2.1%,True,accepted,True,True,90.0,90,90,True,True,False,"page and orientation right, model wrong"
 ChartQA-test_augmented-1-2258,ChartQA,test_augmented,How many Muslims lived in India in 2010?,176.19,True,True,False,False,209.12,209.12,True,accepted,True,True,0.0,0,0,True,True,True,"page and orientation right, model wrong"
 ChartQA-test_augmented-2-2065,ChartQA,test_augmented,What was Kuwait's inflation rate in 2019?,1.1,False,False,False,False,2.5%,2.5%,True,accepted,True,True,270.0,270,270,True,True,False,"page and orientation right, model wrong"

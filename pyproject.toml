@@ -5,6 +5,9 @@ description = "Classical image processing that corrects phone photos of charts a
 requires-python = ">=3.10"
 license = { text = "GPL-3.0-only" }
 
+[project.optional-dependencies]
+orientation = ["onnxruntime>=1.18"]
+
 [tool.setuptools]
 packages = ["bbl", "bbl.preprocess", "bbl.preprocess.orientation"]
 

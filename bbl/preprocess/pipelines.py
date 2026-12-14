@@ -55,6 +55,14 @@ def orient_ai(image: np.ndarray, info: dict) -> np.ndarray:
     return orient_rgb(image, info, page_found=page_found_earlier(info), ai_fallback=True, paper=paper_page_earlier(info))
 
 
+@register("orient_ensemble")
+def orient_ensemble(image: np.ndarray, info: dict) -> np.ndarray:
+    from .orientation.fusion import orient_rgb
+
+    return orient_rgb(image, info, page_found=page_found_earlier(info), ai_fallback=True, paper=paper_page_earlier(info),
+                      ensemble=True)
+
+
 @register("orient_rules")
 def orient_rules(image: np.ndarray, info: dict) -> np.ndarray:
     from .orientation.ocr import reading_orient_rgb

@@ -17,6 +17,7 @@ part of the evaluated system (`rectify+orient`).
 | [`bbl/preprocess/orientation/fusion.py`](../bbl/preprocess/orientation/fusion.py) | Features and the two-stage decision |
 | [`bbl/preprocess/orientation/ocr.py`](../bbl/preprocess/orientation/ocr.py) | Tesseract reading direction (used by the AI backup) and the adapter of the rule-based cascade |
 | [`bbl/preprocess/page_ai.py`](../bbl/preprocess/page_ai.py) | AI backup: neural corner detector, used only when no page is found |
+| [`bbl/preprocess/orientation/document.py`](../bbl/preprocess/orientation/document.py) | AI backup: PP-LCNet document-orientation classifier, used only when the classical decision is not clear |
 | [`bbl/corrections.py`](../bbl/corrections.py), [`data/benchmark_corrections.csv`](../data/benchmark_corrections.csv) | Benchmark errors found, applied only where stated |
 | [`bbl/preprocess/photometric.py`](../bbl/preprocess/photometric.py), [`scan.py`](../bbl/preprocess/scan.py) | Photometric stages and the full scan pipeline (measured, not used) |
 
@@ -34,6 +35,7 @@ earlier one found: `orient` knows whether `rectify` found a page.
 | `orient` | quarter turn from the two-stage decision below | What does classical orientation achieve? |
 | `rectify_ai` | as `rectify`; when no page is found, a neural corner detector proposes the corners | How much does a neural page backup add? |
 | `orient_ai` | as `orient`; when the decision is not confident, Tesseract's reading direction decides | How much does a neural orientation backup add? |
+| `orient_ensemble` | as `orient`; below probability 0.9 (0.95 without a page) the PP-LCNet classifier decides, Tesseract only if it does not agree with itself | Does a document-orientation classifier do better than OCR? |
 | `orient_rules` | quarter turn from the rule-based cascade | Baseline for `orient` |
 | `orient_auto` | Tesseract orientation and readability when installed, rules as fallback | How close is a neural OCR engine? |
 | `scan`, `scan_ocr` | all geometric and photometric stages | What does a full scan-app pipeline give? |
@@ -270,15 +272,30 @@ non-convex quadrilateral or one smaller than 5% of the image is discarded, and t
 `orient_ai` runs the classical decision first. Only when the most probable quarter turn stays below the threshold, the
 Tesseract orientation (OSD, then the four-rotation readability of the LSTM reader) decides.
 
-| Phase 2 photos (2,000) | Classical | + page backup | + orientation backup |
-|:---|:---:|:---:|:---:|
-| Registered photos upright after correction (1,496) | 96.9 | | 97.9 |
-| Of these, photos where the classical detector finds no page (69) | 84.1 | | 89.9 |
-| Accuracy, official | 69.4 | 69.5 | 70.2 |
-| Accuracy, format-robust | 76.8 | 76.9 | 77.6 |
+`orient_ensemble` (the AI backup since phase 2, designed by Deniz Karhan) also runs the classical decision first. When
+its probability is below 0.9, or below 0.95 when no page was found, and at least 20 characters voted, the PP-LCNet
+document-orientation classifier (PaddlePaddle, `PP-LCNet_x1_0_doc_ori`, Apache-2.0, run with ONNX Runtime on the CPU)
+looks at the image. It first classifies nine square tiles of 35% of the short side on a 3 x 3 grid, which keeps small
+print legible, and accepts a turn that at least six tiles choose with a mean score of at least 0.65. Otherwise it
+classifies a centre crop and a thumbnail of the whole page, each in all four orientations with the probe turn undone,
+and accepts a turn on which both agree with a score of at least 0.6. Only if neither succeeds does Tesseract decide,
+and if it abstains the classical decision stands. The model file is checked against its SHA-256 digest.
+
+| Phase 2 photos (2,000) | Classical | + page backup | + Tesseract | + PP-LCNet, then Tesseract (adopted) |
+|:---|:---:|:---:|:---:|:---:|
+| Registered photos upright after correction (1,496) | 96.9 | | 97.9 | 98.7 |
+| Of these, photos where the classical detector finds no page (69) | 84.1 | | 89.9 | 91.3 |
+| Accuracy, official | 69.4 | 69.5 | 70.2 | 70.3 |
+| Accuracy, format-robust | 76.8 | 76.9 | 77.6 | 77.8 |
+
+On the 1,859 phase 2 photos with a known orientation (see [Orientation, phase 2](#orientation-phase-2)) the share upright
+rises from 97.0 with Tesseract to 98.2 with PP-LCNet; on the development photos from 98.1 to 98.9, and the official
+score from 78.3 to 79.0. Against the Tesseract backup the model accuracy changes little (phase 2: 3 answers fixed,
+1 broken), because most of the additional photos turned upright were answered the same way before. PP-LCNet decides
+on 200 of the 2,000 photos and Tesseract on 67.
 
 The classical detector finds no page on 132 of the 2,000 photos (380 at the end of phase 1); the corner model finds
-one on 32 of them. At the end of phase 1 the backups added 1.9 points; on the phase 2 system they add 0.9. Both
+one on 32 of them. At the end of phase 1 the backups added 1.9 points; on the phase 2 system they add 1.0. Both
 backups were developed on the development photos and the 2,000 phase 2 photos; the convexity and area check was added
 after a degenerate quadrilateral on a phase 2 photo.
 
@@ -328,7 +345,8 @@ python scripts/train_fusion.py
 python scripts/eval_orientation_photos.py --subset main
 python scripts/error_table.py --subset main
 python scripts/get_docaligner.py
-python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ai
+python scripts/get_orientation_model.py
+python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ensemble
 python scripts/eval_orientation.py --subset dev --photos rectify
 python scripts/eval_corners.py --data "<Roboflow export>" --split valid test
 python scripts/eval_content_corners.py --subset main

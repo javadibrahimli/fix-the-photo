@@ -115,11 +115,13 @@ synthetic text rendered in 17 fonts, the other has 18 parameters fitted on the d
 Three rules hold throughout. The model stays frozen, so every change in accuracy is caused by the image. When the
 evidence is weak, the photo is left as it is. Every comparison is paired: all variants see the same photos.
 
-**Optional AI backup.** Two neural components can be switched on where the classical steps give up, and nowhere
-else: when no page is found, a neural corner detector ([DocAligner](https://github.com/DocsaidLab/DocAligner),
-Apache-2.0) proposes the four corners; when the orientation decision is not confident, the reading direction of the
-Tesseract OCR engine decides. The main result stays fully classical (`rectify+orient`); the backup is a separate
-setup (`rectify_ai+orient_ai`) and is always reported next to it.
+**Optional AI backup.** Neural components can be switched on where the classical steps give up, and nowhere else:
+when no page is found, a neural corner detector ([DocAligner](https://github.com/DocsaidLab/DocAligner), Apache-2.0)
+proposes the four corners; when the orientation decision is not clear, a document-orientation classifier
+([PP-LCNet](https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx), Apache-2.0) votes on nine page tiles and
+on the whole page, and only if it does not agree with itself does the reading direction of the Tesseract OCR engine
+decide. The main result stays fully classical (`rectify+orient`); the backup is a separate setup
+(`rectify_ai+orient_ensemble`) and is always reported next to it.
 
 ## Results
 
@@ -141,17 +143,17 @@ The work proceeds in three phases, each on photos the previous phase never used:
 
 | Development photos (400) | Raw photo | First version | End of phase 1 | **Ours** | Ours + AI backup | Digital image |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| ChartQA, official | 58.8 | 73.3 | 76.7 | **77.1** | 77.5 | 88.3 |
-| TableVQA, official | 68.8 | 76.3 | 78.8 | **80.0** | 79.4 | 82.5 |
-| Both, official | 62.8 | 74.5 | 77.5 | **78.3** | 78.3 | 86.0 |
-| Both, format-robust | 68.3 | 81.0 | 83.5 | **83.8** | 83.8 | 87.0 |
+| ChartQA, official | 58.8 | 73.3 | 76.7 | **77.1** | 77.9 | 88.3 |
+| TableVQA, official | 68.8 | 76.3 | 78.8 | **80.0** | 80.6 | 82.5 |
+| Both, official | 62.8 | 74.5 | 77.5 | **78.3** | 79.0 | 86.0 |
+| Both, format-robust | 68.3 | 81.0 | 83.5 | **83.8** | 84.5 | 87.0 |
 
 | Phase 2 photos (2,000) | Raw photo | First version | End of phase 1 | **Ours** | Ours + AI backup | Digital image |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| ChartQA, official | 56.1 | 67.3 | 70.2 | **73.3** | 73.9 | 88.3 |
-| TableVQA, official | 55.5 | 59.4 | 61.6 | **63.5** | 64.6 | 77.5 |
-| Both, official | 55.9 | 64.2 | 66.8 | **69.4** | 70.2 | 84.0 |
-| Both, format-robust | 62.9 | 71.6 | 74.0 | **76.8** | 77.6 | 86.0 |
+| ChartQA, official | 56.1 | 67.3 | 70.2 | **73.3** | 74.0 | 88.3 |
+| TableVQA, official | 55.5 | 59.4 | 61.6 | **63.5** | 64.8 | 77.5 |
+| Both, official | 55.9 | 64.2 | 66.8 | **69.4** | 70.3 | 84.0 |
+| Both, format-robust | 62.9 | 71.6 | 74.0 | **76.8** | 77.8 | 86.0 |
 
 | Phase 3: full benchmark (16,000 photos), official | Raw photo, ours | Raw photo, WildDoc paper | **Ours** | Ours + AI backup |
 |:---|:---:|:---:|:---:|:---:|
@@ -165,8 +167,8 @@ else: it added +10.9 points (95% CI 8.6 to 13.3). Phase 2 then worked on these p
 then on orientation, and the classical preprocessing now adds **+13.5 points** (95% CI 11.0 to 16.0, McNemar
 p < 0.001). Because the photos are now the working set, this number is optimistic; the unbiased result comes from
 phase 3. On the development photos the phase 2 changes raise the official score from 77.5 to 78.3 (page detection
-+0.8; the orientation changes fix two answers and break two). The AI backup adds 0.9 points on the 2,000 photos
-(18 answers fixed, 1 broken). Consistency, the share of questions answered correctly on all four photos, rises from
++0.8; the orientation changes fix two answers and break two). The AI backup adds about one point on the 2,000
+photos (20 answers fixed, 1 broken) and on the development photos (4 fixed, 1 broken). Consistency, the share of questions answered correctly on all four photos, rises from
 33.7 to 64.0 on ChartQA and from 31.0 to 46.5 on TableVQA. *First version* is the same pipeline with the earlier
 rule-based orientation, three cues tried in a fixed order (commit `5ce22bb`). TableVQA is the mean over its four
 subsets, as in the official metric.
@@ -180,11 +182,11 @@ that are not reduced at all, the setting is identical to the paper's and the for
 ### How much of the loss is recovered
 
 <p align="center">
-<img src="docs/assets/progress.svg" width="860" alt="Development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal points 80.9, bar cue 82.6, new orientation 85.1, phase 2 85.4, AI backup 85.4, goal 85.9 for the digital original.">
+<img src="docs/assets/progress.svg" width="860" alt="Development photos: raw 69.8, orientation 74.8, page and perspective 79.1, decimal points 80.9, bar cue 82.6, new orientation 85.1, phase 2 85.4, AI backup 86.1, goal 85.9 for the digital original.">
 </p>
 
 <p align="center">
-<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 63.7, first version 72.7, new orientation 75.1, page detection 76.9, orientation fixes 78.0, AI backup 78.8, goal 87.0 for the digital original.">
+<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 63.7, first version 72.7, new orientation 75.1, page detection 76.9, orientation fixes 78.0, AI backup 78.9, goal 87.0 for the digital original.">
 </p>
 
 Each checkpoint adds one step to the previous ones. The goal is the model's accuracy on the digital original of the
@@ -204,7 +206,7 @@ its own, without the model, on every photo that could be registered to its digit
 | Photos as captured, share upright after correction | Photos | First version | **Ours** | Ours + AI backup |
 |:---|:---:|:---:|:---:|:---:|
 | Development, phase 1 system (5-fold cross-validation by question) | 296 | 84.8 | **95.3** | |
-| Phase 2 | 1,496 | 78.2 | **96.9** | 97.9 |
+| Phase 2 | 1,496 | 78.2 | **96.9** | 98.7 |
 | Full benchmark, phase 1 system | 12,381 | 79.0 | **94.0** | to come |
 
 </div>
@@ -220,12 +222,12 @@ full-benchmark row is the phase 1 system; it is measured again in phase 3.
 ### Where the remaining loss comes from
 
 On the 2,000 photos, the photos answered correctly on the digital image but wrongly after correction (with the AI
-backup) account for 9.7 points (11.2 at the end of phase 1). Every one is listed with its cause in
+backup) account for 9.6 points (11.2 at the end of phase 1). Every one is listed with its cause in
 [`results/main/errors.csv`](results/main/errors.csv):
 
 | Cause | Points |
 |:---|:---:|
-| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 4.3 |
+| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 4.2 |
 | Page and orientation right, the model still answers wrongly | 4.6 |
 | Photo still not upright | 0.5 |
 | Upright, but no page found | 0.1 |
@@ -295,6 +297,7 @@ bbl/
       evidence.py, cues.py            text evidence and the classical cues
       charshape.py, fusion.py         character-shape vote and the decision
       ocr.py                          rule-based cascade and the Tesseract reading used by the AI backup
+      document.py                     optional document-orientation classifier (AI backup)
       models/                         the two classifiers as plain NumPy arrays
     page_ai.py                        optional neural corner detector (AI backup)
   corrections.py                      benchmark corrections, applied only where stated
@@ -316,11 +319,12 @@ Available corrections, chained with `+` on the command line:
 | `rectify_a4` | As `rectify`, snapped to the A4 aspect ratio when the page looks like a full sheet |
 | `rectify_ai` | As `rectify`; when no page is found, a neural corner detector proposes the corners (AI backup) |
 | `orient_ai` | As `orient`; when the decision is not confident, Tesseract's reading direction decides (AI backup) |
+| `orient_ensemble` | As `orient`; below probability 0.9 (0.95 without a page) the PP-LCNet classifier decides, then Tesseract (AI backup) |
 | `orient_rules` | The rule-based cascade of three cues, revised with an axis gate |
 | `orient_auto` | Asks a locally installed Tesseract for the orientation, with the rules as fallback (not classical) |
 | `scan`, `scan_ocr` | The full scan pipeline with photometric stages |
 
-The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+orient_ai`.
+The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+orient_ensemble`.
 
 ## Reproducing the results
 
@@ -352,12 +356,14 @@ python scripts/error_table.py --subset main          # every wrongly answered ph
 python scripts/plot_progress.py --subset main
 ```
 
-The AI backup needs the corner model (downloaded once, about 80 MB, not part of the repository) and a local
-Tesseract installation for the reading direction:
+The AI backup needs the corner model and the orientation model (downloaded once, not part of the repository), ONNX
+Runtime, and a local Tesseract installation for the reading direction:
 
 ```bash
+pip install onnxruntime
 python scripts/get_docaligner.py
-python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ai
+python scripts/get_orientation_model.py
+python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ensemble
 ```
 
 The two classifiers are stored in `bbl/preprocess/orientation/models/` and can be retrained (needs scikit-learn):
@@ -384,6 +390,7 @@ The methods build on the following work.
 | Up/down orientation | Caprari, *Algorithm for text page up/down orientation determination*, Pattern Recognition Letters, 2000; Aradhye, *A generic method for determining up/down orientation of text in roman and non-roman scripts*, Pattern Recognition, 2005 |
 | OCR-based orientation | Unnikrishnan and Smith, *Combined script and page orientation estimation using the Tesseract OCR engine*, MOCR 2009 |
 | AI backup: page corners | DocsaidLab, [DocAligner](https://github.com/DocsaidLab/DocAligner), heatmap-based document corner detection, Apache-2.0 |
+| AI backup: document orientation | PaddlePaddle, [PP-LCNet_x1_0_doc_ori](https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx), lightweight CPU classifier of PaddleOCR, Apache-2.0; Cui et al., *PP-LCNet: A Lightweight CPU Convolutional Neural Network*, arXiv:2109.15099, 2021 |
 | AI backup: reading direction | Smith, *An overview of the Tesseract OCR engine*, ICDAR 2007 |
 
 <details>
