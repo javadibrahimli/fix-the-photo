@@ -186,7 +186,7 @@ that are not reduced at all, the setting is identical to the paper's and the for
 </p>
 
 <p align="center">
-<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 63.7, first version 72.7, new orientation 75.1, page detection 76.9, orientation fixes 78.0, AI backup 78.9, goal 87.0 for the digital original.">
+<img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 64.6, first version 73.8, new orientation 76.2, page detection 78.0, orientation fixes 79.1, AI backup 80.1, goal 86.8 for the digital original.">
 </p>
 
 Each checkpoint adds one step to the previous ones. The goal is the model's accuracy on the digital original of the
@@ -227,11 +227,11 @@ backup) account for 9.6 points (11.2 at the end of phase 1). Every one is listed
 
 | Cause | Points |
 |:---|:---:|
-| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 4.2 |
+| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 2.8 |
 | Page and orientation right, the model still answers wrongly | 4.6 |
 | Photo still not upright | 0.5 |
 | Upright, but no page found | 0.1 |
-| Photo shows a different document (benchmark error) | 0.2 |
+| Photo shows a different document (benchmark error) | 1.6 |
 
 Geometry and orientation are now a small part of the loss. The failing photos are no blurrier and show no more glare
 than the correct ones. The released photos are about 1.5 megapixels, so detail lost in capture cannot be recovered by
@@ -247,11 +247,13 @@ its evidence in [`data/benchmark_corrections.csv`](data/benchmark_corrections.cs
 |:---|:---|:---|
 | The third ChartQA capture is a byte-identical copy of the first | all 2,500 ChartQA questions | ChartQA has three distinct photos per question, not four; we report results with and without the duplicate |
 | Wrong gold label | 8 questions so far (for example TableVQA vtabfact 464, ChartQA augmented 1390, TableVQA vwtq 1299) | The image clearly shows another answer |
-| Photo of a different document | 7 photos so far (ChartQA augmented 1666 captures 1-3, TableVQA fintabnetqa 3-139, 4-63, 4-73, vwtq 3-1413) | The question cannot be answered from these photos |
+| Photo of a different document | 36 photos so far (for example ChartQA augmented 1666 captures 1-3; ChartQA human 55, all four captures, which show the chart of question 48; TableVQA fintabnetqa 203, all four captures, which show the table of question 110) | The question cannot be answered from these photos |
 | Thousands separators in TableVQA | for example vwtq 1136 | The scorer reads `18,690` as text, so the correct `18690` counts as wrong |
 
-The audit looked at the questions the model gets wrong even on the digital image, and at photos answered
-differently from the other photos of the same question, in the 400 development and the 2,000 phase 2 photos. The rest
+The audit looked at the questions the model gets wrong even on the digital image, at photos answered differently
+from the other photos of the same question, and at the photos that could not be registered to their digital image,
+in the 400 development and the 2,000 phase 2 photos. Every photo of a different document was checked by eye next to
+its digital image. The rest
 of the benchmark has not been checked.
 
 ## What did not help
