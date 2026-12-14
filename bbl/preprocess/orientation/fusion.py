@@ -14,6 +14,8 @@ TURN_THRESHOLD = 0.6
 RECHECK_THRESHOLD = 0.75
 MIN_TURN_CHARACTERS = 10
 PAPER_BACKGROUND = 0.65
+ENSEMBLE_CHECK = 0.90
+ENSEMBLE_CHECK_NO_PAGE = 0.95
 SMALL_GLYPH_PX = 7
 MIN_FALLBACK_CHARS = 30
 _weights: dict | None = None
@@ -152,11 +154,20 @@ def tesseract_rotation(bgr: np.ndarray) -> tuple[int, str] | None:
 
 
 def orient_rgb(image: np.ndarray, info: dict | None = None, page_found: bool = False, ai_fallback: bool = False,
-               paper: bool = False) -> np.ndarray:
+               paper: bool = False, ensemble: bool = False) -> np.ndarray:
     image = as_rgb(image)
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     r = estimate_rotation(bgr, page_found, paper)
-    if ai_fallback and not r["confident"]:
+    unsure = not r["confident"] or (ensemble and r["probability"] < ENSEMBLE_CHECK)
+    decision = None
+    # PP-LCNet ensemble (Deniz Karhan): also rechecks decisions below 0.9, or below 0.95 when no page was found
+    if ensemble and (unsure or not page_found and r["probability"] < ENSEMBLE_CHECK_NO_PAGE) and r["characters"] >= 20:
+        from .document import document_rotation
+
+        decision = document_rotation(image)
+    if decision:
+        r.update(clockwise=decision["clockwise"], confident=True, fallback=decision["method"], model_score=decision["score"])
+    elif ai_fallback and unsure:
         # neural OCR (Tesseract LSTM) decides only when the classical evidence is too weak
         t = tesseract_rotation(bgr)
         r["fallback"] = t[1] if t else "none"
