@@ -124,11 +124,12 @@ Many characters look different when turned: `7`, `L`, `P`, `4`, `%`. Each charac
 described by a HOG descriptor of its 16 x 16 version (324 values), its 8 x 8 grey patch (64 values) and three
 size ratios, 391 values in total. A multinomial logistic regression gives the probability of each of the four
 quarter turns. Its training data are synthetic: 600 pages of chart and table vocabulary (words, years, percentages,
-amounts) rendered in 17 fonts, blurred, with noise and JPEG compression, each turned four times
-(`train_charshape.py`). On 60 held-out synthetic pages it classifies 63.3% of single characters correctly (chance
-25%). On a photo, components elongated more than 2.5 : 1 or smaller than 5 pixels are skipped, and the
-log-probabilities of up to 1,500 characters are summed, each clipped at log 0.03 so that no single character
-dominates.
+amounts) rendered in 17 fonts, blurred, with noise and JPEG compression; 85% of the pages are further degraded like a
+phone photo (see [Orientation, retrained character shapes](#orientation-retrained-character-shapes)), and every page is
+turned four times (`train_charshape.py`). On 60 held-out synthetic pages, degraded the same way, it classifies 53.7% of
+single characters correctly (chance 25%); on the real development photos 43.9%. Components elongated more than
+2.5 : 1 or smaller than 5 pixels are skipped, in training and on a photo, and the log-probabilities of up to 1,500
+characters are summed, each clipped at log 0.03 so that no single character dominates.
 
 ### Decision
 
@@ -144,11 +145,12 @@ least 20 characters voted, the same evidence is computed a second time on the vi
 another scale (1.6 times larger, or 0.8 times when the view is already large): binarisation, component splits and the
 roles of the two axes change, and the second distribution, mapped back to the original angles, is averaged with the
 first (second view, from Deniz Karhan's orientation work). The photo is turned by the most probable quarter turn
-only if its probability is at least 0.6 and at least 10 characters voted. The 18 parameters are fitted on the 296 registered development photos,
-each turned four times (`train_fusion.py`); the script also reports a 5-fold cross-validation grouped by question.
-The stored parameters were fitted before the border-text veto was added to the page detector. With the veto,
-`train_fusion.py` now returns parameters within 0.06 of the stored ones and the same cross-validated result (95.3%);
-the model will be refitted once, when the page detector is frozen.
+only if its probability is at least 0.5 and at least 10 characters voted. The 18 parameters are fitted on the 378
+development photos with a known orientation (296 registered, 82 labelled by keypoint angle votes, see
+[Orientation, phase 2](#orientation-phase-2)), each turned four times, with the evidence computed as at run time,
+paper filter included (`angle_labels.py`, `train_fusion.py`); the script also reports a 5-fold cross-validation
+grouped by question. Until the character shapes were retrained, the decision used 0.6 and parameters fitted on the
+registered development photos only, before the phase 2 page detection.
 
 ## Reference geometry without hand labels
 
@@ -183,6 +185,7 @@ photos left alone plus turned photos turned correctly.
 | Held-out, 1,496 | ours, phase 1 system | 93.6 | 90.3 | 2.8 | 2.2 |
 | Held-out, 1,496 | ours, after the phase 2 page detection | 95.0 | 92.7 | 1.7 | 2.2 |
 | Held-out, 1,496 | ours, with the paper filter and the second view | 96.9 | 95.5 | 1.7 | 1.3 |
+| Held-out, 1,496 | ours, with the retrained character shapes | 97.1 | 96.5 | 1.8 | 2.1 |
 | Full, 12,381 | first version | 79.0 | 65.4 | 4.2 | 5.3 |
 | Full, 12,381 | ours | 94.0 | 90.6 | 2.1 | 2.1 |
 | Held-out, 1,496 | Tesseract (`orient_auto`) | 96.9 | 95.5 | 1.7 | 1.3 |
@@ -191,7 +194,8 @@ All values in %. The *first version* is the cascade of three cues at commit `5ce
 version* columns of the accuracy tables. The *revised rules* add an axis gate and a neighbour-alignment axis hint to
 it; they turn fewer upright photos but also fix fewer turned ones. The decision model was fitted on the development
 photos, which are part of the full benchmark (296 of 12,381). The full-benchmark rows are the phase 1 system.
-`eval_orientation_photos.py --subset main` reproduces the revised rules and the last row.
+`eval_orientation_photos.py --subset main` reproduces the revised rules and the current system (retrained character
+shapes).
 
 ### Orientation, phase 2
 
@@ -200,8 +204,9 @@ these are exactly the photos most often left turned. To measure them too, each u
 photo was compared with its digital original by the angle of matched SIFT keypoints: the most common difference of
 keypoint orientations, within 20 degrees of a quarter turn, gives the turn of the photo. With at least 15 votes, 40% of
 the matches and a runner-up below 35% of the winner, this label agreed with the registration on all 304 registered
-photos where it applied, and it labels 445 of the 608 unregistered photos. It needs the digital original, so it is a
-measurement tool only. With it, 378 of the 400 development photos and 1,859 of the 2,000 phase 2 photos have a known
+photos where it applied, and it labels 445 of the 608 unregistered photos. It needs the digital original, so it is never
+used at run time: it labels photos for measurement and, on the development photos only, for fitting the decision
+(`angle_labels.py`). With it, 378 of the 400 development photos and 1,859 of the 2,000 phase 2 photos have a known
 orientation. Share upright after correction, replayed from the logged page corners:
 
 | Change | Development (378) | Phase 2 (1,859) | Phase 2, fixed / broken |
@@ -227,6 +232,50 @@ photos fixed, 11 broken on phase 2). With the model, only the 72 photos whose qu
 On phase 2 the gain is significant (McNemar p < 0.001). On the development photos the official score is unchanged and
 the format-robust score loses two photos, one upright table turned upside down and one sideways chart turned the other
 wrong way; without the second view two other development photos are lost instead.
+
+### Orientation, retrained character shapes
+
+Of the 87 phase 2 photos with a known orientation that were still not upright, the character vote alone pointed to a
+wrong turn on 70; on the development photos on all 9. Refitting only the 18 decision parameters, on the 378 labelled
+development photos and with the paper filter applied as at run time, did not help: 1,771 instead of 1,772 of the 1,859
+phase 2 photos upright. The weak part was the character classifier, trained on clean synthetic text: on the real
+development photos it labels only 43.6% of single characters correctly (chance 25%).
+
+The classifier is now trained on synthetic pages of which 85% are degraded like a phone photo: perspective (corners
+moved by up to 8%), a smooth curl (displacement up to 10 pixels), shading (a smooth brightness field between 0.45 and
+1.15), Gaussian or motion blur, downscaling to 30-90% of the size, noise and JPEG quality 30-90. The degradations and
+their strength were chosen on the development photos only; blur and low resolution matter most, perspective and curl
+the least.
+
+| Character classifier | Single characters right, development | Vote alone right, development (378) | Vote alone right, phase 2 (1,859) |
+|:---|:---:|:---:|:---:|
+| Clean synthetic text (before) | 43.6 | 332 | 1,601 |
+| Degraded synthetic text (adopted) | 43.9 | 359 | 1,724 |
+
+Single characters are hardly more often right, but the summed vote of a photo is right far more often. The decision
+was then refitted with the new vote. In the 5-fold cross-validation several settings tied (368 of 378); regularisation
+C = 3 with the turning threshold 0.5 was adopted.
+
+| Share upright | Development (378) | Phase 2 (1,859) | Phase 2, fixed / broken |
+|:---|:---:|:---:|:---:|
+| Before | 97.6 | 95.3 | |
+| Retrained character shapes and decision | 97.4 | 96.1 | 29 / 15 |
+| With the AI backup, before and after | 98.9 | 98.2 | |
+
+With the model, only the photos whose model input changed were run again (5 and 29 for the classical system, 2 and 15
+with the AI backup):
+
+| Accuracy | Development, official | Development, format-robust | Phase 2, official | Phase 2, format-robust |
+|:---|:---:|:---:|:---:|:---:|
+| Before | 78.3 | 83.8 | 69.35 | 76.8 |
+| Retrained character shapes and decision | 78.8 (2 fixed, 0 broken) | 84.3 (2 fixed, 0 broken) | 69.40 (7 fixed, 6 broken) | 77.0 (11 fixed, 7 broken) |
+| With the AI backup, before | 79.0 | 84.5 | 70.30 | 77.75 |
+| With the AI backup, after | 79.0 | 84.5 | 70.35 | 77.70 |
+
+The orientation gain is clear, the accuracy gain is small and not significant on phase 2 (95% CI of the corrected
+format-robust score -0.3 to +0.7 points). It also turns more upright photos by mistake: 14 instead of 9 of the 1,496
+registered phase 2 photos. The AI backup had already turned 26 of the 29 newly fixed photos upright, so it hardly changes. The
+earlier runs are kept as `v4_rectify+orient` and `v4_rectify_ai+orient_ensemble`.
 
 ### Page detection
 
@@ -288,6 +337,10 @@ and if it abstains the classical decision stands. The model file is checked agai
 | Accuracy, official | 69.4 | 69.5 | 70.2 | 70.3 |
 | Accuracy, format-robust | 76.8 | 76.9 | 77.6 | 77.8 |
 
+This table is the system before the character shapes were retrained. With the retrained classifier the classical
+setup reaches 97.1 / 69.4 / 77.0 and the adopted backup 98.8 / 70.35 / 77.7 (registered photos upright, official,
+format-robust).
+
 On the 1,859 phase 2 photos with a known orientation (see [Orientation, phase 2](#orientation-phase-2)) the share upright
 rises from 97.0 with Tesseract to 98.2 with PP-LCNet; on the development photos from 98.1 to 98.9, and the official
 score from 78.3 to 79.0. Against the Tesseract backup the model accuracy changes little (phase 2: 3 answers fixed,
@@ -341,6 +394,7 @@ not part of the evaluated system.
 python scripts/make_subset.py configs/subset_dev.json
 python scripts/match_clean.py --subset dev
 python scripts/train_charshape.py
+python scripts/angle_labels.py --subset dev
 python scripts/train_fusion.py
 python scripts/eval_orientation_photos.py --subset main
 python scripts/error_table.py --subset main

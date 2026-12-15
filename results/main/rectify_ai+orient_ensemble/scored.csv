@@ -330,7 +330,7 @@ ChartQA-test_augmented-4-1957,How much money did universities give to students i
 ChartQA-test_augmented-1-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,1,1960,ChartQA-test_augmented-1960,43000,1.0,1.0
 ChartQA-test_augmented-2-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,2,1960,ChartQA-test_augmented-1960,43500,1.0,1.0
 ChartQA-test_augmented-3-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,3,1960,ChartQA-test_augmented-1960,43000,1.0,1.0
-ChartQA-test_augmented-4-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,4,1960,ChartQA-test_augmented-1960,45 000,0.0,1.0
+ChartQA-test_augmented-4-1960,What was the highest volume of passenger-kilometers recorded in 2006?,42755,ChartQA,test_augmented,4,1960,ChartQA-test_augmented-1960,35000,0.0,0.0
 ChartQA-test_augmented-1-1965,What is Netflix's global share?,23,ChartQA,test_augmented,1,1965,ChartQA-test_augmented-1965,23%,0.0,1.0
 ChartQA-test_augmented-2-1965,What is Netflix's global share?,23,ChartQA,test_augmented,2,1965,ChartQA-test_augmented-1965,23%,0.0,1.0
 ChartQA-test_augmented-3-1965,What is Netflix's global share?,23,ChartQA,test_augmented,3,1965,ChartQA-test_augmented-1965,23%,0.0,1.0
@@ -524,7 +524,7 @@ ChartQA-test_augmented-2-2296,"Which UK auto brand had the highest brand value a
 ChartQA-test_augmented-3-2296,"Which UK auto brand had the highest brand value as of December 31, 2014?",Land Rover,ChartQA,test_augmented,3,2296,ChartQA-test_augmented-2296,Land Rover,1.0,1.0
 ChartQA-test_augmented-4-2296,"Which UK auto brand had the highest brand value as of December 31, 2014?",Land Rover,ChartQA,test_augmented,4,2296,ChartQA-test_augmented-2296,Land Rover,1.0,1.0
 ChartQA-test_augmented-1-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,1,2297,ChartQA-test_augmented-2297,6521,1.0,1.0
-ChartQA-test_augmented-2-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,2,2297,ChartQA-test_augmented-2297,5 231,0.0,0.0
+ChartQA-test_augmented-2-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,2,2297,ChartQA-test_augmented-2297,6529,1.0,1.0
 ChartQA-test_augmented-3-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,3,2297,ChartQA-test_augmented-2297,6521,1.0,1.0
 ChartQA-test_augmented-4-2297,"What was the brand value of Land Rover as of December 31, 2014?",6521,ChartQA,test_augmented,4,2297,ChartQA-test_augmented-2297,6521,1.0,1.0
 ChartQA-test_augmented-1-2298,How much money was frozen in the United States?,23.8,ChartQA,test_augmented,1,2298,ChartQA-test_augmented-2298,23.8,1.0,1.0
@@ -628,7 +628,7 @@ ChartQA-test_human-2-1028,What's the highest Proportion of category A emergency 
 ChartQA-test_human-3-1028,What's the highest Proportion of category A emergency calls resulting in an ambulance arriving at the scene within 8 minutes in England from 2012/13?,75.6,ChartQA,test_human,3,1028,ChartQA-test_human-1028,75.6,1.0,1.0
 ChartQA-test_human-4-1028,What's the highest Proportion of category A emergency calls resulting in an ambulance arriving at the scene within 8 minutes in England from 2012/13?,75.6,ChartQA,test_human,4,1028,ChartQA-test_human-1028,75.6,1.0,1.0
 ChartQA-test_human-1-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,1,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
-ChartQA-test_human-2-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,2,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
+ChartQA-test_human-2-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,2,1029,ChartQA-test_human-1029,6%,0.0,0.0
 ChartQA-test_human-3-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,3,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
 ChartQA-test_human-4-1029,What's the difference between Red 1 and Red 2 in 2012-13?,1.6,ChartQA,test_human,4,1029,ChartQA-test_human-1029,1.6%,0.0,1.0
 ChartQA-test_human-1-1046,What is the smallest value among all the bars?,-3,ChartQA,test_human,1,1046,ChartQA-test_human-1046,-3%,0.0,1.0
@@ -1308,7 +1308,7 @@ TableVQA-fintabnetqa-2-198,How much are the purchase obligations for less than 1
 TableVQA-fintabnetqa-3-198,How much are the purchase obligations for less than 1 year?,"$5,290",TableVQA,fintabnetqa,3,198,TableVQA-fintabnetqa-198,"$5,290",1.0,1.0
 TableVQA-fintabnetqa-4-198,How much are the purchase obligations for less than 1 year?,"$5,290",TableVQA,fintabnetqa,4,198,TableVQA-fintabnetqa-198,"$1,101",0.0,0.0
 TableVQA-fintabnetqa-1-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,1,203,TableVQA-fintabnetqa-203,$47.0 million,0.0,0.0
-TableVQA-fintabnetqa-2-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,2,203,TableVQA-fintabnetqa-203,$51.8 million,0.0,0.0
+TableVQA-fintabnetqa-2-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,2,203,TableVQA-fintabnetqa-203,$47.0 million,0.0,0.0
 TableVQA-fintabnetqa-3-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,3,203,TableVQA-fintabnetqa-203,47.0 million,0.0,0.0
 TableVQA-fintabnetqa-4-203,How many basic weighted average ordinary shares were outstanding in 2015?,180.3 million,TableVQA,fintabnetqa,4,203,TableVQA-fintabnetqa-203,$47.0 million,0.0,0.0
 TableVQA-fintabnetqa-1-204,"What was the balance of Treasury Stock Shares at December 31, 2010?","60,245,718",TableVQA,fintabnetqa,1,204,TableVQA-fintabnetqa-204,"60,245,718",1.0,1.0
@@ -1607,7 +1607,7 @@ TableVQA-vwtq-1-1016,how long was the 7th series?,2 months,TableVQA,vwtq,1,1016,
 TableVQA-vwtq-2-1016,how long was the 7th series?,2 months,TableVQA,vwtq,2,1016,TableVQA-vwtq-1016,1 year,0.0,0.0
 TableVQA-vwtq-3-1016,how long was the 7th series?,2 months,TableVQA,vwtq,3,1016,TableVQA-vwtq-1016,13 April 2013 - 8 June 2013,0.0,0.0
 TableVQA-vwtq-4-1016,how long was the 7th series?,2 months,TableVQA,vwtq,4,1016,TableVQA-vwtq-1016,5 months and 26 days,0.0,0.0
-TableVQA-vwtq-1-1021,how long did the cologne cathedral hold the record for tallest freestanding structure?,4 years,TableVQA,vwtq,1,1021,TableVQA-vwtq-1021,133 years,0.0,0.0
+TableVQA-vwtq-1-1021,how long did the cologne cathedral hold the record for tallest freestanding structure?,4 years,TableVQA,vwtq,1,1021,TableVQA-vwtq-1021,26 years,0.0,0.0
 TableVQA-vwtq-2-1021,how long did the cologne cathedral hold the record for tallest freestanding structure?,4 years,TableVQA,vwtq,2,1021,TableVQA-vwtq-1021,4 years,1.0,1.0
 TableVQA-vwtq-3-1021,how long did the cologne cathedral hold the record for tallest freestanding structure?,4 years,TableVQA,vwtq,3,1021,TableVQA-vwtq-1021,44 years,0.0,0.0
 TableVQA-vwtq-4-1021,how long did the cologne cathedral hold the record for tallest freestanding structure?,4 years,TableVQA,vwtq,4,1021,TableVQA-vwtq-1021,4 years,1.0,1.0
@@ -1907,7 +1907,7 @@ TableVQA-vwtq_syn-1-630,how many matches had a tie for the progressive total?,1,
 TableVQA-vwtq_syn-2-630,how many matches had a tie for the progressive total?,1,TableVQA,vwtq_syn,2,630,TableVQA-vwtq_syn-630,1,1.0,1.0
 TableVQA-vwtq_syn-3-630,how many matches had a tie for the progressive total?,1,TableVQA,vwtq_syn,3,630,TableVQA-vwtq_syn-630,1,1.0,1.0
 TableVQA-vwtq_syn-4-630,how many matches had a tie for the progressive total?,1,TableVQA,vwtq_syn,4,630,TableVQA-vwtq_syn-630,1,1.0,1.0
-TableVQA-vwtq_syn-1-636,which malbolge results came up with consecutive encrypted numbers?,79|80,TableVQA,vwtq_syn,1,636,TableVQA-vwtq_syn-636,113||114||115,0.0,0.0
+TableVQA-vwtq_syn-1-636,which malbolge results came up with consecutive encrypted numbers?,79|80,TableVQA,vwtq_syn,1,636,TableVQA-vwtq_syn-636,19||20||21,0.0,0.0
 TableVQA-vwtq_syn-2-636,which malbolge results came up with consecutive encrypted numbers?,79|80,TableVQA,vwtq_syn,2,636,TableVQA-vwtq_syn-636,19||38||57||76,0.0,0.0
 TableVQA-vwtq_syn-3-636,which malbolge results came up with consecutive encrypted numbers?,79|80,TableVQA,vwtq_syn,3,636,TableVQA-vwtq_syn-636,19||38||57||76,0.0,0.0
 TableVQA-vwtq_syn-4-636,which malbolge results came up with consecutive encrypted numbers?,79|80,TableVQA,vwtq_syn,4,636,TableVQA-vwtq_syn-636,19||38||57||76,0.0,0.0
