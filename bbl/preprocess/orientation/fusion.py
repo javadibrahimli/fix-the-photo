@@ -10,7 +10,7 @@ from .cues import DIRECTION_SIDE, axis_orientation, bar_direction, punctuation_v
 from .evidence import paper_background
 
 MODEL = Path(__file__).parent / "models" / "fusion.npz"
-TURN_THRESHOLD = 0.6
+TURN_THRESHOLD = 0.5
 RECHECK_THRESHOLD = 0.75
 MIN_TURN_CHARACTERS = 10
 PAPER_BACKGROUND = 0.65

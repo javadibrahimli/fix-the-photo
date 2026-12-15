@@ -317,8 +317,8 @@ TableVQA-vtabfact-2-464,"cc - link , interbus , lonworks , modbus , and sercos i
 TableVQA-vtabfact-3-464,"cc - link , interbus , lonworks , modbus , and sercos interface all have 'no' in all category",1,TableVQA,vtabfact,3,464,TableVQA-vtabfact-464,False,0.0,0.0
 TableVQA-vtabfact-4-464,"cc - link , interbus , lonworks , modbus , and sercos interface all have 'no' in all category",1,TableVQA,vtabfact,4,464,TableVQA-vtabfact-464,False,0.0,0.0
 TableVQA-vtabfact-1-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,1,483,TableVQA-vtabfact-483,True,1.0,1.0
-TableVQA-vtabfact-2-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,2,483,TableVQA-vtabfact-483,False,0.0,0.0
-TableVQA-vtabfact-3-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,3,483,TableVQA-vtabfact-483,False,0.0,0.0
+TableVQA-vtabfact-2-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,2,483,TableVQA-vtabfact-483,True,1.0,1.0
+TableVQA-vtabfact-3-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,3,483,TableVQA-vtabfact-483,True,1.0,1.0
 TableVQA-vtabfact-4-483,"when the record be 11 - 32 - 11 , the score be 7 - 2",1,TableVQA,vtabfact,4,483,TableVQA-vtabfact-483,True,1.0,1.0
 TableVQA-vtabfact-1-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,1,498,TableVQA-vtabfact-498,True,1.0,1.0
 TableVQA-vtabfact-2-498,the record of opponent jeremija sander be 8 - 2,1,TableVQA,vtabfact,2,498,TableVQA-vtabfact-498,True,1.0,1.0
@@ -382,7 +382,7 @@ TableVQA-vwtq_syn-3-547,what are the number of lives lost on the hydrus?,28,Tabl
 TableVQA-vwtq_syn-4-547,what are the number of lives lost on the hydrus?,28,TableVQA,vwtq_syn,4,547,TableVQA-vwtq_syn-547,28,1.0,1.0
 TableVQA-vwtq_syn-1-568,alan ameche played the same position as?,Dick Bielski,TableVQA,vwtq_syn,1,568,TableVQA-vwtq_syn-568,Dick Bielski||Dickey Moegle,0.0,0.0
 TableVQA-vwtq_syn-2-568,alan ameche played the same position as?,Dick Bielski,TableVQA,vwtq_syn,2,568,TableVQA-vwtq_syn-568,Ralph Guglielmi,0.0,0.0
-TableVQA-vwtq_syn-3-568,alan ameche played the same position as?,Dick Bielski,TableVQA,vwtq_syn,3,568,TableVQA-vwtq_syn-568,Alan Ameche played the same position as Frank Voight.,0.0,0.0
+TableVQA-vwtq_syn-3-568,alan ameche played the same position as?,Dick Bielski,TableVQA,vwtq_syn,3,568,TableVQA-vwtq_syn-568,Fullback,0.0,0.0
 TableVQA-vwtq_syn-4-568,alan ameche played the same position as?,Dick Bielski,TableVQA,vwtq_syn,4,568,TableVQA-vwtq_syn-568,Dick Bielski,1.0,1.0
 TableVQA-vwtq_syn-1-619,which competitions did she compete in before the 2001 world championships?,World Youth Championships|World Junior Championships|European Junior Championships,TableVQA,vwtq_syn,1,619,TableVQA-vwtq_syn-619,World Youth Championships||World Junior Championships,0.0,0.0
 TableVQA-vwtq_syn-2-619,which competitions did she compete in before the 2001 world championships?,World Youth Championships|World Junior Championships|European Junior Championships,TableVQA,vwtq_syn,2,619,TableVQA-vwtq_syn-619,World Youth Championships||World Junior Championships||European Junior Championships,1.0,1.0

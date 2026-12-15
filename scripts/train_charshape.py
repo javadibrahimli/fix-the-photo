@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bbl.preprocess.imaging import quarter_turn  # noqa: E402
-from bbl.preprocess.orientation.charshape import MODEL, character_components, hog_features  # noqa: E402
+from bbl.preprocess.orientation.charshape import (MAX_ELONGATION, MIN_SIZE, MODEL, character_components,  # noqa: E402
+                                                  hog_features)
 
 FONT_NAMES = ["arial.ttf", "arialbd.ttf", "times.ttf", "timesbd.ttf", "calibri.ttf", "calibrib.ttf", "verdana.ttf",
               "tahoma.ttf", "georgia.ttf", "segoeui.ttf", "segoeuib.ttf", "framd.ttf", "trebuc.ttf", "cambriab.ttf",
@@ -26,6 +27,9 @@ WORDS = ("the of and to in is for on that by with as at from this are be or an w
          "players team club season games goals points rank name date released free transfer fee age height weight "
          "highest lowest score election votes candidate county district state city league world cup film director").split()
 PER_ROTATION = 160
+DEGRADED_SHARE = 0.85
+PERSPECTIVE, CURL, SHADING, BLUR, LOW_RESOLUTION = 0.7, 0.6, 0.6, 0.7, 0.8
+CURL_PX, MIN_SCALE = 10.0, 0.3
 FONTS: list[str] = []
 
 
@@ -72,8 +76,49 @@ def render_page(seed: int) -> np.ndarray:
     return cv2.imdecode(cv2.imencode(".jpg", a, [cv2.IMWRITE_JPEG_QUALITY, quality])[1], cv2.IMREAD_COLOR)
 
 
+def smooth_field(g: np.random.Generator, h: int, w: int, cells: int, scale: float) -> np.ndarray:
+    return cv2.resize(g.normal(0, scale, (cells, cells)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+
+
+def degrade(a: np.ndarray, seed: int) -> np.ndarray:
+    # what a phone photo does to a printed page: perspective, curl, shading, blur, low resolution, compression
+    g = np.random.default_rng(seed + 77)
+    h, w = a.shape[:2]
+    if g.random() < PERSPECTIVE:
+        d = g.uniform(0.0, 0.08)
+        src = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+        dst = src + np.float32(g.uniform(-d, d, (4, 2)) * [w, h])
+        a = cv2.warpPerspective(a, cv2.getPerspectiveTransform(src, dst), (w, h), borderMode=cv2.BORDER_REPLICATE)
+    if g.random() < CURL:
+        amp = g.uniform(1.0, CURL_PX)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        a = cv2.remap(a, xx + smooth_field(g, h, w, 4, amp), yy + smooth_field(g, h, w, 4, amp), cv2.INTER_LINEAR,
+                      borderMode=cv2.BORDER_REPLICATE)
+    if g.random() < SHADING:
+        field = np.clip(1 + smooth_field(g, h, w, 3, 0.2), 0.45, 1.15)
+        a = np.clip(a.astype(np.float32) * field[..., None], 0, 255).astype(np.uint8)
+    if g.random() < BLUR:
+        if g.random() < 0.3:
+            n = int(g.integers(3, 7))
+            k = np.zeros((n, n), np.float32)
+            k[n // 2] = 1
+            k = cv2.warpAffine(k, cv2.getRotationMatrix2D((n / 2 - 0.5, n / 2 - 0.5), g.uniform(0, 180), 1), (n, n))
+            a = cv2.filter2D(a, -1, k / max(k.sum(), 1e-6))
+        else:
+            a = cv2.GaussianBlur(a, (0, 0), g.uniform(0.5, 1.6))
+    if g.random() < LOW_RESOLUTION:
+        f = g.uniform(MIN_SCALE, 0.9)
+        a = cv2.resize(a, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+        if g.random() < 0.3:
+            a = cv2.resize(a, (w, h), interpolation=cv2.INTER_CUBIC)
+    a = np.clip(a.astype(np.float32) + g.normal(0, g.uniform(0, 6), a.shape), 0, 255).astype(np.uint8)
+    return cv2.imdecode(cv2.imencode(".jpg", a, [cv2.IMWRITE_JPEG_QUALITY, int(g.integers(30, 90))])[1], cv2.IMREAD_COLOR)
+
+
 def page_rows(seed: int) -> tuple[np.ndarray, np.ndarray]:
     page = render_page(seed)
+    if np.random.default_rng(seed + 5).random() < DEGRADED_SHARE:
+        page = degrade(page, seed)
     rng = np.random.default_rng(seed)
     xs, ys = [], []
     for k in range(4):
@@ -83,7 +128,8 @@ def page_rows(seed: int) -> tuple[np.ndarray, np.ndarray]:
             ids = rng.choice(ids, PER_ROTATION, replace=False)
         unit = float(np.median(stats[:, 3])) if len(stats) else 1.0
         f = [hog_features((labels[y:y + h, x:x + w] == j + 1).astype(np.uint8) * 255, w, h, unit)
-             for j in ids for x, y, w, h, _ in [stats[j]]]
+             for j in ids for x, y, w, h, _ in [stats[j]]
+             if max(w, h) / max(min(w, h), 1) <= MAX_ELONGATION and max(w, h) >= MIN_SIZE]
         xs.append(np.asarray(f, np.float32).reshape(-1, 391))
         ys.append(np.full(len(f), k))
     return np.concatenate(xs), np.concatenate(ys)
@@ -100,13 +146,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--font-dir", type=Path, default=Path("C:/Windows/Fonts"))
     ap.add_argument("--pages", type=int, default=600)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--output", type=Path, default=MODEL)
     args = ap.parse_args()
     fonts = [str(args.font_dir / f) for f in FONT_NAMES if (args.font_dir / f).exists()]
     if not fonts:
         ap.error(f"no training fonts found in {args.font_dir}")
-    print(f"{len(fonts)} fonts, {args.pages} synthetic pages")
+    print(f"{len(fonts)} fonts, {args.pages} synthetic pages, {DEGRADED_SHARE:.0%} of them degraded like a phone photo")
     with ProcessPoolExecutor(args.workers, initializer=init, initargs=(fonts,)) as ex:
         train = list(ex.map(page_rows, range(1000, 1000 + args.pages)))
         test = list(ex.map(page_rows, range(5000, 5060)))
@@ -116,7 +162,8 @@ def main():
     model = LogisticRegression(C=0.5, max_iter=400).fit(scaler.transform(x), y)
     accuracy = (model.predict(scaler.transform(xt)) == yt).mean() * 100
     print(f"characters {len(x)}; per-character accuracy on held-out pages {accuracy:.1f}% (chance 25%)")
-    np.savez(args.output, mean=scaler.mean_, scale=scaler.scale_, coef=model.coef_, intercept=model.intercept_)
+    np.savez(args.output, mean=scaler.mean_.astype(np.float32), scale=scaler.scale_.astype(np.float32), coef=model.coef_,
+             intercept=model.intercept_)
     print(f"-> {args.output}")
 
 
