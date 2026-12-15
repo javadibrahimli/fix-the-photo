@@ -1,10 +1,9 @@
 {
  "reused_from": {
-  "results/main/rectify_ai+orient_ai": 1964,
-  "results/main/v2_rectify_ai+orient_ai": 4,
-  "results/main/rectify_ai+orient": 2,
-  "results/main/v3_rectify+orient": 7
+  "results/main/v4_rectify+orient": 1884,
+  "results/main/v4_rectify_ai+orient_ensemble": 95,
+  "results/main/v3_rectify+orient": 6
  },
- "run": 23,
+ "run": 15,
  "condition": "photos whose page corners, page method and quarter turn are identical to an earlier run get identical model inputs; only the others are run"
 }
