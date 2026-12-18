@@ -124,6 +124,44 @@ on the whole page, and only if it does not agree with itself does the reading di
 decide. The main result stays fully classical (`rectify+orient`); the backup is a separate setup
 (`rectify_ai+orient_ensemble`) and is always reported next to it.
 
+### Single-photo correction for folded pages
+
+Use [`single_photo`](bbl/preprocess/single_photo.py) on one RGB photo when folds, shadows or curved
+table rows make the standard crop unreliable. The default pipelines stay unchanged.
+
+```python
+from bbl.preprocess import apply_pipeline
+
+corrected, report = apply_pipeline(rgb, "single_photo")
+```
+
+The method keeps the reading direction fixed while it checks the crop. If print continues beyond a
+suspected fold, it can expand one edge or keep the full frame. For curved tables, it follows at least
+four lines and samples the original photo once through the combined perspective and curvature map.
+It keeps the result only if the same lines become straighter and OCR finds more high-confidence words
+without losing character support.
+
+For uncertain rotations, the method checks the common baseline of chart bars and can compare OCR
+readability at four quarter turns. Install Tesseract with English language data and put `tesseract`
+on your `PATH` to enable OCR. Without it, geometric checks still run and the table mesh is skipped.
+
+| Before · `rectify+orient` | After · `single_photo` |
+|:---:|:---:|
+| ![Upside-down blue bars on a crumpled page in shadow](docs/assets/single-photo/chart-before.jpg) | ![Upright bars with the year labels below the chart](docs/assets/single-photo/chart-after.jpg) |
+| **Inverted chart** · The year labels are above the bars. | The common baseline supports a 180° turn. |
+| ![Crop ending at a fold just after the acquisition dates](docs/assets/single-photo/fold-before.jpg) | ![Full table with the consideration and segment columns visible](docs/assets/single-photo/fold-after.jpg) |
+| **Missing columns** · A crease was mistaken for the right edge. | Keeping the full frame restores the *Consideration* and *Segment* columns. |
+| ![Curved football statistics table with bowed rows](docs/assets/single-photo/table-before.jpg) | ![Same table after the mesh straightens the rows](docs/assets/single-photo/table-after.jpg) |
+| **Curved table** · The rows dip near the center. | The mesh reduces the bend while retaining the original text. |
+
+<sub>Downscaled development examples from WildDoc (academic use), in order: Statista via ChartQA
+(augmented 1301, capture 1), a financial filing via FinTabNet / TableVQA (89, capture 2), and a
+Wikipedia table via TabFact / TableVQA (314, capture 1). The two columns show actual pipeline outputs.</sub>
+
+On 35 distinct development photos selected for difficult or changed cases, the number with correct
+orientation rose from 20 to 35 with OpenCV 4.11 and Tesseract. These examples were used during
+development. The comparison measures orientation only. The benchmark scores below remain unchanged.
+
 ## Results
 
 All numbers are Qwen2.5-VL-7B accuracy in %. Two scores are reported. The **official** score is the WildDoc metric,
