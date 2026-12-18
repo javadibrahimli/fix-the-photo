@@ -1,0 +1,16 @@
+index,set,bench,subset,question,answer,ours,raw,digital,right_ours,right_raw,right_digital,page_found,page_reason,content_cut_pct
+TableVQA-vtabfact-1-255,main,TableVQA,vtabfact,hebei and jilin have the same percentage of national share,1,False,True,True,0,1,1,True,accepted,32.4
+TableVQA-vtabfact-2-255,main,TableVQA,vtabfact,hebei and jilin have the same percentage of national share,1,False,True,True,0,1,1,True,accepted,32.4
+TableVQA-vtabfact-3-255,main,TableVQA,vtabfact,hebei and jilin have the same percentage of national share,1,False,True,True,0,1,1,True,accepted,32.4
+TableVQA-vtabfact-4-255,main,TableVQA,vtabfact,hebei and jilin have the same percentage of national share,1,False,True,True,0,1,1,True,accepted,32.4
+TableVQA-vtabfact-1-294,main,TableVQA,vtabfact,for series 105 there be 15.8 million us viewer,1,False,True,True,0,1,1,True,accepted,26.8
+TableVQA-vtabfact-1-386,main,TableVQA,vtabfact,"green bay packer be the opponent 2 time , on october 16 , 1988 and on december 11 , 1988",1,False,True,True,0,1,1,True,accepted,29.3
+TableVQA-fintabnetqa-2-89,main,TableVQA,fintabnetqa,"What segment does Bigfoot Interactive, Inc. belong to?",Marketing Services,Business,Marketing Services,Marketing Services,0,1,1,True,frame_overflow,46.9
+ChartQA-test_human-1-58,dev,ChartQA,test_human,Which country is represented by brown color bar?,Libya,Libya,Libya,Libya,1,1,1,True,accepted,29.4
+ChartQA-test_human-3-58,dev,ChartQA,test_human,Which country is represented by brown color bar?,Libya,Libya,Libya,Libya,1,1,1,True,accepted,29.4
+TableVQA-vtabfact-1-297,dev,TableVQA,vtabfact,there be no tie in rank between nation,0,False,False,False,1,1,1,True,accepted,43.5
+TableVQA-vtabfact-2-272,main,TableVQA,vtabfact,the at90s1200 chip have a frequency of 12 mhz,1,True,True,True,1,1,1,True,accepted,34.0
+TableVQA-vtabfact-1-389,main,TableVQA,vtabfact,the most lap that any driver complete during the race be 46,1,True,True,True,1,1,1,True,accepted,25.0
+TableVQA-vtabfact-1-423,main,TableVQA,vtabfact,the most rainfall by depth (mm / year) be 3933 in brunca,0,False,False,False,1,1,1,True,accepted,25.2
+TableVQA-vwtq-3-1470,main,TableVQA,vwtq,"how many total aircrafts were only damaged, not destroyed?",3,3,3,3,1,1,1,True,accepted,25.3
+ChartQA-test_human-2-784,main,ChartQA,test_human,What category does the red color indicate?,Robku TV,Robku TV,Robku TV,Robku TV,1,1,1,True,accepted,38.2
