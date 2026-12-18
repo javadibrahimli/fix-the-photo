@@ -14,6 +14,9 @@ if __name__ == "__main__":
     for name in cfg.get("exclude_subsets", []):
         exclude |= set(pd.read_csv(SUBSET_DIR / f"{name}.csv")["group"])
     sub = make_subset(cfg["groups_per_stratum"], seed=cfg["seed"], exclude=exclude)
+    if cfg.get("include_groups"):
+        full = pd.read_csv(SUBSET_DIR / "full.csv", dtype=str, keep_default_na=False)
+        sub = pd.concat([sub.astype(str), full[full["group"].isin(cfg["include_groups"])]], ignore_index=True)
     SUBSET_DIR.mkdir(parents=True, exist_ok=True)
     out = SUBSET_DIR / f"{cfg_path.stem.removeprefix('subset_')}.csv"
     sub.to_csv(out, index=False)

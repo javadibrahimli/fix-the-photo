@@ -137,6 +137,7 @@ The work proceeds in three phases, each on photos the previous phase never used:
 | 1 | 400 development photos | Every method, threshold and weight was developed here, together with synthetic text and page-corner labels outside WildDoc |
 | 2 | 2,000 photos | Untouched until phase 1 was frozen; measured once, now the working set for the remaining problems |
 | 3 | all 16,000 photos | The frozen system, run once. Reported on all 16,000 for the comparison with the paper, and separately on the 13,600 photos outside the development and phase 2 sets |
+| 4 | 6,832 + 6,768 photos | After phase 3 the 13,600 photos were split by question group: the fixes for the remaining errors are developed on one half (together with phases 1 and 2), and measured once on the other half, which nobody looks at before |
 
 ### Accuracy
 

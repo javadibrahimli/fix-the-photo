@@ -1,0 +1,16 @@
+{
+  "_comment": "Phase 4 development side: half of the question groups outside the development and phase 2 subsets, stratified, plus the 9 groups whose photos were inspected by eye before the split. Together with dev and main it is the only place where changes after phase 3 are developed.",
+  "seed": 4,
+  "exclude_subsets": ["dev", "main"],
+  "include_groups": ["ChartQA-test_augmented-1812", "ChartQA-test_augmented-1968", "ChartQA-test_human-1007",
+                     "ChartQA-test_human-1146", "ChartQA-test_human-1186", "ChartQA-test_human-98",
+                     "TableVQA-fintabnetqa-153", "TableVQA-vtabfact-470", "TableVQA-vwtq-870"],
+  "groups_per_stratum": {
+    "ChartQA/test_human": 534,
+    "ChartQA/test_augmented": 535,
+    "TableVQA/fintabnetqa": 95,
+    "TableVQA/vtabfact": 95,
+    "TableVQA/vwtq": 345,
+    "TableVQA/vwtq_syn": 95
+  }
+}
