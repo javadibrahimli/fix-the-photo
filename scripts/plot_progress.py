@@ -26,9 +26,11 @@ CHECKPOINTS = {
              ("New orientation", "v2_rectify+orient", False), ("Page detection", "v3_rectify+orient", False),
              ("Orientation fixes", "v4_rectify+orient", False), ("Character shapes", "rectify+orient", False),
              ("AI backup", "rectify_ai+orient_ensemble", True)],
+    "full": [("Raw photo", "raw", False), ("Ours, frozen", "rectify+orient", False),
+             ("AI backup", "rectify_ai+orient_ensemble", True)],
 }
-TITLES = {"dev": "Development", "main": "Held-out"}
-OUTPUTS = {"dev": "progress.svg", "main": "progress_heldout.svg"}
+TITLES = {"dev": "Development", "main": "Held-out", "full": "Full benchmark"}
+OUTPUTS = {"dev": "progress.svg", "main": "progress_heldout.svg", "full": "progress_full.svg"}
 INK, MUTED, FAINT = "#111827", "#6b7280", "#9ca3af"
 RAW, GAIN, TOGO, OWN, GOAL, NEURAL = "#d4d8de", "#1d4ed8", "#dbe7fb", "#f4f4f2", "#15803d", "#7c3aed"
 
@@ -42,7 +44,8 @@ def one(v: float) -> str:
     return str(Decimal(repr(float(v))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
-def draw(title: str, checkpoints: list[tuple[str, float, bool]], goal: float, photos: int, corrections: str, out: Path) -> None:
+def draw(title: str, checkpoints: list[tuple[str, float, bool]], goal: float | None, photos: int, corrections: str,
+         out: Path) -> None:
     start = checkpoints[0][1]
     classical = [v for _, v, neural in checkpoints if not neural][-1]
     neural = [v for _, v, n in checkpoints if n]
@@ -57,10 +60,13 @@ def draw(title: str, checkpoints: list[tuple[str, float, bool]], goal: float, ph
     head = ax.text(0, 31.4, f"{title} photos ({photos})", fontsize=11, color=INK, weight="bold", va="baseline")
     fig.canvas.draw()
     x1 = ax.transData.inverted().transform(head.get_window_extent())[1, 0]
-    share = (classical - start) / (goal - start) * 100
-    text = f"raw {one(start)}  →  {one(classical)} classical ({share:.0f}% of the way)"
+    text = f"raw {one(start)}  →  {one(classical)} classical"
+    if goal is not None:
+        text += f" ({(classical - start) / (goal - start) * 100:.0f}% of the way)"
     if neural:
-        text += f"  ·  {one(now)} with AI backup ({(now - start) / (goal - start) * 100:.0f}%)"
+        text += f"  ·  {one(now)} with AI backup"
+        if goal is not None:
+            text += f" ({(now - start) / (goal - start) * 100:.0f}%)"
     ax.text(x1 + 1.2, 31.4, text, fontsize=9.5, color=MUTED, va="baseline")
     logo = ASSETS / "qwen_logo.png"
     if logo.exists():
@@ -72,17 +78,20 @@ def draw(title: str, checkpoints: list[tuple[str, float, bool]], goal: float, ph
     ax.add_patch(Rectangle((start, y), classical - start, h, fc=GAIN, ec="none"))
     if now > classical:
         ax.add_patch(Rectangle((classical, y), now - classical, h, fc=NEURAL, ec="none"))
-    ax.add_patch(Rectangle((now, y), goal - now, h, fc=TOGO, ec="#93b4ef", hatch="////", lw=0))
+    if goal is not None:
+        ax.add_patch(Rectangle((now, y), goal - now, h, fc=TOGO, ec="#93b4ef", hatch="////", lw=0))
     ax.add_patch(Rectangle((0, y), 100, h, fc="none", ec="#d1d5db", lw=0.8))
     ax.text(start / 2, y + h / 2, "already answered from the raw photo", fontsize=9.5, color="#374151", ha="center", va="center")
     ax.text((start + classical) / 2, y + h / 2, f"+{one(classical - start)}", fontsize=9.5, color="white", ha="center", va="center",
             weight="bold", zorder=6, bbox=dict(boxstyle="round,pad=0.25", fc=GAIN, ec="none"))
-    ax.text((goal + 100) / 2, y + h / 2, "model's own\nerrors", fontsize=8.5, color=FAINT, ha="center", va="center", linespacing=1.1)
-    top = y + h + 4.6
-    ax.plot([goal, goal], [y - 0.8, top], color=GOAL, lw=2.2, solid_capstyle="butt")
-    ax.add_patch(Rectangle((goal, top - 2.0), 3.2, 2.0, fc=GOAL, ec="none"))
-    ax.text(goal + 4.2, top - 1.0, f"Goal {one(goal)}", fontsize=12.5, color=GOAL, weight="bold", va="center")
-    ax.text(goal + 4.2, top - 3.3, "digital original", fontsize=9.5, color=GOAL, va="center")
+    if goal is not None:
+        ax.text((goal + 100) / 2, y + h / 2, "model's own\nerrors", fontsize=8.5, color=FAINT, ha="center", va="center",
+                linespacing=1.1)
+        top = y + h + 4.6
+        ax.plot([goal, goal], [y - 0.8, top], color=GOAL, lw=2.2, solid_capstyle="butt")
+        ax.add_patch(Rectangle((goal, top - 2.0), 3.2, 2.0, fc=GOAL, ec="none"))
+        ax.text(goal + 4.2, top - 1.0, f"Goal {one(goal)}", fontsize=12.5, color=GOAL, weight="bold", va="center")
+        ax.text(goal + 4.2, top - 3.3, "digital original", fontsize=9.5, color=GOAL, va="center")
     lx = [3 + i * (78 / max(len(checkpoints) - 1, 1)) for i in range(len(checkpoints))]
     for (name, v, is_neural), x in zip(checkpoints, lx):
         last_classical = not is_neural and v == classical and name == [n for n, _, nn in checkpoints if not nn][-1]
@@ -97,7 +106,8 @@ def draw(title: str, checkpoints: list[tuple[str, float, bool]], goal: float, ph
         ax.plot([x, x], [y - 0.1, y - 0.9], color=FAINT, lw=0.8)
         ax.text(x, y - 2.4, str(x), fontsize=8.5, color=MUTED, ha="center")
     ax.text(100, y - 4.4, "accuracy %", fontsize=8.5, color=MUTED, ha="right")
-    notes = ["Format-robust scoring (a trailing % and thousands separators ignored), identical for every bar and for the digital goal."]
+    notes = ["Format-robust scoring (a trailing % and thousands separators ignored), identical for every bar"
+             + (" and for the digital goal." if goal is not None else ".")]
     if corrections:
         notes.append(corrections)
     if neural:
@@ -119,15 +129,20 @@ def main():
     photos = base.index[~removed.values]
     points = [(name, float(corrected_right(load(args.subset, run, "index"))[0].loc[photos].mean() * 100), neural)
               for name, run, neural in CHECKPOINTS[args.subset]]
-    clean_right, _ = corrected_right(load(args.subset, "clean_raw", "group"))
-    goal = float(base.loc[photos, "group"].map(clean_right).mean() * 100)
+    goal = None
+    if (ROOT / "results" / args.subset / "clean_raw").exists():
+        clean_right, _ = corrected_right(load(args.subset, "clean_raw", "group"))
+        goal = float(base.loc[photos, "group"].map(clean_right).mean() * 100)
     labels = {g for g in base.loc[photos, "group"]} & set(_label_targets())
     note = ""
     if labels or removed.any():
         note = (f"Benchmark errors corrected (data/benchmark_corrections.csv): {len(labels)} wrong gold labels fixed, "
                 f"{int(removed.sum())} photos of a different document removed.")
+        if args.subset == "full":
+            note += " Only the development and phase 2 photos were audited."
     draw(TITLES[args.subset], points, goal, len(photos), note, out)
-    print(", ".join(f"{n} {one(v)}" for n, v, _ in points), f"| goal {one(goal)} | {len(photos)} photos -> {out}")
+    print(", ".join(f"{n} {one(v)}" for n, v, _ in points), f"| goal {one(goal) if goal is not None else '-'} | "
+          f"{len(photos)} photos -> {out}")
 
 
 def _label_targets() -> list[str]:

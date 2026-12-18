@@ -1,0 +1,8 @@
+{
+ "reused_from": {
+  "results/dev/rectify+orient": 400,
+  "results/main/rectify+orient": 2000
+ },
+ "run": 13600,
+ "condition": "the same photos with the same preprocessing code, model and prompt"
+}

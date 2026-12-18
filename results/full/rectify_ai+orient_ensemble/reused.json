@@ -1,0 +1,9 @@
+{
+ "reused_from": {
+  "results/dev/rectify_ai+orient_ensemble": 400,
+  "results/main/rectify_ai+orient_ensemble": 2000,
+  "results/full/rectify+orient": 12974
+ },
+ "run": 626,
+ "condition": "photos whose page corners, page method and quarter turn are identical to an earlier run get identical model inputs; only the others are run"
+}

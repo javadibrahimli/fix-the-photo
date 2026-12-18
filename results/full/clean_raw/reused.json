@@ -1,0 +1,8 @@
+{
+ "reused_from": {
+  "results/dev/clean_raw": 100,
+  "results/main/clean_raw": 500
+ },
+ "run": 3400,
+ "condition": "the same digital images with the same model, prompt code and pixel limits"
+}

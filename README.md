@@ -18,8 +18,8 @@ Javad Ibrahimli &nbsp;&middot;&nbsp; Deniz Karhan
 <table>
 <tr>
 <td align="center">
-<b>Status: under active development.</b> Phase 1 is complete and phase 2 is under way; the results on this page will change.<br>
-The final evaluation, on all 16,000 ChartQA and TableVQA photos of WildDoc, is still to come.
+<b>Status: phases 1 to 3 are complete.</b> The frozen system has been run once on all 16,000 ChartQA and TableVQA photos of WildDoc.<br>
+The course report and the presentation are in preparation.
 </td>
 </tr>
 </table>
@@ -40,9 +40,9 @@ contains no neural network. An optional AI backup steps in only where the classi
 
 <div align="center">
 
-| **97.1%** | **+13.5** | **0** |
+| **96.9%** | **+11.9** | **0** |
 |:---:|:---:|:---:|
-| of 1,496 registered phase 2 photos end up upright,<br>against 78.2% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on 2,000<br>phase 2 photos (55.9 to 69.4, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
+| of 12,381 registered benchmark photos end up upright,<br>against 79.0% with our first, rule-based version | accuracy points of Qwen2.5-VL-7B on all 16,000<br>WildDoc photos (55.8 to 67.6, official metric) | changes to the model, and no GPU<br>needed for the preprocessing |
 
 </div>
 
@@ -136,7 +136,7 @@ The work proceeds in three phases, each on photos the previous phase never used:
 |:---|:---:|:---|
 | 1 | 400 development photos | Every method, threshold and weight was developed here, together with synthetic text and page-corner labels outside WildDoc |
 | 2 | 2,000 photos | Untouched until phase 1 was frozen; measured once, now the working set for the remaining problems |
-| 3 | all 16,000 photos | The frozen system, run once. Reported on the 11,600 photos whose questions were never used in development, and on all 16,000 for the comparison with the paper |
+| 3 | all 16,000 photos | The frozen system, run once. Reported on all 16,000 for the comparison with the paper, and separately on the 13,600 photos outside the development and phase 2 sets |
 
 ### Accuracy
 
@@ -156,10 +156,13 @@ The work proceeds in three phases, each on photos the previous phase never used:
 | Both, official | 55.9 | 64.2 | 66.8 | **69.4** | 70.4 | 84.0 |
 | Both, format-robust | 62.9 | 71.6 | 74.0 | **77.0** | 77.7 | 86.0 |
 
-| Phase 3: full benchmark (16,000 photos), official | Raw photo, ours | Raw photo, WildDoc paper | **Ours** | Ours + AI backup |
-|:---|:---:|:---:|:---:|:---:|
-| ChartQA | 58.2 | 64.8 | to come | to come |
-| TableVQA | 56.4 | 57.2 | to come | to come |
+| Phase 3: full benchmark (16,000 photos) | Raw photo, ours | Raw photo, WildDoc paper | **Ours** | Ours + AI backup | Digital image |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| ChartQA, official | 58.2 | 64.8 | **71.3** | 72.0 | 85.2 |
+| TableVQA, official | 56.4 | 57.2 | **65.8** | 66.5 | 75.8 |
+| Both, official | 55.8 | | **67.6** | 68.3 | 79.6 |
+| Both, format-robust | 62.6 | | **73.7** | 74.3 | 81.0 |
+| Both, official, the 13,600 photos outside phases 1 and 2 | 55.5 | | **67.0** | 67.7 | 78.8 |
 
 </div>
 
@@ -174,6 +177,17 @@ quarter point on the development photos (2 fixed, 1 broken). Consistency, the sh
 on all four photos, rises from 33.7 to 64.3 on ChartQA and from 31.0 to 46.5 on TableVQA. *First version* is the same
 pipeline with the earlier rule-based orientation, three cues tried in a fixed order (commit `5ce22bb`). TableVQA is
 the mean over its four subsets, as in the official metric.
+
+**Phase 3.** The frozen system was then run once on all 16,000 photos. The classical preprocessing adds **+11.9
+points** (95% CI 11.1 to 12.7, McNemar p < 0.001): +13.1 on ChartQA and +9.4 on TableVQA. On the 13,600 photos outside
+the development and phase 2 sets it adds +11.5 (95% CI 10.6 to 12.3), a little below the +13.5 measured on the phase 2
+working set. Every subset gains, from +4.5 on TableVQA vtabfact to +16.5 on ChartQA augmented. Half of the gap to
+the digital image is closed: 49% on ChartQA (58.2 to 71.3, digital 85.2) and 48% on TableVQA (56.4 to 65.8, digital
+75.8). On the digital images our scores are close to the paper's (85.2 and 75.8 against 87.6 and 75.9). The corrected
+photos also score above the paper's raw results, which are higher than ours: by 6.5 points on ChartQA and 8.6 on
+TableVQA.
+The AI backup adds 0.7 points (151 answers fixed, 39 broken). Consistency rises from 40.6 to 61.4 on ChartQA and from
+34.4 to 49.2 on TableVQA.
 
 Our raw ChartQA score is 6.6 points below the paper's although the prompts are identical and our scorer reproduces the
 paper's released 72B results (66.29 / 64.87 against 66.5 / 64.8); the cause is not known. One known difference: we cap
@@ -191,10 +205,15 @@ that are not reduced at all, the setting is identical to the paper's and the for
 <img src="docs/assets/progress_heldout.svg" width="860" alt="Phase 2, 2,000 photos: raw 64.6, first version 73.8, new orientation 76.2, page detection 78.0, orientation fixes 79.1, character shapes 79.3, AI backup 80.0, goal 86.8 for the digital original.">
 </p>
 
+<p align="center">
+<img src="docs/assets/progress_full.svg" width="860" alt="Full benchmark, 15,964 photos: raw 62.8, frozen classical system 74.0, AI backup 74.6, goal 81.1 for the digital original.">
+</p>
+
 Each checkpoint adds one step to the previous ones. The goal is the model's accuracy on the digital original of the
-same questions: what is left above it are the model's own errors, which no preprocessing can remove. Both charts use
+same questions: what is left above it are the model's own errors, which no preprocessing can remove. The charts use
 the format-robust score with the [benchmark issues](#benchmark-issues) corrected, identically for every bar and for
-the goal. The development photos are where the system was built, so their chart is optimistic; on it, *phase 2*
+the goal. On the full-benchmark chart the corrections cover only the development and phase 2 photos, the only ones
+audited. The development photos are where the system was built, so their chart is optimistic; on it, *phase 2*
 combines page detection (85.9) and the orientation changes (85.4). On the phase 2 chart, *new orientation* is the first
 measurement on photos the system had never seen; the three later steps were developed on these photos.
 
@@ -209,7 +228,8 @@ its own, without the model, on every photo that could be registered to its digit
 |:---|:---:|:---:|:---:|:---:|
 | Development, phase 1 system (5-fold cross-validation by question) | 296 | 84.8 | **95.3** | |
 | Phase 2 | 1,496 | 78.2 | **97.1** | 98.8 |
-| Full benchmark, phase 1 system | 12,381 | 79.0 | **94.0** | to come |
+| Full benchmark, phase 1 system | 12,381 | 79.0 | 94.0 | |
+| Full benchmark, frozen phase 3 system | 12,381 | 79.0 | **96.9** | 98.7 |
 
 </div>
 
@@ -218,8 +238,9 @@ On the 1,496 phase 2 photos the share rose from 93.6 with the phase 1 system to 
 the character-shape classifier retrained on degraded text. The retraining helps most on photos that cannot be
 registered, such as crumpled sheets: counting also the 363 unregistered photos whose turn is known from keypoint angle
 votes, 96.1% of 1,859 phase 2 photos end up upright, against 95.3% before (98.2% with the AI backup); 11 of the 14
-additional upright photos are unregistered ones. The full-benchmark row is the phase 1 system; it is measured again in
-phase 3.
+additional upright photos are unregistered ones. On the full benchmark the frozen system turns 96.9% of the registered
+photos upright, against 94.0% with the phase 1 system; on the 10,589 registered photos outside the development and
+phase 2 sets the share is the same, 96.9% (98.6% with the AI backup).
 
 <p align="center">
 <img src="docs/assets/orientation_example.jpg" width="900" alt="Three photos: a ChartQA chart captured upside down, a TableVQA table captured sideways and a ChartQA chart captured sideways. For each, the page is found, the perspective removed, and the first version either leaves the page as it is or turns it the wrong way, while the new method turns it upright. The digital original is shown for reference.">
@@ -228,20 +249,46 @@ phase 3.
 ### Where the remaining loss comes from
 
 On the 2,000 photos, the photos answered correctly on the digital image but wrongly after correction (with the AI
-backup) account for 9.6 points (11.2 at the end of phase 1). Every one is listed with its cause in
-[`results/main/errors.csv`](results/main/errors.csv):
+backup) account for 9.6 points (11.2 at the end of phase 1); on all 16,000 photos they account for 9.2 points. Every
+one is listed with its cause in [`results/main/errors.csv`](results/main/errors.csv) and
+[`results/full/errors.csv`](results/full/errors.csv):
 
-| Cause | Points |
-|:---|:---:|
-| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 2.8 |
-| Page and orientation right, the model still answers wrongly | 4.6 |
-| Photo still not upright | 0.4 |
-| Upright, but no page found | 0.2 |
-| Photo shows a different document (benchmark error) | 1.6 |
+| Cause | Points, 2,000 photos | Points, 16,000 photos |
+|:---|:---:|:---:|
+| Photo could not be registered to its digital image (crumpled sheets, screens, tables that differ from the release) | 2.8 | 3.2 |
+| Page and orientation right, the model still answers wrongly | 4.6 | 4.9 |
+| Photo still not upright | 0.4 | 0.5 |
+| Upright, but no page found | 0.2 | 0.4 |
+| Benchmark error (on 16,000 photos only the audited ones) | 1.6 | 0.2 |
 
 Geometry and orientation are now a small part of the loss. The failing photos are no blurrier and show no more glare
 than the correct ones. The released photos are about 1.5 megapixels, so detail lost in capture cannot be recovered by
-any preprocessing.
+any preprocessing. Part of the first row is orientation after all: keypoint angle votes give the quarter turn of 2,843
+of the 3,619 photos that cannot be registered, and 7.2% of them stay sideways or upside down (3.0% with the AI backup),
+against 3.1% of the registered photos; this costs 0.3 of the 3.2 points.
+
+### How far can fixing the photo go
+
+After phase 3, two upper bounds were measured on the 12,381 registered photos, using the registration to the digital
+image that no real system has:
+
+<div align="center">
+
+| Input to the model, 12,381 registered photos | Official | Format-robust |
+|:---|:---:|:---:|
+| Raw photo | 57.0 | 63.9 |
+| **Ours** | **69.1** | **75.3** |
+| Ours + AI backup | 69.5 | 75.7 |
+| Our page, perfect quarter turn | 69.7 | 75.9 |
+| Photo warped onto the digital image with the homography of the registration | 68.1 | 74.2 |
+| Digital image | 79.2 | 80.6 |
+
+</div>
+
+A perfect quarter turn adds 0.6 points, of which the AI backup already gets 0.4. Warping the photo onto the digital
+image does not beat our page detection. The remaining 10 points between the best corrected photo and the digital image
+are not geometry: they come from the capture itself (resolution, blur, lighting, crumpled paper) and from the model.
+These runs are analyses after the freeze and not part of the evaluated system.
 
 ## Benchmark issues
 
@@ -279,14 +326,25 @@ of the benchmark has not been checked.
 | A turning threshold of 0.55 instead of 0.6 on top of the phase 2 orientation | No gain on the development photos |
 | Refitting the 18-parameter decision on more labelled photos, without changing the character shapes | No change on the 2,000 photos (1,771 against 1,772 of 1,859 upright); the character vote itself was wrong on most failures |
 
+After phase 3, four more ideas were tried on the development and phase 2 photos, and the one that looked promising
+there also on the 13,600 photos outside phases 1 and 2:
+
+| Idea | Outcome |
+|:---|:---|
+| Sharpening (unsharp mask) the blurriest fifth of the pages | Lower on both sets (2,000 photos: 69.40 to 69.20; development: 78.75 to 78.25) |
+| Choosing between the raw and the corrected photo by the model's own token probabilities | More answers broken than fixed at every margin tried; at best unchanged (69.40) |
+| Upscaling small table pages to 2.4 megapixels (Lanczos) | TableVQA +1.6 on the 2,000 photos (19 answers fixed, 6 broken), but not on the 13,600 photos: +0.16 overall (p = 0.21) and TableVQA lower |
+| Widening the page quadrilateral by 4% so that a tight crop keeps the page border | Lower on both sets (2,000 photos: 69.40 to 69.05); the harmful crops are large ones along a fold |
+
 ## Future work
 
-- Phase 2, orientation: crumpled and bent sheets, which are still the photos most often left sideways or upside down,
-  and decisions that are not confident enough to turn the page.
-- Phase 2, page detection: quadrilaterals whose side cuts off part of the content.
+- Orientation of crumpled sheets and of photos that cannot be registered, which stay sideways or upside down more
+  than twice as often as the registered ones.
+- Page detection: a side that runs along a fold or crease cuts off columns or axis labels.
+- A learned dewarping model for crumpled and bent sheets, inside the AI backup.
+- An audit of the 13,600 photos outside phases 1 and 2 for benchmark errors.
 - Other vision-language models, in particular models that cope poorly with rotated input, to see how the gain
   depends on the model.
-- The frozen system on the full benchmark (phase 3).
 
 ## Repository
 
@@ -373,6 +431,19 @@ pip install onnxruntime
 python scripts/get_docaligner.py
 python scripts/get_orientation_model.py
 python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ensemble
+```
+
+Phase 3, the frozen system on all 16,000 photos:
+
+```bash
+python scripts/make_subset.py configs/subset_full.json
+python scripts/run_eval.py --subset full --pipeline raw
+python scripts/run_eval.py --subset full --pipeline rectify+orient
+python scripts/run_eval.py --subset full --pipeline rectify_ai+orient_ensemble
+python scripts/run_eval.py --subset full --pipeline raw --source clean
+python scripts/compare.py --subset full --runs rectify+orient rectify_ai+orient_ensemble
+python scripts/error_table.py --subset full
+python scripts/plot_progress.py --subset full
 ```
 
 The two classifiers are stored in `bbl/preprocess/orientation/models/` and can be retrained (needs scikit-learn):
