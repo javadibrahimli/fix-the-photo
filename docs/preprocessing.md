@@ -424,6 +424,11 @@ correlation at least 0.8) the photos with more than 3% of the content cut off lo
   in [Orientation, phase 2](#orientation-phase-2): two of the 400 photos in the format-robust score.
 - Phase 3: the frozen system ran once on all 16,000 photos. All 16,000 are reported for the comparison with the
   paper, and the 13,600 photos outside the development and phase 2 sets separately.
+- Phase 4: the 13,600 photos are split by question group and stratum (`configs/subset_phase4_dev.json`,
+  `configs/subset_phase4_test.json`). Fixes after phase 3 are developed on the 400, the 2,000 and the 6,832 photos of
+  `phase4_dev`, which also holds the 9 question groups inspected by eye before the split. The 6,768 photos of
+  `phase4_test` are measured once with the frozen phase 4 system; the phase 3 results stay as they are. The photo lists
+  of the open issues are in `results/followup/` and contain development photos only.
 - Official scores are computed on the data as released. Benchmark errors are corrected only where stated, from
   `data/benchmark_corrections.csv`.
 

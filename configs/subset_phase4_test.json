@@ -1,0 +1,13 @@
+{
+  "_comment": "Phase 4 test side: all remaining question groups. Not looked at while developing; measured once with the frozen phase 4 system.",
+  "seed": 4,
+  "exclude_subsets": ["dev", "main", "phase4_dev"],
+  "groups_per_stratum": {
+    "ChartQA/test_human": 531,
+    "ChartQA/test_augmented": 534,
+    "TableVQA/fintabnetqa": 94,
+    "TableVQA/vtabfact": 94,
+    "TableVQA/vwtq": 344,
+    "TableVQA/vwtq_syn": 95
+  }
+}

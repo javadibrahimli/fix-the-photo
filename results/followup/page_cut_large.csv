@@ -6,6 +6,16 @@ TableVQA-vtabfact-4-255,main,TableVQA,vtabfact,hebei and jilin have the same per
 TableVQA-vtabfact-1-294,main,TableVQA,vtabfact,for series 105 there be 15.8 million us viewer,1,False,True,True,0,1,1,True,accepted,26.8
 TableVQA-vtabfact-1-386,main,TableVQA,vtabfact,"green bay packer be the opponent 2 time , on october 16 , 1988 and on december 11 , 1988",1,False,True,True,0,1,1,True,accepted,29.3
 TableVQA-fintabnetqa-2-89,main,TableVQA,fintabnetqa,"What segment does Bigfoot Interactive, Inc. belong to?",Marketing Services,Business,Marketing Services,Marketing Services,0,1,1,True,frame_overflow,46.9
+ChartQA-test_augmented-2-2013,phase4_dev,ChartQA,test_augmented,What was the gross domestic product of Senegal in 2019?,23.31,27.93,27.93,24.35,0,0,1,True,accepted,30.3
+ChartQA-test_human-1-104,phase4_dev,ChartQA,test_human,What is the % who regularly watch CNN in 02?,25,21,25,25,0,1,1,True,accepted,47.7
+ChartQA-test_human-3-104,phase4_dev,ChartQA,test_human,What is the % who regularly watch CNN in 02?,25,21,25,25,0,1,1,True,accepted,47.7
+ChartQA-test_human-1-1079,phase4_dev,ChartQA,test_human,How many light blue bars exceeds 400 value?,4,3,3,4,0,0,1,True,accepted,28.1
+ChartQA-test_human-3-1079,phase4_dev,ChartQA,test_human,How many light blue bars exceeds 400 value?,4,3,3,4,0,0,1,True,accepted,28.1
+ChartQA-test_human-1-59,phase4_dev,ChartQA,test_human,What is the difference between maximum and minimum Human Development index across all the countries?,0.23,0.16,0.23,0.23,0,1,1,True,accepted,29.4
+ChartQA-test_human-3-59,phase4_dev,ChartQA,test_human,What is the difference between maximum and minimum Human Development index across all the countries?,0.23,0.16,0.23,0.23,0,1,1,True,accepted,29.4
+TableVQA-vtabfact-3-470,phase4_dev,TableVQA,vtabfact,song this time have a rank lower than 8th,0,True,False,False,0,1,1,True,accepted,48.3
+TableVQA-vwtq-3-1240,phase4_dev,TableVQA,vwtq,which lieutenant was the last to leave office?,André Bachand,Peter MacKay,Andre Bachand,André Bachand,0,1,1,True,accepted,51.1
+TableVQA-vwtq-1-1291,phase4_dev,TableVQA,vwtq,which models were each eliminated in episode 10?,"Dzejlana ""Lana"" Baltić|Melisa Popanicić","Dzejiana ""Lana"" Baltic||Melisa Popanicić","Nadine Trinker||Dzejiana ""Lana"" Balić","Dzejlana ""Lana"" Baltić||Melisa Popanicić",0,0,1,True,accepted,41.8
 ChartQA-test_human-1-58,dev,ChartQA,test_human,Which country is represented by brown color bar?,Libya,Libya,Libya,Libya,1,1,1,True,accepted,29.4
 ChartQA-test_human-3-58,dev,ChartQA,test_human,Which country is represented by brown color bar?,Libya,Libya,Libya,Libya,1,1,1,True,accepted,29.4
 TableVQA-vtabfact-1-297,dev,TableVQA,vtabfact,there be no tie in rank between nation,0,False,False,False,1,1,1,True,accepted,43.5
@@ -14,3 +24,37 @@ TableVQA-vtabfact-1-389,main,TableVQA,vtabfact,the most lap that any driver comp
 TableVQA-vtabfact-1-423,main,TableVQA,vtabfact,the most rainfall by depth (mm / year) be 3933 in brunca,0,False,False,False,1,1,1,True,accepted,25.2
 TableVQA-vwtq-3-1470,main,TableVQA,vwtq,"how many total aircrafts were only damaged, not destroyed?",3,3,3,3,1,1,1,True,accepted,25.3
 ChartQA-test_human-2-784,main,ChartQA,test_human,What category does the red color indicate?,Robku TV,Robku TV,Robku TV,Robku TV,1,1,1,True,accepted,38.2
+ChartQA-test_augmented-2-1287,phase4_dev,ChartQA,test_augmented,How many road traffic fatalities did Slovakia have in 2019?,270,270,608,270,1,0,1,True,accepted,35.9
+ChartQA-test_augmented-2-1863,phase4_dev,ChartQA,test_augmented,What was the household consumption expenditure per capita in Vietnam in 2019?,1413.68,1413.68,1413.68,1413.68,1,1,1,True,accepted,30.4
+ChartQA-test_human-2-1229,phase4_dev,ChartQA,test_human,What is sum of highest and lowest?,46,46,46%,46,1,1,1,True,accepted,36.4
+ChartQA-test_human-2-201,phase4_dev,ChartQA,test_human,Is the sum of Georgia and Western Asia more then Finland?,No,No,No,No,1,1,1,True,accepted,48.4
+ChartQA-test_human-2-458,phase4_dev,ChartQA,test_human,what's the number of very strong democrats and republicans?,71,71,71,71,1,1,1,True,accepted,45.2
+ChartQA-test_human-1-516,phase4_dev,ChartQA,test_human,What country does the green bar represent?,Bulgaria,Bulgaria,Bulgaria,Bulgaria,1,1,1,True,accepted,36.0
+ChartQA-test_human-3-516,phase4_dev,ChartQA,test_human,What country does the green bar represent?,Bulgaria,Bulgaria,Bulgaria,Bulgaria,1,1,1,True,accepted,36.0
+ChartQA-test_human-1-703,phase4_dev,ChartQA,test_human,What is the average of monthly and stopped using?,22,22%,22%,22,1,1,1,True,accepted,25.8
+ChartQA-test_human-2-703,phase4_dev,ChartQA,test_human,What is the average of monthly and stopped using?,22,22%,22%,22,1,1,1,True,accepted,26.0
+ChartQA-test_human-3-703,phase4_dev,ChartQA,test_human,What is the average of monthly and stopped using?,22,22%,22%,22,1,1,1,True,accepted,25.8
+ChartQA-test_human-2-785,phase4_dev,ChartQA,test_human,What is the difference between the Robku TV and Tizen?,14,14%,14%,14,1,1,1,True,accepted,38.2
+TableVQA-vtabfact-2-270,phase4_dev,TableVQA,vtabfact,2 of the 5 nation receive a gold medal,0,False,True,False,1,0,1,True,accepted,43.5
+TableVQA-vtabfact-2-440,phase4_dev,TableVQA,vtabfact,2 of the 5 ride be in the aerial park section of the theme park,1,True,True,True,1,1,1,True,accepted,59.1
+TableVQA-vtabfact-1-485,phase4_dev,TableVQA,vtabfact,there be 1 mideast rank and 1 asian rank,0,False,False,False,1,1,1,True,accepted,32.8
+TableVQA-vwtq-1-1323,phase4_dev,TableVQA,vwtq,which year was the only draw?,1988,1988,1988,1988,1,1,1,True,accepted,29.0
+TableVQA-vwtq-1-1459,phase4_dev,TableVQA,vwtq,how long is the caen-dinan route? (in miles),132 mi,132 mi,132 mi,132 mi,1,1,1,True,accepted,35.0
+TableVQA-vwtq-1-1488,phase4_dev,TableVQA,vwtq,how many clerks started in 1957?,2,2,3,2,1,0,1,True,frame_overflow,43.3
+TableVQA-vwtq-1-752,phase4_dev,TableVQA,vwtq,what is the last type of vessel listed?,Lightship,Lightship,Lightship,Lightship,1,1,1,True,accepted,28.1
+TableVQA-vwtq-3-847,phase4_dev,TableVQA,vwtq,how many votes did bryan mcleod get in the manitoba general election of 2007?,"1,470","1,470","1,470","1,470",1,1,1,True,accepted,35.8
+TableVQA-vwtq-1-916,phase4_dev,TableVQA,vwtq,what were the number of times the usa were represented according to this list?,3,3,3,3,1,1,1,True,accepted,53.2
+ChartQA-test_human-4-1040,phase4_dev,ChartQA,test_human,What is the sum of the medians of the navy blue and blue bars?,100,125%,105%,125,0,1,0,True,screen_window,25.9
+ChartQA-test_human-1-105,phase4_dev,ChartQA,test_human,For how many years was the viewership of MSNBC more than 12?,2,8,4,3,0,0,0,True,accepted,47.7
+ChartQA-test_human-3-105,phase4_dev,ChartQA,test_human,For how many years was the viewership of MSNBC more than 12?,2,8,4,3,0,0,0,True,accepted,47.7
+ChartQA-test_human-1-1078,phase4_dev,ChartQA,test_human,What is the value of the dark blue bar in middle?,113,121,113,121,0,1,0,True,accepted,28.1
+ChartQA-test_human-3-1078,phase4_dev,ChartQA,test_human,What is the value of the dark blue bar in middle?,113,121,113,121,0,1,0,True,accepted,28.1
+ChartQA-test_human-2-200,phase4_dev,ChartQA,test_human,Which color Bar shows the greatest Meat consumer?,Finland,Red,Green,Green,0,0,0,True,accepted,48.4
+TableVQA-vtabfact-2-266,phase4_dev,TableVQA,vtabfact,the 2 player who have play the greatest number of year be also the 2 heaviest,1,False,False,False,0,0,0,True,accepted,38.9
+TableVQA-vwtq-2-1232,phase4_dev,TableVQA,vwtq,name only the countries where all three medal counts are under 30.,Canada|Ukraine|Spain|Japan,Japan,Japan,Japan||Ukraine,0,0,0,True,accepted,47.1
+TableVQA-vwtq-2-1329,phase4_dev,TableVQA,vwtq,compare which region has the best buffer zone,Chornohora,Zakarpattia,Zakarpattia,Zakarpattia,0,0,0,True,accepted,34.0
+TableVQA-vwtq-3-1329,phase4_dev,TableVQA,vwtq,compare which region has the best buffer zone,Chornohora,Presov,Carpathian Biosphere Reserve,Zakarpattia,0,0,0,True,accepted,44.0
+TableVQA-vwtq-4-1329,phase4_dev,TableVQA,vwtq,compare which region has the best buffer zone,Chornohora,Zakarpattia,Presov,Zakarpattia,0,0,0,True,accepted,42.1
+TableVQA-vwtq-3-1380,phase4_dev,TableVQA,vwtq,how many different models were available for sale?,8,7,7,7,0,0,0,True,frame_overflow,28.3
+TableVQA-vwtq-4-771,phase4_dev,TableVQA,vwtq,what is the total number of french (fra) winners?,8,1,13,13,0,0,0,True,accepted,100.0
+TableVQA-vwtq-1-997,phase4_dev,TableVQA,vwtq,how many total times did they not qualify for open cup?,14,15,13,13,0,0,0,True,accepted,54.5
