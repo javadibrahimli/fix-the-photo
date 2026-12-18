@@ -187,13 +187,16 @@ photos left alone plus turned photos turned correctly.
 | Held-out, 1,496 | ours, with the paper filter and the second view | 96.9 | 95.5 | 1.7 | 1.3 |
 | Held-out, 1,496 | ours, with the retrained character shapes | 97.1 | 96.5 | 1.8 | 2.1 |
 | Full, 12,381 | first version | 79.0 | 65.4 | 4.2 | 5.3 |
-| Full, 12,381 | ours | 94.0 | 90.6 | 2.1 | 2.1 |
+| Full, 12,381 | ours, phase 1 system | 94.0 | 90.6 | 2.1 | 2.1 |
+| Full, 12,381 | ours, frozen phase 3 system | 96.9 | 95.8 | 1.7 | 1.8 |
+| Full, 12,381 | ours with the AI backup, phase 3 | 98.7 | 98.4 | 0.8 | 1.0 |
 | Held-out, 1,496 | Tesseract (`orient_auto`) | 96.9 | 95.5 | 1.7 | 1.3 |
 
 All values in %. The *first version* is the cascade of three cues at commit `5ce22bb`, the one behind the *first
 version* columns of the accuracy tables. The *revised rules* add an axis gate and a neighbour-alignment axis hint to
 it; they turn fewer upright photos but also fix fewer turned ones. The decision model was fitted on the development
-photos, which are part of the full benchmark (296 of 12,381). The full-benchmark rows are the phase 1 system.
+photos, which are part of the full benchmark (296 of 12,381). The phase 3 rows are read from the turns recorded in
+the phase 3 runs; on the 10,589 registered photos outside the development and phase 2 sets they are 96.9 and 98.6.
 `eval_orientation_photos.py --subset main` reproduces the revised rules and the current system (retrained character
 shapes).
 
@@ -376,6 +379,42 @@ Deskew, background whitening, boundary flattening, denoising, illumination corre
 same geometry and orientation (`scan`) give 76.8 on the development photos against 78.5 without them, so they are
 not part of the evaluated system.
 
+### Phase 3, full benchmark
+
+The frozen system ran once on all 16,000 photos. Official accuracy per subset:
+
+| Subset | Photos | Raw photo | Ours | Ours + AI backup | Digital image |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| ChartQA augmented | 5,004 | 66.8 | 83.4 | 84.3 | 94.5 |
+| ChartQA human | 4,996 | 49.5 | 59.3 | 59.7 | 76.0 |
+| TableVQA fintabnetqa | 1,000 | 65.2 | 77.0 | 77.7 | 97.2 |
+| TableVQA vtabfact | 1,000 | 69.8 | 74.3 | 74.4 | 78.0 |
+| TableVQA vwtq | 3,000 | 42.3 | 52.7 | 53.4 | 59.1 |
+| TableVQA vwtq_syn | 1,000 | 48.2 | 59.1 | 60.4 | 68.8 |
+
+As in phase 2, a photo whose model input is identical to an earlier run keeps that run's answer: the 2,400
+development and phase 2 photos come from the phase 2 runs, and the AI backup keeps the classical answer on the 12,974
+photos where it gives the same page and the same turn, so 626 photos were run with it. The digital images of the 600
+development and phase 2 questions come from their earlier runs, with the same model, prompt code and pixel limits. `reused.json` in each run folder
+lists the sources. Twenty photos asked again gave the same answers.
+
+One photo of the full benchmark has so many small components that the punctuation cue needed more than 20 GB of
+memory. The cue now scores the marks in blocks; the votes are identical (checked on 240 photos at five settings).
+
+### After phase 3
+
+Upper bounds on the 12,381 registered photos (official / format-robust): ours 69.1 / 75.3, AI backup 69.5 / 75.7, our
+page with the registered quarter turn applied after `rectify` 69.7 / 75.9, the photo warped onto the digital image with
+the registration homography (`oracle_warp.py`, then `run_eval.py --image-dir`) 68.1 / 74.2, digital image 79.2 / 80.6.
+
+`angle_labels.py --subset full` labels 2,843 of the 3,619 unregistered photos. Of these, 92.8% end up upright with
+the classical system and 97.0% with the AI backup, against 96.9% and 98.7% of the registered photos; crumpled sheets
+are the weak spot of the orientation step.
+
+The content cut off by our page is measured against the registered content quadrilateral. On crumpled sheets this
+measure overstates the cut, because a homography cannot follow the paper; on the registrations that fit well (warp
+correlation at least 0.8) the photos with more than 3% of the content cut off lose 0.3 points of the 16,000.
+
 ## Development and evaluation discipline
 
 - Phase 1: thresholds and weights are chosen on the 400 development photos (`configs/subset_dev.json`, no question
@@ -383,8 +422,8 @@ not part of the evaluated system.
 - Phase 2: the 2,000 photos were measured once with the frozen phase 1 system and are now the working set. Every
   change is also checked on the development photos and must not make them worse. The one exception so far is listed
   in [Orientation, phase 2](#orientation-phase-2): two of the 400 photos in the format-robust score.
-- Phase 3: the frozen system runs once on all 16,000 photos. The unbiased result comes from the 11,600 photos whose
-  questions were never used in development; all 16,000 are reported for the comparison with the paper.
+- Phase 3: the frozen system ran once on all 16,000 photos. All 16,000 are reported for the comparison with the
+  paper, and the 13,600 photos outside the development and phase 2 sets separately.
 - Official scores are computed on the data as released. Benchmark errors are corrected only where stated, from
   `data/benchmark_corrections.csv`.
 
@@ -401,6 +440,12 @@ python scripts/error_table.py --subset main
 python scripts/get_docaligner.py
 python scripts/get_orientation_model.py
 python scripts/run_eval.py --subset main --pipeline rectify_ai+orient_ensemble
+python scripts/run_eval.py --subset full --pipeline rectify+orient
+python scripts/run_eval.py --subset full --pipeline rectify_ai+orient_ensemble
+python scripts/run_eval.py --subset full --pipeline raw --source clean
+python scripts/compare.py --subset full --runs rectify+orient rectify_ai+orient_ensemble
+python scripts/error_table.py --subset full
+python scripts/plot_progress.py --subset full
 python scripts/eval_orientation.py --subset dev --photos rectify
 python scripts/eval_corners.py --data "<Roboflow export>" --split valid test
 python scripts/eval_content_corners.py --subset main

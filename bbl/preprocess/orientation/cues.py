@@ -120,6 +120,7 @@ PUNCT_MIN_VOTES = 4
 PUNCT_MIN_AGREEMENT = 0.8
 PUNCT_AXIS_WEIGHT = 5.0
 AXIS_MIN_RELATIVE_MARGIN = 0.30
+PAIR_BLOCK = 20_000_000
 
 
 def punctuation_votes(im: np.ndarray, side: int = DIRECTION_SIDE) -> dict[str, int]:
@@ -151,13 +152,24 @@ def punctuation_votes(im: np.ndarray, side: int = DIRECTION_SIDE) -> dict[str, i
         (h >= 0.12 * unit) & (h < 0.5 * unit) & (w < 0.7 * unit)
         & (w <= 2.0 * h) & (h <= 2.5 * w) & (area >= 3)
     )
-    gi, mi = np.flatnonzero(glyph), np.flatnonzero(mark)
-    if len(mi) == 0 or len(gi) < 2:
+    all_marks, gi = np.flatnonzero(mark), np.flatnonzero(glyph)
+    if len(all_marks) == 0 or len(gi) < 2:
         return out
     gx0, gx1, gy0, gy1, gh = x0[gi], x1[gi], y0[gi], y1[gi], h[gi]
+    partner = (glyph | mark) & (w < 1.5 * unit)
+    # marks are scored in blocks so a noisy photo with many components cannot exhaust memory
+    step = max(1, PAIR_BLOCK // len(x0))
+    for start in range(0, len(all_marks), step):
+        mi = all_marks[start:start + step]
+        votes = mark_votes(mi, x0, x1, y0, y1, partner, gx0, gx1, gy0, gy1, gh, unit)
+        out["up"] += votes[0]
+        out["down"] += votes[1]
+    return out
+
+
+def mark_votes(mi, x0, x1, y0, y1, partner, gx0, gx1, gy0, gy1, gh, unit) -> tuple[int, int]:
     mx0, mx1, my0, my1 = x0[mi], x1[mi], y0[mi], y1[mi]
     mcy = (my0 + my1) / 2
-    partner = (glyph | mark) & (w < 1.5 * unit)
     x_overlap = (x0[None, :] < mx1[:, None]) & (x1[None, :] > mx0[:, None])
     gap = np.maximum(y0[None, :] - my1[:, None], my0[:, None] - y1[None, :])
     stacked = x_overlap & partner[None, :] & (gap < 0.8 * unit)
@@ -176,9 +188,7 @@ def punctuation_votes(im: np.ndarray, side: int = DIRECTION_SIDE) -> dict[str, i
     valid &= np.minimum(lb, rb) - np.maximum(lt, rt) > 0.5 * np.minimum(lb - lt, rb - rt)
     top, bottom = (lt + rt) / 2, (lb + rb) / 2
     position = (mcy - top) / np.maximum(bottom - top, 1)
-    out["up"] = int((valid & (position > 0.65)).sum())
-    out["down"] = int((valid & (position < 0.35)).sum())
-    return out
+    return int((valid & (position > 0.65)).sum()), int((valid & (position < 0.35)).sum())
 
 
 def punctuation_decides(votes: dict[str, int]) -> bool:
