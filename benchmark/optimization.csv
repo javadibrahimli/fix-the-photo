@@ -1,0 +1,4 @@
+method,count,identical,decisions,old_ms,new_ms,old_p95,new_p95,speedup
+rectify,100,100,100,102.614,24.174,170.456,47.132,4.245
+rectify+orient,100,100,100,199.806,94.309,373.228,261.785,2.119
+scan,100,100,100,375.714,177.810,768.532,419.057,2.113

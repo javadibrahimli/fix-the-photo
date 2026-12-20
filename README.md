@@ -22,6 +22,7 @@
 <br>
 
 [![Proposal](https://img.shields.io/badge/Proposal-PDF-555555?style=for-the-badge)](docs/PROPOSAL.pdf)
+[![Scan latency](https://img.shields.io/badge/Scan_latency-4.24x-087E78?style=for-the-badge)](#scan-latency-and-output-quality)
 [![Progress](https://img.shields.io/badge/Progress-38%25-2457a6?style=for-the-badge)](#overall-progress)
 [![Goals](https://img.shields.io/badge/Goals-2ea44f?style=for-the-badge)](#project-goals)
 [![Approach](https://img.shields.io/badge/Approach-2ea44f?style=for-the-badge)](#approach)
@@ -31,6 +32,72 @@
 [![Contributing](https://img.shields.io/badge/Contributing-555555?style=for-the-badge)](CONTRIBUTING.md)
 
 </div>
+
+---
+
+## Scan latency and output quality
+
+**Perspective correction ran 4.24× faster and full scanning ran 2.11× faster.**
+Across 100 WildDoc photographs and three pipelines, **all 300 outputs matched** the
+[original implementation](https://github.com/javadibrahimli/fix-the-photo/tree/1d03d75)
+in shape, pixel bytes and recorded processing decisions.
+
+### Before and after
+
+Lower latency is better. P95 describes the slow end of the distribution across photos.
+Speedup divides the original median by the optimized median.
+
+| Pipeline | Before median | After median | Speedup | Before P95 | After P95 | Identical outputs |
+|:--|--:|--:|--:|--:|--:|--:|
+| Perspective · `rectify` | 102.61 ms | **24.17 ms** | **4.24×** | 170.46 ms | **47.13 ms** | 100/100 |
+| Perspective + orientation · `rectify+orient` | 199.81 ms | **94.31 ms** | **2.12×** | 373.23 ms | **261.79 ms** | 100/100 |
+| Full scan · `scan` | 375.71 ms | **177.81 ms** | **2.11×** | 768.53 ms | **419.06 ms** | 100/100 |
+
+| Processing step | Before | After |
+|:--|:--|:--|
+| Perspective correction | GrabCut refined a mask that the warp never used | The warp uses the same four corners and skips mask refinement |
+| Page and orientation detection | Independent filters and orientation checks ran sequentially | Workers process independent inputs while preserving candidate order |
+| Full scan | Mask refinement preceded orientation and deskew | GrabCut runs alongside geometry. The mask is ready before background removal |
+| Color output | Diagnostics, overlays and binary images were always computed | The compact path skips unused outputs. Full reporting retains them |
+
+The test used **50 ChartQA and 50 TableVQA** photos on an Apple M2 running macOS 26.6.2,
+with OpenCV 5.0.0 configured for two threads. Each pipeline had one warm-up and one timed
+call per photo per revision. Timing starts with a decoded RGB image and ends when the
+pipeline returns. Disk I/O, hashing and model inference are excluded. Runs partially
+overlapped with other tests, so the timing ratios are estimates. Pixel parity applies to
+this sample. We did not rerun VQA or measure energy consumption.
+
+[Raw before](benchmark/before.csv) · [Raw after](benchmark/after.csv) ·
+[Paired results](benchmark/optimization.csv) · [Reproduction instructions](benchmark/README.md)
+
+### Apple Vision comparison on macOS
+
+This separate experiment compares page detection and perspective correction only.
+Each method processed the same 100 photos three times after warm-up. We took the median
+for each photo before calculating the overall median and P95. This explains the small
+difference from the single-run perspective result above.
+
+| Method | Median ↓ | P95 ↓ | Candidate returned | Content retained ↑ | Content IoU ↑ |
+|:--|--:|--:|--:|--:|--:|
+| Apple Vision · document segmentation | **9.20 ms** | 20.82 ms | **100/100** | 95.51% | **83.45%** |
+| Apple Vision · rectangle detection | 10.61 ms | **18.02 ms** | 63/100 | 90.17% | 69.17% |
+| Fix the Photo · optimized perspective | 24.44 ms | 53.40 ms | 76/100 | **97.32%** | 76.11% |
+
+**Apple Vision was faster.** Document segmentation also matched the reference area
+more closely on average. Fix the Photo retained the largest share of reference content.
+When detection failed, the analysis used the full frame. This can increase retention
+while lowering IoU because the extra background counts against the crop. A returned
+candidate alone does not establish a correct detection.
+
+The last two columns use the **73 photos** with automatically registered digital content.
+Retention measures intersection divided by reference area. IoU divides intersection by
+union. The reference describes printed content, not manually labeled page edges.
+Both revisions returned the same recorded corners. The Apple tests used Vision and
+Core Image on Mac in a separate session. These measurements do not establish iPhone,
+Android, OCR or question-answering performance.
+
+[Apple timings](benchmark/vision.csv) · [Optimized timings](benchmark/rectify.csv) ·
+[Per-photo geometry](benchmark/geometry.csv) · [Verification script](benchmark/platforms.py)
 
 ---
 
