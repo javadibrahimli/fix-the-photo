@@ -431,3 +431,33 @@ def test_corrections_chain_in_order(photo):
     assert info["rectify"]["page"]["found"]
     assert info["orient"]["orientation"]["clockwise"] == 270
     assert out.shape[0] > out.shape[1]  # portrait page upright again
+
+
+def test_corner_only_skips_mask_without_changing_warp(photo, monkeypatch):
+    image, _ = photo
+    page, _ = scan.detect_page(image)
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    expected, _ = scan.perspective(rgb, page["corners"], max(rgb.shape[:2]))
+
+    def unused(*args, **kwargs):
+        pytest.fail("Corner-only processing must not run GrabCut")
+
+    monkeypatch.setattr(cv2, "grabCut", unused)
+    info = {}
+    assert np.array_equal(scan.rectify_rgb(rgb, info), expected)
+    assert info["page"] == scan.page_summary(page)
+
+
+@pytest.mark.parametrize("blank", [False, True])
+def test_compact_scan_matches_full_report(photo, blank):
+    image, _ = photo
+    rgb = np.full_like(image, 200) if blank else cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    original = rgb.copy()
+    full, compact = {}, {}
+    expected = scan.preprocess_rgb(rgb, full, full_report=True, orientation="geometry")
+    actual = scan.preprocess_rgb(rgb, compact, orientation="geometry")
+    assert np.array_equal(actual, expected)
+    assert np.array_equal(original, rgb)
+    assert "output_metrics" in full
+    for key, value in scan._compact_scan_report(full).items():
+        assert compact[key] == value

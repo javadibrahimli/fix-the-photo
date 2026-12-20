@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import tempfile
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -67,7 +68,47 @@ PAGE_AMBIGUITY_MARGIN = 0.075
 CANDIDATE_LOG: list | None = None  # set to [] to record every candidate (tuning only)
 
 
-def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
+def _recover_silhouette(work: np.ndarray, outline: list) -> np.ndarray | None:
+    h, w = work.shape[:2]
+    # Small color graph-cut recovers shadowed paper excluded by a brightness
+    # threshold. The silhouette seeds the cut; no dataset-specific points.
+    gc_image = small(work, 500)
+    gh, gw = gc_image.shape[:2]
+    scale_xy = np.array([gw / w, gh / h])
+    seed = np.zeros((gh, gw), np.uint8)
+    cv2.fillPoly(seed, [np.int32(np.array(outline) * scale_xy)], 255)
+    hull = np.zeros_like(seed)
+    cv2.fillConvexPoly(
+        hull, cv2.convexHull(np.int32(np.array(outline) * scale_xy)), 255
+    )
+    labels = np.full(seed.shape, cv2.GC_BGD, np.uint8)
+    labels[cv2.dilate(hull, np.ones((15, 15), np.uint8)) > 0] = cv2.GC_PR_BGD
+    labels[hull > 0] = cv2.GC_PR_FGD
+    labels[cv2.erode(seed, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_FGD
+    if np.any(labels == cv2.GC_BGD) and np.any(labels == cv2.GC_FGD):
+        cv2.setRNGSeed(0)  # Reproducible GMM initialization in CLI and RGB adapter.
+        cv2.grabCut(
+            gc_image,
+            labels,
+            None,
+            np.zeros((1, 65)),
+            np.zeros((1, 65)),
+            3,
+            cv2.GC_INIT_WITH_MASK,
+        )
+        recovered = np.isin(labels, [cv2.GC_FGD, cv2.GC_PR_FGD]).astype(np.uint8)
+        contours, _ = cv2.findContours(recovered, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        if contours:
+            c = max(contours, key=cv2.contourArea)
+            area_ratio = cv2.contourArea(c) / max(float(np.count_nonzero(seed)), 1)
+            if 0.85 < area_ratio < 1.18:
+                return c.reshape(-1, 2)[:: max(1, len(c) // 800)] / scale_xy
+    return None
+
+
+def detect_page(
+    im: np.ndarray, *, refine_silhouette: bool = True, defer_mask: Callable | None = None
+) -> tuple[dict[str, Any], np.ndarray]:
     """Multi-Canny + brightness/saturation contours. Scores are NOT probabilities.
 
     Four supported edges, inside/outside contrast and geometric validity are
@@ -78,30 +119,50 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
     d = min(h, w)
     gray = cv2.cvtColor(work, cv2.COLOR_BGR2GRAY)
     blur = cv2.GaussianBlur(gray, (5, 5), 1)
-    edges = np.zeros_like(gray)
-    sources = []
-    kernel = np.ones((5, 5), np.uint8)
-    for low, high in [(25, 75), (50, 150), (90, 220)]:
+
+    def contours(binary):
+        return cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]
+
+    def canny_source(pair):
+        low, high = pair
         e = cv2.Canny(blur, low, high)
-        edges |= e
-        sources.append((cv2.morphologyEx(e, cv2.MORPH_CLOSE, kernel), f"canny_{low}_{high}"))
-    hsv = cv2.cvtColor(work, cv2.COLOR_BGR2HSV)
-    otsu, _ = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    for threshold in [max(65.0, otsu * f) for f in (0.70, 0.80, 0.90, 1.0, 1.1)]:
-        paper = ((gray > threshold) & (hsv[..., 1] < 65)).astype(np.uint8) * 255
-        paper = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-        sources.append((paper, f"paper_{threshold:.1f}"))
+        closed = cv2.morphologyEx(e, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        return e, contours(closed), f"canny_{low}_{high}"
+
+    # Preserve source order: the first accepted candidate wins a duplicate key.
+    sources = []
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        canny = pool.map(canny_source, [(25, 75), (50, 150), (90, 220)])
+        saturation = cv2.extractChannel(cv2.cvtColor(work, cv2.COLOR_BGR2HSV), 1)
+        neutral = cv2.compare(saturation, 65, cv2.CMP_LT)
+        otsu, _ = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        thresholds = [max(65.0, otsu * f) for f in (0.70, 0.80, 0.90, 1.0, 1.1)]
+
+        def paper_source(threshold):
+            bright = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY)[1]
+            paper = cv2.bitwise_and(bright, neutral)
+            closed = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+            return contours(closed), f"paper_{threshold:.1f}"
+
+        papers = pool.map(paper_source, thresholds)
+        edges = np.zeros_like(gray)
+        for e, outlines, name in canny:
+            edges |= e
+            sources.append((outlines, name))
+        sources.extend(papers)
     distance = cv2.distanceTransform((edges == 0).astype(np.uint8), cv2.DIST_L2, 3)
     # Paper-like pixels (bright, unsaturated) for the inner-band check of each side.
-    paper_like = (gray > max(65.0, otsu * 0.9)) & (hsv[..., 1] < 65)
+    paper_like = (gray > max(65.0, otsu * 0.9)) & (neutral != 0)
     candidates = []
     seen = set()
-    for binary, method in sources:
-        contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-        for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:25]:
+    samples = np.linspace(0.05, 0.95, 100)[:, None]
+    for outlines, method in sources:
+        for contour in sorted(outlines, key=cv2.contourArea, reverse=True)[:25]:
             if cv2.contourArea(contour) < h * w * 0.15:
                 continue
-            for curve in [contour, cv2.convexHull(contour)]:
+            hull = cv2.convexHull(contour)
+            separation = None
+            for curve in [contour, hull]:
                 perimeter = cv2.arcLength(curve, True)
                 for eps in [0.008, 0.015, 0.025, 0.04]:
                     poly = cv2.approxPolyDP(curve, eps * perimeter, True)
@@ -117,7 +178,7 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                         continue
                     # Check the actual contour against four straight sides.
                     points = (
-                        (cv2.convexHull(contour) if method.startswith("paper_") else contour)
+                        (hull if method.startswith("paper_") else contour)
                         .reshape(-1, 2)
                         .astype(np.float32)
                     )
@@ -150,7 +211,7 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                     support, contrast, paper_band = [], [], []
                     center = q.mean(axis=0)
                     for a, b in zip(q, np.roll(q, -1, axis=0)):
-                        xy = a + (b - a) * np.linspace(0.05, 0.95, 100)[:, None]
+                        xy = a + (b - a) * samples
                         indices = np.rint(xy).astype(int)
                         indices[:, 0] = indices[:, 0].clip(0, w - 1)
                         indices[:, 1] = indices[:, 1].clip(0, h - 1)
@@ -167,6 +228,8 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                         band[:, 0] = band[:, 0].clip(0, w - 1)
                         band[:, 1] = band[:, 1].clip(0, h - 1)
                         paper_band.append(float(np.mean(paper_like[band[:, 1], band[:, 0]])))
+                        if method.startswith("paper_"):
+                            continue  # Contrast comes from the silhouette rings.
                         inner = np.rint(xy + normal * max(4, 0.015 * d)).astype(int)
                         outer = np.rint(xy - normal * max(4, 0.015 * d)).astype(int)
                         valid = (
@@ -189,17 +252,19 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
                     if method.startswith("paper_"):
                         # A folded sheet has curved sides: validate its actual silhouette,
                         # rather than demanding that the corner chords coincide with edges.
-                        silhouette = np.zeros_like(gray)
-                        cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED)
-                        inside = cv2.erode(silhouette, np.ones((11, 11), np.uint8))
-                        outside = cv2.dilate(silhouette, np.ones((11, 11), np.uint8))
-                        inner_ring = (silhouette > 0) & (inside == 0)
-                        outer_ring = (outside > 0) & (silhouette == 0)
-                        if inner_ring.sum() < 50 or outer_ring.sum() < 50:
-                            continue
-                        separation = float(np.median(gray[inner_ring])) - float(
-                            np.median(gray[outer_ring])
-                        )
+                        # Multiple polygon tolerances can share one contour.
+                        if separation is None:
+                            silhouette = np.zeros_like(gray)
+                            cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED)
+                            inside = cv2.erode(silhouette, np.ones((11, 11), np.uint8))
+                            outside = cv2.dilate(silhouette, np.ones((11, 11), np.uint8))
+                            inner_ring = (silhouette > 0) & (inside == 0)
+                            outer_ring = (outside > 0) & (silhouette == 0)
+                            if np.count_nonzero(inner_ring) < 50 or np.count_nonzero(outer_ring) < 50:
+                                continue
+                            separation = float(np.median(gray[inner_ring])) - float(
+                                np.median(gray[outer_ring])
+                            )
                         fill_ratio = cv2.contourArea(contour) / max(cv2.contourArea(q), 1)
                         if separation < 12 or not 0.80 < fill_ratio < 1.18:
                             continue
@@ -262,43 +327,14 @@ def detect_page(im: np.ndarray) -> tuple[dict[str, Any], np.ndarray]:
         else:
             q, refinement = refine_boundary(q, edges)
         best["corners"] = q.tolist()
-    if found:
-        # Small color graph-cut recovers shadowed paper excluded by a brightness
-        # threshold. The silhouette seeds the cut; no dataset-specific points.
-        gc_image = small(work, 500)
-        gh, gw = gc_image.shape[:2]
-        scale_xy = np.array([gw / w, gh / h])
-        seed = np.zeros((gh, gw), np.uint8)
-        cv2.fillPoly(seed, [np.int32(np.array(best["silhouette"]) * scale_xy)], 255)
-        hull = np.zeros_like(seed)
-        cv2.fillConvexPoly(
-            hull, cv2.convexHull(np.int32(np.array(best["silhouette"]) * scale_xy)), 255
-        )
-        labels = np.full(seed.shape, cv2.GC_BGD, np.uint8)
-        labels[cv2.dilate(hull, np.ones((15, 15), np.uint8)) > 0] = cv2.GC_PR_BGD
-        labels[hull > 0] = cv2.GC_PR_FGD
-        labels[cv2.erode(seed, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_FGD
-        if np.any(labels == cv2.GC_BGD) and np.any(labels == cv2.GC_FGD):
-            cv2.setRNGSeed(0)  # Reproducible GMM initialization in CLI and RGB adapter.
-            cv2.grabCut(
-                gc_image,
-                labels,
-                None,
-                np.zeros((1, 65)),
-                np.zeros((1, 65)),
-                3,
-                cv2.GC_INIT_WITH_MASK,
-            )
-            recovered = np.isin(labels, [cv2.GC_FGD, cv2.GC_PR_FGD]).astype(np.uint8)
-            contours, _ = cv2.findContours(recovered, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-            if contours:
-                c = max(contours, key=cv2.contourArea)
-                area_ratio = cv2.contourArea(c) / max(float(np.count_nonzero(seed)), 1)
-                if 0.85 < area_ratio < 1.18:
-                    best["silhouette"] = (
-                        c.reshape(-1, 2)[:: max(1, len(c) // 800)] / scale_xy
-                    ).tolist()
-                    refinement["silhouette"] = "bounded_color_graph_cut_500px_3_iterations"
+    if found and refine_silhouette:
+        if defer_mask is not None:
+            defer_mask(work, best["silhouette"])
+        else:
+            recovered = _recover_silhouette(work, best["silhouette"])
+            if recovered is not None:
+                best["silhouette"] = recovered.tolist()
+                refinement["silhouette"] = "bounded_color_graph_cut_500px_3_iterations"
     factor = np.array([im.shape[1] / w, im.shape[0] / h])
     for c in distinct:
         # OpenCV resize uses pixel-center mapping, rather than a bare scale.
@@ -767,9 +803,14 @@ def classical_orientation(
     im: np.ndarray, *, axis_hint: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     turned_im = quarter_turn(im, 90)[0]
-    as_is, turned = text_direction(im), text_direction(turned_im)
-    p_as_is, p_turned = punctuation_votes(im), punctuation_votes(turned_im)
-    axis_info = axis_orientation(im) if axis_hint is None else axis_hint
+    # The four views are read-only and use independent OpenCV buffers.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        other = pool.submit(text_direction, turned_im)
+        dots = pool.submit(punctuation_votes, im)
+        other_dots = pool.submit(punctuation_votes, turned_im)
+        as_is = text_direction(im)
+        axis_info = axis_orientation(im) if axis_hint is None else axis_hint
+        turned, p_as_is, p_turned = other.result(), dots.result(), other_dots.result()
     axis_hint_used = bool(axis_info["accepted"])
     evidence = [
         d["used"] * abs(d["score"]) + PUNCT_AXIS_WEIGHT * abs(p["up"] - p["down"])
@@ -1126,8 +1167,10 @@ def estimate_skew(gray: np.ndarray) -> tuple[float, dict[str, Any]]:
 
 
 def robust_skew(gray: np.ndarray) -> tuple[float, dict[str, Any]]:
-    projection_angle, projection = projection_skew(gray)
-    hough_angle, hough = estimate_skew(gray)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        lines = pool.submit(estimate_skew, gray)
+        projection_angle, projection = projection_skew(gray)
+        hough_angle, hough = lines.result()
     if projection_angle:
         if hough_angle and abs(projection_angle - hough_angle) > 1.0:
             return 0.0, dict(reason="projection_hough_disagree", projection=projection, hough=hough)
@@ -1209,7 +1252,7 @@ def normalize_illumination(image: np.ndarray, valid: np.ndarray, gamma: float) -
         return image.copy()
     lut = np.rint(255 * (np.arange(256, dtype=np.float64) / 255) ** gamma).astype(np.uint8)
     result = image.copy()
-    result[valid] = cv2.LUT(image, lut)[valid]
+    cv2.copyTo(cv2.LUT(image, lut), valid.astype(np.uint8), result)
     return result
 
 
@@ -1265,44 +1308,56 @@ def _pipeline_bgr(
     report: dict,
     stage: Callable,
     artifact: Callable,
-) -> tuple[np.ndarray, np.ndarray]:
+    *,
+    mask_pool: ThreadPoolExecutor | None = None,
+) -> tuple[np.ndarray, np.ndarray | None]:
     """One shared execution path for the file CLI and the RGB evaluation API."""
-    source_image = im.copy()
+    source_image = im  # perspective() creates a separate image before masking
     initial = report["input_metrics"]
-    page, edges = detect_page(im)
+    color_only = mask_pool is not None
+    pending_mask = None
+
+    def defer_mask(work, outline):
+        nonlocal pending_mask
+        # Keep the original detector coordinates until GrabCut has finished.
+        scale = np.array([im.shape[1] / work.shape[1], im.shape[0] / work.shape[0]])
+        pending_mask = mask_pool.submit(_recover_silhouette, work, outline), scale
+
+    page, edges = detect_page(im, defer_mask=defer_mask if color_only else None)
     report["page_detection"] = page
-    artifact("detection_edges.png", edges)
-    overlay = im.copy()
-    display = page["corners"] or (
-        page["top_candidates"][0]["corners"] if page["top_candidates"] else []
-    )
-    if display:
-        cv2.polylines(
-            overlay,
-            [np.rint(display).astype(np.int32)],
-            True,
-            (0, 190, 0) if page["found"] else (0, 130, 255),
-            max(2, max(im.shape[:2]) // 400),
+    if not color_only:
+        artifact("detection_edges.png", edges)
+        overlay = im.copy()
+        display = page["corners"] or (
+            page["top_candidates"][0]["corners"] if page["top_candidates"] else []
         )
-        for i, p in enumerate(display):
-            cv2.putText(
+        if display:
+            cv2.polylines(
                 overlay,
-                str(i),
-                tuple(np.rint(p).astype(int)),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                1.0,
-                (0, 0, 255),
-                2,
+                [np.rint(display).astype(np.int32)],
+                True,
+                (0, 190, 0) if page["found"] else (0, 130, 255),
+                max(2, max(im.shape[:2]) // 400),
             )
-    stage(
-        "corners",
-        overlay,
-        False,
-        page["reason"],
-        visualization=True,
-        accepted=page["found"],
-        description="Green: accepted corners. Orange: unverified proposal; no perspective warp. Annotations are never passed to the next operation.",
-    )
+            for i, p in enumerate(display):
+                cv2.putText(
+                    overlay,
+                    str(i),
+                    tuple(np.rint(p).astype(int)),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    1.0,
+                    (0, 0, 255),
+                    2,
+                )
+        stage(
+            "corners",
+            overlay,
+            False,
+            page["reason"],
+            visualization=True,
+            accepted=page["found"],
+            description="Green: accepted corners. Orange: unverified proposal; no perspective warp. Annotations are never passed to the next operation.",
+        )
     matrix = np.eye(3)
     if page["found"]:
         im, matrix = perspective(im, page["corners"], args.max_side or max(im.shape[:2]))
@@ -1361,6 +1416,9 @@ def _pipeline_bgr(
             else "The 180-degree ambiguity remains unresolved; visual review is required."
         ),
     )
+    if color_only and not page["found"]:
+        # No downstream correction is allowed without a page. Keep max_side/rotation.
+        return im, None
     angle, skew = robust_skew(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY))
     if angle and page["found"]:
         im, rotation = rotate_expand(im, angle)
@@ -1380,6 +1438,11 @@ def _pipeline_bgr(
             "Semantic reading direction unresolved; review required or supply --rotate."
         )
     # Geometry is complete. Keep a page-support mask for photometry after rotation.
+    if pending_mask is not None:
+        future, scale = pending_mask
+        recovered = future.result()
+        if recovered is not None:
+            page["silhouette"] = ((recovered + 0.5) * scale - 0.5).tolist()
     source_mask = np.zeros((initial["size_wh"][1], initial["size_wh"][0]), np.uint8)
     if page["found"]:
         cv2.fillPoly(source_mask, [np.rint(page["silhouette"]).astype(np.int32)], 255)
@@ -1469,6 +1532,8 @@ def _pipeline_bgr(
         laplacian_variance=blur_metric,
         description=f"Laplacian variance={blur_metric:.1f}. Thresholded unsharp is used only for moderate blur and low noise.",
     )
+    if color_only:
+        return im, None
     artifact("final_color.png", im)
     gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
     stage(
@@ -1533,7 +1598,8 @@ def page_summary(page: dict[str, Any]) -> dict[str, Any]:
 
 
 def _detect_rgb(image: np.ndarray, info: dict | None) -> dict[str, Any]:
-    page, _ = detect_page(cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+    # Crop and homography consume corners only. GrabCut only updates the mask.
+    page, _ = detect_page(cv2.cvtColor(image, cv2.COLOR_RGB2BGR), refine_silhouette=False)
     if info is not None:
         info["page"] = page_summary(page)
         if not page["found"]:
@@ -1676,7 +1742,8 @@ def preprocess_rgb(
     if rotate not in (None, 0, 90, 180, 270) or max_side < 0:
         raise ValueError("Invalid rotation or maximum side")
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-    report = dict(input_metrics=diagnostics(bgr), stages=[], warnings=[])
+    metrics = diagnostics(bgr) if full_report else dict(size_wh=[bgr.shape[1], bgr.shape[0]])
+    report = dict(input_metrics=metrics, stages=[], warnings=[])
 
     def record(
         name, output, applied=True, reason="", visualization=False, description="", **parameters
@@ -1699,7 +1766,11 @@ def preprocess_rgb(
         rotate=rotate,
         osd_min_confidence=osd_min_confidence,
     )
-    corrected, _ = _pipeline_bgr(bgr, args, report, record, lambda *unused: None)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        corrected, _ = _pipeline_bgr(
+            bgr, args, report, record, lambda *unused: None,
+            mask_pool=None if full_report else pool,
+        )
     if info is not None:
         info.update(report if full_report else _compact_scan_report(report))
         if not any(
