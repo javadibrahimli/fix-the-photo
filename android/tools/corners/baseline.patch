@@ -1,0 +1,22 @@
+--- PageDetector.kt
++++ PageDetector.kt
+@@ -183,18 +183,7 @@
+             val baseline = candidate
+             var page = stage(Stage.BoundaryValidation) {
+                 val possible = initial.page
+-                if (!possible.verified || baseline == null) {
+-                    if (possible.ambiguous) PageStep(possible, Decision.Skipped)
+-                    else {
+-                        val lines = paperLines(gray, context)
+-                        if (lines.isEmpty() || !validGeometry(lines, gray.sizeShort()))
+-                            PageStep(possible, Decision.NoEvidence)
+-                        else {
+-                            val q = original(lines)
+-                            PageStep(Page(q, q, recovered = true), Decision.Applied)
+-                        }
+-                    }
+-                }
++                if (!possible.verified || baseline == null) PageStep(possible, Decision.Skipped)
+                 else {
+                     val q = baseline.quad
+                     val touchesFrame = q.any { it.x < 3 || it.y < 3 || it.x > gray.cols() - 4 || it.y > gray.rows() - 4 }

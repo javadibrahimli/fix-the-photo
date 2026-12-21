@@ -23,8 +23,8 @@ android {
         if (providers.gradleProperty("standaloneLab").isPresent) applicationIdSuffix = ".lab"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "3.3.0"
+        versionCode = 10
+        versionName = "3.4.0"
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

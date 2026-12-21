@@ -224,7 +224,7 @@
     <string name="stage_prepare">Image preparation</string>
     <string name="stage_prepare_desc" formatted="false">Reads camera orientation and sizes the photo for processing.</string>
     <string name="stage_boundary_validation">Boundary validation</string>
-    <string name="stage_boundary_validation_desc" formatted="false">Tests frame-touching corners for cut-off text and weak surface support.</string>
+    <string name="stage_boundary_validation_desc" formatted="false">Checks for cropped text and surface support. If the contour is missing, intersects four locally contrasted edges and verifies each side.</string>
     <string name="stage_screen_recovery">Screen detection</string>
     <string name="stage_screen_recovery_desc" formatted="false">Looks for dark margins and frame contacts around a bright screen.</string>
     <string name="stage_texture_recovery">Surface texture</string>

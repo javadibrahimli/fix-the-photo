@@ -224,7 +224,7 @@
     <string name="stage_prepare">Görseli hazırlama</string>
     <string name="stage_prepare_desc" formatted="false">Kamera yönü okunur ve fotoğraf işleme boyutuna getirilir.</string>
     <string name="stage_boundary_validation">Kenar doğrulama</string>
-    <string name="stage_boundary_validation_desc" formatted="false">Kadraj sınırına değen köşelerde kesilen metin ve zayıf yüzey desteği aranır.</string>
+    <string name="stage_boundary_validation_desc" formatted="false">Metin kesilmesi ve yüzey uyumu denetlenir. Kapalı sınır bulunamazsa yerel kontrastla seçilen dört kenar kesiştirilir ve her kenar doğrulanır.</string>
     <string name="stage_screen_recovery">Ekran tespiti</string>
     <string name="stage_screen_recovery_desc" formatted="false">Aydınlık ekranın koyu kenarlarını ve kadraja ulaşan sınırlarını arar.</string>
     <string name="stage_texture_recovery">Yüzey dokusu</string>

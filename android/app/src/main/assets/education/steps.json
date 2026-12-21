@@ -30,11 +30,11 @@
     "diagram": "support",
     "tr": [
       "N örnek sayısı, d en yakın kenara uzaklık, τ tolerans. Köşeli parantez doğruysa 1 verir.",
-      "Destek kenar boyunca dağılmalı. Kadrajda kesilen yazı ve zayıf iç yüzey, yanlış kırpmayı durdurabilir."
+      "Kapalı kontur yoksa her kenarda 32 noktada, 3, 7 ve 13 piksel uzaklıklardaki parlaklık farkı ölçülür. Dört doğru kesiştirilerek köşeler hesaplanır. Kadrajda kesilen yazı ve zayıf iç yüzey, yanlış kırpmayı durdurabilir."
     ],
     "en": [
       "N samples, d distance to nearest edge, τ tolerance. Brackets yield 1 when true.",
-      "Support should span the edge. Clipped text and a weak paper interior can veto a false crop."
+      "For open contours, intersect four lines and check intensity differences at offsets of 3, 7 and 13 pixels at 32 points per side. Clipped text and a weak paper interior can veto a false crop."
     ],
     "metric": "area"
   },

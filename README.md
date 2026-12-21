@@ -22,6 +22,7 @@
 <br>
 
 [![Proposal](https://img.shields.io/badge/Proposal-PDF-555555?style=for-the-badge)](docs/PROPOSAL.pdf)
+[![Paper corners](https://img.shields.io/badge/Paper_corners-Android_3.4.0-146C67?style=for-the-badge)](#paper-corner-detection)
 [![Handwriting rotation](https://img.shields.io/badge/Handwriting_rotation-97.68%25-146C67?style=for-the-badge)](#handwriting-rotation)
 [![Scan latency](https://img.shields.io/badge/Scan_latency-4.24x-087E78?style=for-the-badge)](#scan-latency-and-output-quality)
 [![Progress](https://img.shields.io/badge/Progress-38%25-2457a6?style=for-the-badge)](#overall-progress)
@@ -35,6 +36,46 @@
 </div>
 
 ---
+
+## Paper corner detection
+
+**Android Lab 3.4.0** · [Android project](android/README.md) · [Benchmark and reproduction](android/tools/corners/README.md)
+
+On 192 synthetic pages designed to stress weak boundaries, the detector found **176 pages at IoU ≥ 0.90**, up from 36. The biggest remaining challenge was the combination of low light, creases, folding and partial occlusion. The new detector recovered 15 of those 24 pages.
+
+### Before and after on difficult pages
+
+Each pair shows the same synthetic input. The teal outline connects the four corners returned by the Kotlin detector. An unmarked image means the detector returned no page. For folded corners, the target is the projected outline of the unfolded sheet.
+
+| Before · 3.3.0 | After · 3.4.0 |
+|:---:|:---:|
+| ![White paper on a white desk without a detected page](docs/assets/corners/white_01-before.png) | ![White paper on a white desk with detected corners](docs/assets/corners/white_01-after.png) |
+| **White paper on a white desk** · No page | **IoU 0.998** · Faint edges under uneven light |
+| ![Folded corner without a detected page](docs/assets/corners/folded_03-before.png) | ![Folded corner with detected corners](docs/assets/corners/folded_03-after.png) |
+| **Folded corner** · No page | **IoU 0.997** · Intersecting visible edges recovers the missing corner |
+| ![Creased paper without a detected page](docs/assets/corners/creased_07-before.png) | ![Creased paper with detected corners](docs/assets/corners/creased_07-after.png) |
+| **Creased paper** · No page | **IoU 0.997** · Interior ridges compete with the outer edges |
+| ![Low light and clutter without a detected page](docs/assets/corners/combined_01-before.png) | ![Low light and clutter with detected corners](docs/assets/corners/combined_01-after.png) |
+| **Low light and clutter** · No page | **IoU 0.996** · A dark object covers the left edge above a folded corner |
+
+### How the detector recovers a boundary
+
+When the initial contour search finds no page and reports no ambiguity, [PaperLines](android/app/src/main/java/com/fixthephoto/mobile/data/scan/PaperLines.kt) subtracts a local brightness average and joins aligned segments across gaps. It tests up to 20 candidate lines at a maximum long side of 560 pixels. At 32 positions per edge it compares brightness on opposite sides at offsets of 3, 7 and 13 pixels. Consistent changes across all four sides support a crop. Competing outlines with similar scores cause this step to abstain. No new model is required.
+
+### Accuracy and timing
+
+| Metric | 3.3.0 | 3.4.0 |
+|---|---:|---:|
+| Synthetic pages meeting the IoU threshold | 36/192 | **176/192** |
+| Mean IoU, misses scored as zero | 0.187 | **0.912** |
+| False detections on empty scenes | 0/24 | 0/24 |
+| Synthetic median / P95, including empty scenes | 70.61 / 103.78 ms | **19.16 / 91.63 ms** |
+| WildDoc photos returning a boundary | 97/100 | 97/100 |
+| WildDoc median / P95 | 48.88 / 234.67 ms | 46.97 / 262.73 ms |
+
+These are single-pass desktop JVM measurements of corner detection with previews and neural backup disabled. Successful line recovery skips later stages. When evidence is weak, the extra search can increase latency. WildDoc P95 rose by 28.06 ms. The real photos lack verified corner labels, so their detection count measures output availability only.
+
+[Per-image scores](android/tools/corners/results.csv) · [Raw timings](android/tools/corners/timings.csv) · [Test generator](android/tools/corners/cases.py)
 
 ## Handwriting rotation
 

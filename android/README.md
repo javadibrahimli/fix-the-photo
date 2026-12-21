@@ -1,8 +1,16 @@
-# Fix the Photo Lab 3.3.0 · Android
+# Fix the Photo Lab 3.4.0 · Android
 
 Belgeyi kameradan çekin veya galeriden seçin. İşlem sırasında aşamaları izleyin. Sonuçta giriş ve işlenmiş fotoğrafı karşılaştırın. Aynı soruyu iki görüntü için gönderdiğinizde yanıtlar ayrı ayrı akarak yerel geçmişe kaydedilir.
 
 Yeni kurulum İngilizce açılır. Türkçe için **Settings → Appearance and language → Türkçe** yolunu izleyin. Ana ekrandaki etkin mod kartı ayarları açar.
+
+## 3.4.0 · Düşük kontrastlı kâğıt kenarları
+
+İlk tarama sayfa bulamazsa **Kenar doğrulama** aşaması yerel parlaklık ortalamasını çıkarır. Kopuk çizgileri birleştirir ve karşılıklı kenar çiftlerinden dört köşe hesaplar. Kat izlerini elemek için her kenar boyunca 32 noktada, iki yönde 3, 7 ve 13 piksel uzaklıktaki parlaklık farklarını denetler. Kadraj dışına taşan ölçümler destek sayılmaz. Birbirine yakın puan alan farklı dörtgenler varsa bu adım karar vermez.
+
+İşlem en fazla 560 piksel uzun kenar ve 20 aday çizgiyle sınırlıdır. Hızlı, Ders ve Temel matematik modlarında çalışır. Ek model veya ağ bağlantısı gerektirmez. Kâğıt ile yüzeyin ayırt edilemediği durumlarda sonuç ekranından köşeleri elle ayarlayın.
+
+[Önce ve sonra karşılaştırması, örnekler ve ölçüm yöntemi](tools/corners/README.md)
 
 ## Build from this branch
 
@@ -55,7 +63,7 @@ Release signing keys, private settings, build directories and APKs remain outsid
 **Ayarlar → İşlem modu** seçimi saklanır. Varsayılan Ders modu aşama anlatımını korur.
 
 - **Hızlı** seçili sayfa, geometri, yön ve yerel yedek ayarlarını kullanır.
-- **Temel matematik** klasik kontur ve sınır kontrolü, köşe iyileştirme, seçili geometrik düzeltme ve kural tabanlı yön hesabını kullanır. Ekran, doku, kesik sayfa kurtarma, öğrenilmiş sınıflandırıcılar, ONNX ve OCR devre dışıdır.
+- **Temel matematik** klasik kontur, doğru kesişimi ve sınır kontrolü, köşe iyileştirme, seçili geometrik düzeltme ve kural tabanlı yön hesabını kullanır. Ekran, doku, kesik sayfa kurtarma, öğrenilmiş sınıflandırıcılar, ONNX ve OCR devre dışıdır.
 
 İki ölçüm modunda adım sunumu, beklemeler ve ara JPEG dosyaları atlanır. Monoton saat OpenCV hazırlığından hemen önce başlar ve sonuç JPEG’i yazıldığında durur. Girişin arşivlenmesi, veritabanı kaydı ve ekran çizimi hariçtir. Mod ve süre sonuçta ve geçmişte görünür. İlk çalıştırma kütüphane veya model yükleme maliyetini içerebilir. Karşılaştırma için aynı fotoğrafı aynı boyut, kalite ve geometri ayarlarıyla her modda bir kez ısıtıp ardından birkaç kez ölçün.
 
