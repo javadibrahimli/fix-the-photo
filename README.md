@@ -43,21 +43,6 @@
 
 On 192 synthetic pages designed to stress weak boundaries, the detector found **176 pages at IoU ≥ 0.90**, up from 36. The biggest remaining challenge was the combination of low light, creases, folding and partial occlusion. The new detector recovered 15 of those 24 pages.
 
-### Before and after on difficult pages
-
-Each pair shows the same synthetic input. The teal outline connects the four corners returned by the Kotlin detector. An unmarked image means the detector returned no page. For folded corners, the target is the projected outline of the unfolded sheet.
-
-| Before · 3.3.0 | After · 3.4.0 |
-|:---:|:---:|
-| ![White paper on a white desk without a detected page](docs/assets/corners/white_01-before.png) | ![White paper on a white desk with detected corners](docs/assets/corners/white_01-after.png) |
-| **White paper on a white desk** · No page | **IoU 0.998** · Faint edges under uneven light |
-| ![Folded corner without a detected page](docs/assets/corners/folded_03-before.png) | ![Folded corner with detected corners](docs/assets/corners/folded_03-after.png) |
-| **Folded corner** · No page | **IoU 0.997** · Intersecting visible edges recovers the missing corner |
-| ![Creased paper without a detected page](docs/assets/corners/creased_07-before.png) | ![Creased paper with detected corners](docs/assets/corners/creased_07-after.png) |
-| **Creased paper** · No page | **IoU 0.997** · Interior ridges compete with the outer edges |
-| ![Low light and clutter without a detected page](docs/assets/corners/combined_01-before.png) | ![Low light and clutter with detected corners](docs/assets/corners/combined_01-after.png) |
-| **Low light and clutter** · No page | **IoU 0.996** · A dark object covers the left edge above a folded corner |
-
 ### How the detector recovers a boundary
 
 When the initial contour search finds no page and reports no ambiguity, [PaperLines](android/app/src/main/java/com/fixthephoto/mobile/data/scan/PaperLines.kt) subtracts a local brightness average and joins aligned segments across gaps. It tests up to 20 candidate lines at a maximum long side of 560 pixels. At 32 positions per edge it compares brightness on opposite sides at offsets of 3, 7 and 13 pixels. Consistent changes across all four sides support a crop. Competing outlines with similar scores cause this step to abstain. No new model is required.
