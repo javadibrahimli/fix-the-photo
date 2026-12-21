@@ -1,0 +1,30 @@
+{
+  "gray": {
+    "tr": "R, G ve B renk kanalları tek parlaklık değerine indirgenir. Renkli fotoğraf korunur.",
+    "en": "R, G and B channels are combined into a single intensity. The colour image stays intact."
+  },
+  "blur": {
+    "tr": "Ağırlık merkezden uzaklaştıkça azalır. σ yayılımı belirler. Yüzeyin yüksekliği, komşu pikselin katkısıdır.",
+    "en": "Weight decreases away from the centre. σ sets the spread. Surface height represents each neighbour’s contribution."
+  },
+  "edges": {
+    "tr": "Gₓ ve Gᵧ iki eksendeki değişimlerdir. Canny güçlü kenarlara bağlı zayıf kenarları da izler. Üç eşik çiftinin sonuçları birleştirilir.",
+    "en": "Gₓ and Gᵧ measure change along two axes. Canny follows weak edges connected to strong ones. Three threshold pairs are combined."
+  },
+  "close": {
+    "tr": "İlk Canny haritası E, K çekirdeğiyle genişletilip aşındırılır. Küçük kopukluklar kapanır.",
+    "en": "The first edge map E is dilated and eroded with kernel K to bridge small gaps."
+  },
+  "distance": {
+    "tr": "Her p pikseli için en yakın q kenar noktasına uzaklık hesaplanır. Açık tonlar kenardan uzaktır.",
+    "en": "For each pixel p, find the distance to the nearest edge point q. Brighter pixels lie farther from edges."
+  },
+  "paper": {
+    "tr": "Otsu iki parlaklık sınıfının arasındaki varyansı en büyük yapar. Y parlaklığı ve S doygunluğu birlikte sınanır. Beş adaydan biri gösteriliyor.",
+    "en": "Otsu maximises between-class variance. Intensity Y and saturation S are checked together. One of five proposals is shown."
+  },
+  "laws": {
+    "tr": "Açık bölgelerde ince desenler daha güçlüdür. Otsu enerji düzeyini ikiye ayırır.",
+    "en": "Light regions show stronger fine patterns. Otsu separates the energy levels into two groups."
+  }
+}

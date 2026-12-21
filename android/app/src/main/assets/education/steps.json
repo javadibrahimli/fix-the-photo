@@ -1,0 +1,210 @@
+{
+  "Prepare": {
+    "formula": "s=\\min\\!\\left(1,\\frac{L}{\\max(w,h)}\\right)",
+    "diagram": "scale",
+    "tr": [
+      "w, h giriş boyutları, L uzun kenar sınırı.",
+      "Her iki ekseni s ile çarpmak en boy oranını korur. Küçük fotoğraf büyütülmez."
+    ],
+    "en": [
+      "w, h input dimensions, L long-side limit.",
+      "Scaling both axes by s preserves aspect ratio. Small inputs stay at native size."
+    ],
+    "metric": "dimensions"
+  },
+  "Corners": {
+    "formula": "S=0.48E+0.27C+0.25\\sqrt{A}-0.15B",
+    "diagram": "quad",
+    "tr": [
+      "E kenar desteği, C kontrast, A alan oranı, B kadraja değen köşe oranı.",
+      "En yüksek puan en az 0,64 olmalı. Ayrı bir aday 0,035’ten daha yakınsa seçim belirsiz kalır. Puan olasılık değildir."
+    ],
+    "en": [
+      "E edge support, C contrast, A area fraction, B fraction of corners at the frame.",
+      "A score of at least 0.64 is required. Another distinct candidate within 0.035 makes the result ambiguous. This score is not a probability."
+    ],
+    "metric": "score"
+  },
+  "BoundaryValidation": {
+    "formula": "r=\\frac{1}{N}\\sum_{i=1}^{N}\\mathbf{1}\\!\\left[d_i<\\tau\\right]",
+    "diagram": "support",
+    "tr": [
+      "N örnek sayısı, d en yakın kenara uzaklık, τ tolerans. Köşeli parantez doğruysa 1 verir.",
+      "Destek kenar boyunca dağılmalı. Kadrajda kesilen yazı ve zayıf iç yüzey, yanlış kırpmayı durdurabilir."
+    ],
+    "en": [
+      "N samples, d distance to nearest edge, τ tolerance. Brackets yield 1 when true.",
+      "Support should span the edge. Clipped text and a weak paper interior can veto a false crop."
+    ],
+    "metric": "area"
+  },
+  "ScreenRecovery": {
+    "formula": "I_o\\leq0.55I_i,\\quad I_i-I_o\\geq60",
+    "diagram": "screen",
+    "tr": [
+      "Iᵢ iç, Iₒ dış şeridin medyan parlaklığı.",
+      "Dışarıdaki kenar yoğunluğu en fazla %4 olmalı. Koyu çerçeve, aydınlık pencereyi çevresinden ayırır."
+    ],
+    "en": [
+      "Iᵢ and Iₒ are median intensities inside and outside.",
+      "Outer edge density must stay at or below 4%. The dark rim separates the bright window from its surroundings."
+    ],
+    "metric": "area"
+  },
+  "TextureRecovery": {
+    "formula": "E=\\log\\!\\left(1+B\\!\\left(\\frac{1}{5}\\sum_{k=1}^{5}|I*K_k|\\right)\\right)",
+    "diagram": "texture",
+    "tr": [
+      "I analiz görüntüsü, K beş Laws çekirdeği, B yerel ortalama, ∗ evrişim.",
+      "İnce desenler yüksek enerji üretir. Düşük enerjili aydınlık bölgeler ikinci bir sayfa araması için aday olur."
+    ],
+    "en": [
+      "I analysis image, K five Laws kernels, B local mean, ∗ convolution.",
+      "Fine patterns yield high energy. Smooth bright regions become candidates in a second page search."
+    ],
+    "metric": "area"
+  },
+  "ClippedRecovery": {
+    "formula": "\\rho=x\\cos\\theta+y\\sin\\theta",
+    "diagram": "hough",
+    "tr": [
+      "x, y kenar noktası, θ doğru normalinin açısı, ρ işaretli uzaklık.",
+      "Aynı doğru üzerindeki noktalar Hough uzayında kesişir. Kadraj sınırı eksik kenara dayanak olur. Dışarıdaki içerik geri getirilemez."
+    ],
+    "en": [
+      "x, y edge point, θ normal angle, ρ signed distance.",
+      "Collinear points vote for the same Hough peak. The frame can stand in for a missing edge. Lost content cannot be reconstructed."
+    ],
+    "metric": "area"
+  },
+  "NeuralCorners": {
+    "formula": "(x_k,y_k)=\\left(\\frac{m_{10}}{m_{00}},\\frac{m_{01}}{m_{00}}\\right)",
+    "diagram": "heat",
+    "tr": [
+      "m₀₀ alan, m₁₀ ve m₀₁ birinci dereceden momentler, k köşe numarası.",
+      "Her ısı haritası eşiklenir. En büyük bölgenin ağırlık merkezi köşeyi verir. Küçük veya dışbükey olmayan dörtgenler elenir."
+    ],
+    "en": [
+      "m₀₀ area, m₁₀ and m₀₁ first moments, k corner index.",
+      "After thresholding each heat map, the largest region supplies a centroid. Small and non-convex quadrilaterals are rejected."
+    ],
+    "metric": "area"
+  },
+  "CornerRefinement": {
+    "formula": "\\rho(r)=\\frac{c^2}{2}\\left[1-\\exp\\!\\left(-\\frac{r^2}{c^2}\\right)\\right]",
+    "diagram": "fit",
+    "tr": [
+      "r noktadan doğruya uzaklık, c Welsch ölçeği.",
+      "Welsch uzak noktaların etkisini sınırlar. Yeni kesişimler hizayı iyileştirmelidir. Lab renk uzaklığı ve yazı kontrolü masaya taşan sınırı denetler."
+    ],
+    "en": [
+      "r point-to-line distance, c Welsch scale.",
+      "Welsch limits outlier influence. New intersections must improve alignment. Lab colour distances and ink checks guard against desk spill."
+    ],
+    "metric": "shift"
+  },
+  "Perspective": {
+    "formula": "u=\\frac{h_{11}x+h_{12}y+h_{13}}{h_{31}x+h_{32}y+h_{33}},\\quad v=\\frac{h_{21}x+h_{22}y+h_{23}}{h_{31}x+h_{32}y+h_{33}}",
+    "diagram": "warp",
+    "tr": [
+      "H homografi, x ve y giriş, u çıkışın yatay koordinatı. Dikey koordinat için ikinci satır kullanılır.",
+      "Dört köşe dikdörtgene taşınır. Bikübik örnekleme ara renkleri hesaplar. Yalnız kırpma seçilirse dönüşüm uygulanmaz."
+    ],
+    "en": [
+      "H homography, x and y input, u output column. Row two gives the vertical coordinate.",
+      "The four corners map to a rectangle. Bicubic interpolation estimates colours between pixels. Crop mode bypasses the warp."
+    ],
+    "metric": "angles"
+  },
+  "AnalysisView": {
+    "formula": "N_v\\geq\\max\\!\\left(30,\\frac{N_0}{2}\\right)",
+    "diagram": "crop",
+    "tr": [
+      "N₀ başlangıçtaki, Nᵥ geçici görünümdeki karakter sayısı.",
+      "Sayfa bulunamazsa metne odaklanmak arka plan etkisini azaltabilir. Çok fazla karakter kaybolursa giriş görünümü korunur."
+    ],
+    "en": [
+      "N₀ initial character count, Nᵥ count in the proposed view.",
+      "When page detection fails, focusing on text can suppress background clutter. Losing too many characters cancels this change."
+    ],
+    "metric": "view"
+  },
+  "TextEvidence": {
+    "formula": "v=\\frac{n_+-n_-}{n_++n_-+2}",
+    "diagram": "lines",
+    "tr": [
+      "n₊ ve n₋ iki zıt yönü destekleyen noktalama oyları.",
+      "Satır tabanları ve noktalama yön kanıtı sağlar. Paydadaki 2, az sayıda oyun etkisini sınırlar."
+    ],
+    "en": [
+      "n₊ and n₋ punctuation votes for opposite directions.",
+      "Baselines and punctuation contribute direction evidence. Adding 2 limits the impact of sparse votes."
+    ],
+    "metric": "glyphs"
+  },
+  "LayoutEvidence": {
+    "formula": "z=\\log\\frac{E_c+0.001}{E_r+0.001}",
+    "diagram": "bars",
+    "tr": [
+      "E꜀ sütun, Eᵣ satır izdüşüm enerjisi.",
+      "İzdüşüm, komşu karakterlerin hizası ve çubuk tabanları yatay ile dikey yerleşimi ayırmaya yardım eder."
+    ],
+    "en": [
+      "E꜀ column and Eᵣ row projection energy.",
+      "Projections, neighbouring glyph alignment and bar bases help distinguish horizontal and vertical layouts."
+    ],
+    "metric": "axis"
+  },
+  "CharacterShape": {
+    "formula": "S_k=\\sum_i\\log\\!\\left(\\max(0.03,p_{ik})\\right)",
+    "diagram": "glyph",
+    "tr": [
+      "pᵢₖ i karakterinin k yönüne verdiği olasılık, Sₖ toplam oy.",
+      "16 × 16 HOG, 8 × 8 piksel deseni ve üç boyut oranı 391 özellik verir. Her karakter dört yön için oy kullanır."
+    ],
+    "en": [
+      "pᵢₖ probability for glyph i at orientation k, Sₖ aggregate vote.",
+      "16 × 16 HOG, an 8 × 8 patch and three shape ratios yield 391 features. Each glyph votes on four turns."
+    ],
+    "metric": "glyphs"
+  },
+  "OrientationDecision": {
+    "formula": "p=\\frac{1}{1+\\exp\\!\\left[-(\\mathbf{w}^{\\mathsf{T}}\\mathbf{x}+b)\\right]}",
+    "diagram": "votes",
+    "tr": [
+      "x ipuçları, w ağırlıklar, b sabit. p eksen veya yön olasılığı.",
+      "Klasik puan için 10 karakter ve %50 güven gerekir. Yerel yedek açıksa sayfa ve merkez, karakter sayısından bağımsız olarak dört yönde kontrol edilir. Uzlaşma yoksa dokuz bölgenin düz ve ters halleri karşılaştırılır. El yazısı modu doğrudan bu denetimi kullanır."
+    ],
+    "en": [
+      "x cues, w weights, b bias. p is an axis or direction probability.",
+      "The classical estimate requires 10 characters and 50% confidence. With local backup enabled, the page and center are checked at four angles regardless of character count. If needed, nine regions are checked with their inverted copies. Handwriting mode uses this check directly."
+    ],
+    "metric": "probability"
+  },
+  "OcrDirection": {
+    "formula": "\\theta^*=\\mathrm{arg\\,max}_{\\theta}\\ R(\\theta)",
+    "diagram": "ocr",
+    "tr": [
+      "R okunabilirlik puanı, θ dört olası çeyrek dönüşten biri.",
+      "Tesseract önce yazı sistemini ve yönü inceler. Gerekirse farklı açılardaki okuma sonuçlarını karşılaştırır."
+    ],
+    "en": [
+      "R readability score, θ one of four quarter turns.",
+      "Tesseract checks script and orientation first. It can compare readability over four turns when needed."
+    ],
+    "metric": "degrees"
+  },
+  "Orientation": {
+    "formula": "x'=x\\cos\\theta-y\\sin\\theta,\\quad y'=x\\sin\\theta+y\\cos\\theta",
+    "diagram": "rotate",
+    "tr": [
+      "x ve y merkezden uzaklıklar, θ saat yönündeki açı. Görüntüde y aşağı artar.",
+      "Onaylanan çeyrek dönüş pikselleri yeniden sıralar. Kararsız durumda fotoğrafın yönü korunur."
+    ],
+    "en": [
+      "x and y offsets from centre, θ clockwise angle. Image y increases downwards.",
+      "An accepted quarter turn rearranges pixels. If uncertain, the image keeps its current orientation."
+    ],
+    "metric": "degrees"
+  }
+}

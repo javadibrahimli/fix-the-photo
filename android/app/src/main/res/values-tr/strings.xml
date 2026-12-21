@@ -1,0 +1,314 @@
+<resources>
+    <string name="app_name">Fix the Photo Lab</string>
+    <string name="home">Tara</string>
+    <string name="history">Geçmiş</string>
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri git</string>
+    <string name="close">Kapat</string>
+    <string name="cancel">İptal</string>
+    <string name="retry">Tekrar dene</string>
+    <string name="continue_label">Başla</string>
+    <string name="onboarding_title">Bir fotoğraf. İki yanıt.</string>
+    <string name="onboarding_body">Aynı modelin fotoğrafı düzeltme öncesi ve sonrası nasıl okuduğunu karşılaştır.</string>
+    <string name="onboarding_privacy">Fotoğraflar soru gönderdiğinde sağlayıcına iletilir.</string>
+    <string name="home_title">Belge stüdyosu</string>
+    <string name="home_body">Bir sayfa çekin veya fotoğraf açıp sonucu karşılaştırın.</string>
+    <string name="capture">Fotoğraf çek</string>
+    <string name="capture_now">Deklanşör</string>
+    <string name="pick">Galeriden seç</string>
+    <string name="recent">Son tarama</string>
+    <string name="all_history">Geçmişi gör</string>
+    <string name="history_empty_title">Henüz tarama yok</string>
+    <string name="history_empty_body">İşlenmiş fotoğrafların ve sohbetlerin burada görünecek.</string>
+    <string name="history_item">%1$s tarihli tarama</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_guide">Dört köşeyi de kadraja al.</string>
+    <string name="camera_permission">Kamera erişimine izin ver</string>
+    <string name="camera_permission_body">Uygulama içinde fotoğraf çekmek için erişime izin ver. Galeriden de fotoğraf seçebilirsin.</string>
+    <string name="camera_settings">Sistem ayarlarını aç</string>
+    <string name="camera_flash">Kamera ışığını aç veya kapat</string>
+    <string name="camera_loading">Kamera başlatılıyor…</string>
+    <string name="camera_capture_busy">Fotoğraf çekiliyor…</string>
+    <string name="processing">Fotoğraf işleniyor</string>
+    <string name="processing_prepare">Görsel hazırlanıyor</string>
+    <string name="processing_prepare_body">Fotoğraf okunuyor ve boyut sınırı uygulanıyor.</string>
+    <string name="processing_count">Adım %1$d / %2$d</string>
+    <string name="processing_cancel_title">Bu tarama iptal edilsin mi?</string>
+    <string name="processing_cancel_body">Aynı fotoğrafla yeni bir tarama başlatabilirsin.</string>
+    <string name="processing_cancel_confirm">Taramayı iptal et</string>
+    <string name="processing_resume">İşlemeye devam et</string>
+    <string name="processing_failed">Tarama kesintiye uğradı</string>
+    <string name="before">Önce</string>
+    <string name="after">Sonra</string>
+    <string name="result">Tarama sonucu</string>
+    <string name="result_title">Görselleri karşılaştır</string>
+    <string name="result_color">İşlenmiş görsel</string>
+    <string name="result_input">Giriş görseli</string>
+    <string name="result_actions">Dışa aktarma seçenekleri</string>
+    <string name="result_photo">İşlenmiş renkli görsel</string>
+    <string name="result_review">Göndermeden önce sayfa sınırını ve okuma yönünü kontrol et.</string>
+    <string name="result_orientation">Yönü düzelt</string>
+    <string name="result_orientation_title">Döndür ve yeniden işle</string>
+    <string name="result_orientation_body">Bu işlem yeni bir tarama oluşturur ve mevcut taramayı geçmişte saklar.</string>
+    <string name="rotation_auto">Otomatik</string>
+    <string name="rotation_degrees">Saat yönünde %1$d°</string>
+    <string name="use_rotation">Döndürmeyi uygula</string>
+    <string name="save_gallery">Galeriye kaydet</string>
+    <string name="share">Görseli paylaş</string>
+    <string name="share_chooser">İşlenmiş fotoğrafı paylaş</string>
+    <string name="delete">Sil</string>
+    <string name="delete_title">Bu tarama silinsin mi?</string>
+    <string name="delete_body">Fotoğraf, ara çıktılar ve sohbet uygulama geçmişinden silinecek.</string>
+    <string name="deleted_or_missing">Bu tarama artık kullanılamıyor.</string>
+    <string name="stages">İşlem aşamaları</string>
+    <string name="previous_step">Önceki adım</string>
+    <string name="next_step">Sonraki adım</string>
+    <string name="zoom_hint">Yakınlaştırmak için iki parmağını kullan</string>
+    <string name="image_load_error">Görsel görüntülenemedi.</string>
+    <string name="chat">Model yanıtlarını karşılaştır</string>
+    <string name="chat_title">Yanıt karşılaştırması</string>
+    <string name="chat_model">Model · %1$s</string>
+    <string name="chat_privacy">İki görsel ve aynı soru %1$s adresine ayrı isteklerle gönderilir.</string>
+    <string name="chat_placeholder">İki görsele aynı soruyu sor</string>
+    <string name="chat_question_limit">%1$d / %2$d</string>
+    <string name="chat_send">Karşılaştırma sorusunu gönder</string>
+    <string name="chat_stop">Yanıtları durdur</string>
+    <string name="chat_busy">Model bekleniyor…</string>
+    <string name="chat_busy_elsewhere">Başka bir sohbette yanıt akıyor.</string>
+    <string name="chat_interrupted">Yanıt kesintiye uğradı.</string>
+    <string name="chat_retry">Bu yanıtı yeniden dene</string>
+    <string name="chat_settings">Modeli yapılandır</string>
+    <string name="settings_model">Model bağlantısı</string>
+    <string name="settings_api_body">OpenAI, Gemini veya Chat Completions uyumlu başka bir sağlayıcının görsel modelini kullanabilirsin. HTTPS adresini ve model kimliğini gir.</string>
+    <string name="settings_endpoint">API uç noktası</string>
+    <string name="settings_model_name">Model kimliği</string>
+    <string name="settings_api_key">API anahtarı</string>
+    <string name="settings_key_set">Bir anahtar kayıtlı. Değiştirmek için yeni anahtarı gir.</string>
+    <string name="settings_key_empty">Bu cihazda şifreli saklanır.</string>
+    <string name="settings_remove_key">Kayıtlı anahtarı kaldır</string>
+    <string name="settings_save_model">Bağlantıyı kaydet</string>
+    <string name="settings_gemini">Gemini</string>
+    <string name="settings_openai">OpenAI</string>
+    <string name="settings_image">Görüntü işleme</string>
+    <string name="settings_size">Uzun kenar · %1$d piksel</string>
+    <string name="settings_quality">JPEG kalitesi · %1$d</string>
+    <string name="settings_size_hint">Yeni taramalar ve galeriye kaydetme için geçerli. Modele giden her görsel ayrıca boyutlandırılır.</string>
+    <string name="settings_appearance">Görünüm ve dil</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="language">Dil</string>
+    <string name="english">English</string>
+    <string name="turkish">Türkçe</string>
+    <string name="saved">Kaydedildi</string>
+    <string name="offline_badge">Çevrimdışı</string>
+    <string name="error_photo">Bu fotoğraf açılamadı. Başka bir görsel seç veya tekrar dene.</string>
+    <string name="error_storage">Yerel depolamaya erişilemedi. Cihazda boş alan olup olmadığını kontrol et.</string>
+    <string name="error_processing">Görsel işlenemedi. Daha küçük bir fotoğrafla tekrar dene.</string>
+    <string name="error_offline">İnternet bağlantısı yok. Fotoğraf taramaya ve sonuçları incelemeye devam edebilirsin.</string>
+    <string name="error_configuration">Ayarlar bölümünde HTTPS uç noktası, görsel destekleyen model kimliği ve API anahtarı gir.</string>
+    <string name="error_auth">Hizmet anahtarı reddetti veya anahtar okunamadı. Ayarlar bölümünden kontrol et.</string>
+    <string name="error_rate">Hizmetin istek sınırına ulaşıldı. Biraz bekleyip tekrar dene.</string>
+    <string name="error_rejected">Hizmet isteği reddetti. Uç noktayı ve modelin görsel ile akış desteğini kontrol et.</string>
+    <string name="error_service">Model hizmeti geçici olarak kullanılamıyor.</string>
+    <string name="error_connection">Model hizmetine ulaşılamadı. Bağlantıyı ve uç noktayı kontrol et.</string>
+    <string name="error_incomplete">Yanıt erken sona erdi. Son soruyu yeniden gönderebilirsin.</string>
+    <string name="error_empty">Model metin döndürmedi. Tekrar dene veya başka bir model seç.</string>
+    <string name="error_camera">Kamera kullanılamıyor. Galeriden fotoğraf seçebilirsin.</string>
+    <string name="error_permission">Fotoğraf çekmek için kamera izni gerekiyor.</string>
+    <string name="error_export">Fotoğraf dışa aktarılamadı. Tekrar dene.</string>
+    <string name="stage_corners">Sayfa köşeleri</string>
+    <string name="stage_corners_desc">Kenar, kontrast ve şekille sayfa adaylarını puanlar. Mavi kabul edilen köşeleri, turuncu belirsiz adayı gösterir.</string>
+    <string name="stage_perspective">Perspektif</string>
+    <string name="stage_perspective_desc">Doğrulanan köşeleri kullanarak seçili kırpma veya perspektif yöntemini uygular.</string>
+    <string name="stage_orientation">Okuma yönü</string>
+    <string name="stage_orientation_desc">Kabul edilen çeyrek dönüşü renkli görsele uygular.</string>
+    <string name="decision_applied">Uygulandı</string>
+    <string name="decision_preview">Kabul edilen sınır</string>
+    <string name="decision_no_page">Atlandı · Sayfa sınırı belirsiz</string>
+    <string name="decision_ambiguous">Atlandı · Birden fazla olası sınır</string>
+    <string name="decision_upright">Okuma yönü doğru</string>
+    <string name="decision_uncertain">Atlandı · Okuma yönü belirsiz</string>
+    <string name="decision_manual">Elle döndürme</string>
+    <string name="metric_degrees">Açı · %1$.1f°</string>
+    <string name="zoom_in">Yakınlaştır</string>
+    <string name="zoom_out">Uzaklaştır</string>
+    <string name="legacy_scan">Önceki sürümde işlenen tarama</string>
+    <string name="reprocess_legacy">Güncel işlemleri uygula</string>
+    <string name="answer_original">Giriş görselinin yanıtı</string>
+    <string name="answer_processed">İşlenmiş görselin yanıtı</string>
+    <string name="answer_streaming">Yanıt yazılıyor</string>
+    <string name="working_corners">Sayfa sınırı aranıyor</string>
+    <string name="working_perspective">Sayfa hizalanıyor</string>
+    <string name="working_orientation">Okuma yönü kontrol ediliyor</string>
+    <string name="direction_script">Tesseract yön ve yazı sistemi tespiti</string>
+    <string name="direction_readability">Dört yönde OCR okunabilirliği</string>
+    <string name="direction_classical">Harfler, noktalama ve grafik taban çizgileri</string>
+    <string name="replay_step">Geçişi yeniden oynat</string>
+    <string name="error_model_changed">Bu yanıtı yeniden denemek için karşılaştırmada kullanılan model bağlantısını geri yükle.</string>
+    <string name="saved_answers">Kayıtlı yanıtları gör</string>
+    <string name="settings_provider_intro">Fotoğraf kabul eden sağlayıcıyı ve modeli seç.</string>
+    <string name="settings_openrouter">OpenRouter</string>
+    <string name="settings_custom_provider">Özel API</string>
+    <string name="settings_active_model">Etkin</string>
+    <string name="settings_free_gemini">Uygun Gemini projelerinde kota dahilinde ücretsiz. Google AI Studio API anahtarı gerekir.</string>
+    <string name="settings_free_openrouter">Bu ücretsiz modeller için OpenRouter anahtarı gerekir ve kullanım sınırları vardır.</string>
+    <string name="settings_get_key">API anahtarı al</string>
+    <string name="settings_hide_details">API ayrıntılarını gizle</string>
+    <string name="settings_model_details">Adresi veya model kimliğini düzenle</string>
+    <string name="settings_test_connection">Görsel bağlantısını test et</string>
+    <string name="settings_test_hint">Anahtarı ve modeli doğrulamak için oluşturulan bir test görseli gönderilir.</string>
+    <string name="settings_testing">Görsel modelin yanıtı bekleniyor…</string>
+    <string name="settings_connection_ok">Sağlayıcı test görselini yanıtladı. Bu bağlantıyı kaydedebilirsin.</string>
+    <string name="error_missing_key">Ayarlar’da seçili sağlayıcının API anahtarını gir.</string>
+    <string name="error_model_unavailable">Sağlayıcı bu modeli veya adresi bulamadı. Model kimliğini kontrol et veya başka bir hazır model seç.</string>
+    <string name="error_billing_or_quota">Sağlayıcı hesap kredisi veya faturalandırma değişikliği istiyor. Ücretsiz kotanı kontrol et veya başka bir ücretsiz model seç.</string>
+    <string name="error_provider_access">Sağlayıcı erişimi reddetti. Hesabındaki anahtarı, proje izinlerini ve bölgeyi kontrol et.</string>
+    <string name="edit_corners">Köşeleri düzelt</string>
+    <string name="corner_editor_title">Sayfa sınırını belirle</string>
+    <string name="corner_editor_body">Dört tutamacı kâğıdın köşelerine sürükle.</string>
+    <string name="corner_editor_reset">Köşeleri sıfırla</string>
+    <string name="corner_editor_apply">Kesimi uygula</string>
+    <string name="corner_editor_invalid">Dört noktayı sıralı tut ve daha geniş bir alan seç.</string>
+    <string name="corner_handle">%1$d. köşe</string>
+    <string name="corner_left">Sola taşı</string>
+    <string name="corner_right">Sağa taşı</string>
+    <string name="corner_up">Yukarı taşı</string>
+    <string name="corner_down">Aşağı taşı</string>
+    <string name="corner_manual">Elle düzeltildi</string>
+    <string name="corner_line_preview">Sayfa kenarları çizgi kesişimleriyle doğrulandı</string>
+
+    <string name="working_analysis">Görsel inceleniyor…</string>
+    <string name="timing_ms">%1$.2f ms</string>
+    <string name="timing_missing">Ölçülmedi</string>
+    <string name="timing_total">Toplam işlem %1$s</string>
+    <string name="timing_elapsed">Şu ana kadarki işlem %1$s</string>
+    <string name="timing_hint">Görseli hazırlama, işleme ve çıktı yazma süreleri ölçülür. Animasyon süresi ölçüme katılmaz.</string>
+    <string name="metric_percent">%%%1$.1f</string>
+    <string name="metric_glyphs">%1$.0f karakter</string>
+    <string name="metric_ratio">Eksen oranı %1$.2f</string>
+    <string name="decision_skipped">Atlandı</string>
+    <string name="decision_no_evidence">Yeterli kanıt yok</string>
+    <string name="decision_boundary_rejected">Aday elendi</string>
+    <string name="decision_evidence">Kanıt ölçüldü</string>
+    <string name="decision_fallback">Odaklı görünüm seçildi</string>
+    <string name="decision_default_view">Mevcut görünüm kullanıldı</string>
+    <string name="decision_disabled">Ayarlarda kapalı</string>
+    <string name="decision_unavailable">Yerel model çalıştırılamadı</string>
+    <string name="decision_rules">Kural tabanlı yön</string>
+    <string name="decision_crop">Sınır kutusu kırpımı uygulandı</string>
+    <string name="decision_a4">A4 uyumlu perspektif uygulandı</string>
+    <string name="settings_processing">Ön işleme</string>
+    <string name="settings_geometry">Sayfa geometrisi</string>
+    <string name="geometry_perspective">Perspektif</string>
+    <string name="geometry_crop">Sınır kutusu</string>
+    <string name="geometry_a4">A4 uyumlu</string>
+    <string name="settings_orientation">Yön yöntemi</string>
+    <string name="orientation_fusion">Birleşik ipuçları</string>
+    <string name="orientation_rules">Kural tabanlı</string>
+    <string name="orientation_ocr">Önce OCR</string>
+    <string name="settings_local_backup">Yerel yapay zekâ yedeğini kullan</string>
+    <string name="settings_local_backup_desc" formatted="false">DocAligner sayfa bulunamazsa devreye girer. PP-LCNet ve gerektiğinde Tesseract okuma yönünü cihazda denetler.</string>
+    <string name="settings_groq">Groq</string>
+    <string name="settings_mistral">Mistral</string>
+    <string name="settings_free_groq">Ücretsiz kullanım, Groq hesabının planına ve model kotasına bağlıdır.</string>
+    <string name="settings_paid_mistral">API erişimi olan Mistral hesabı gerekir. Kullanım ücretli olabilir.</string>
+    <string name="settings_free_badge">Ücretsiz kota</string>
+    <string name="settings_api_plan_badge">API planı</string>
+    <string name="comparison_actions">Soru seçenekleri</string>
+    <string name="comparison_edit">Düzenle ve yeniden sor</string>
+    <string name="comparison_delete">Soruyu sil</string>
+    <string name="comparison_delete_title">Bu soru silinsin mi?</string>
+    <string name="comparison_delete_body">Soru ve ona bağlı yanıtlar bu cihazdan kaldırılacak.</string>
+    <string name="stage_prepare">Görseli hazırlama</string>
+    <string name="stage_prepare_desc" formatted="false">Kamera yönü okunur ve fotoğraf işleme boyutuna getirilir.</string>
+    <string name="stage_boundary_validation">Kenar doğrulama</string>
+    <string name="stage_boundary_validation_desc" formatted="false">Kadraj sınırına değen köşelerde kesilen metin ve zayıf yüzey desteği aranır.</string>
+    <string name="stage_screen_recovery">Ekran tespiti</string>
+    <string name="stage_screen_recovery_desc" formatted="false">Aydınlık ekranın koyu kenarlarını ve kadraja ulaşan sınırlarını arar.</string>
+    <string name="stage_texture_recovery">Yüzey dokusu</string>
+    <string name="stage_texture_recovery_desc" formatted="false">Laws filtreleriyle düz kâğıdı ince desenli zeminden ayırmaya çalışır.</string>
+    <string name="stage_clipped_recovery">Kadrajdan taşan kâğıt</string>
+    <string name="stage_clipped_recovery_desc" formatted="false">Görünür kenarlar Hough çizgilerine oturtulur ve eksik kenarlar kadrajla tamamlanır.</string>
+    <string name="stage_neural_corners">DocAligner yedeği</string>
+    <string name="stage_neural_corners_desc" formatted="false">Etkinse ve klasik sonuç yedek gerektiriyorsa cihazdaki köşe modeli çalışır.</string>
+    <string name="stage_corner_refinement">Köşeleri hassaslaştırma</string>
+    <string name="stage_corner_refinement_desc" formatted="false">Düz kenarlara Welsch yöntemiyle çizgi oturtulur ve daha iyi kesişimler kabul edilir.</string>
+    <string name="stage_analysis_view">Yön analizine hazırlık</string>
+    <string name="stage_analysis_view_desc" formatted="false">Sayfa bulunamazsa yön tespiti için okunabilir içeriğe odaklanan bir analiz görünümü denenir.</string>
+    <string name="stage_text_evidence">Yazı çizgileri ve noktalama</string>
+    <string name="stage_text_evidence_desc" formatted="false">İki metin ekseninde karakter hizaları ve noktalama konumları ölçülür.</string>
+    <string name="stage_layout_evidence">Yerleşim ve grafik ipuçları</string>
+    <string name="stage_layout_evidence_desc" formatted="false">Karakter dizilimi, izdüşüm profilleri ve grafik sütunlarının taban hizaları karşılaştırılır.</string>
+    <string name="stage_character_shape">Karakter şekli oylaması</string>
+    <string name="stage_character_shape_desc" formatted="false">Sınıflandırıcı, her karakterin şeklini dört yönde değerlendirir.</string>
+    <string name="stage_orientation_decision">Yön kararı</string>
+    <string name="stage_orientation_decision_desc" formatted="false">Eksen ve yön ipuçlarını birleştirerek dört olası dönüşü puanlar.</string>
+    <string name="stage_ocr_direction">Tesseract ile yön tespiti</string>
+    <string name="stage_ocr_direction_desc" formatted="false">OCR etkinse yazı yönü ve dört dönüşte okunabilirlik değerlendirilir.</string>
+    <string name="settings_page_detection">Sayfa tespiti</string>
+    <string name="page_mode_all">Birleşik</string>
+    <string name="page_mode_classical">Klasik</string>
+    <string name="settings_page_screen">Ekran</string>
+    <string name="settings_page_clipped">Kadraj</string>
+    <string name="settings_page_veto">Kenar eleme</string>
+    <string name="error_image_probe">Model mavi test görselini tanımlayamadı. Görsel destekleyen bir model seçip tekrar dene.</string>
+    <string name="story" formatted="false">Nasıl çalışır?</string>
+    <string name="samples" formatted="false">WildDoc örnekleri</string>
+    <string name="sample_hint" formatted="false">Dört zorlu örnek. Açılar saat yönünde beklenen düzeltmeyi gösterir.</string>
+    <string name="sample_a" formatted="false">Yan tablo · 270°</string>
+    <string name="sample_b" formatted="false">Uzaktaki grafik · 90°</string>
+    <string name="sample_c" formatted="false">Ters grafik · 180°</string>
+    <string name="sample_d" formatted="false">Ters tablo · 180°</string>
+    <string name="baseline" formatted="false">Ham fotoğraf referanstır. Modern modeller bu görüntüyle de iyi yanıt verebilir. Aynı soru ve modelle iki sonucu karşılaştırarak ön işlemenin etkisini inceleyin.</string>
+    <string name="tiles" formatted="false">PP-LCNet • Bölge oylaması</string>
+    <string name="whole" formatted="false">PP-LCNet • Merkez ve sayfa</string>
+    <string name="one_step" formatted="false">Bu adım</string>
+    <string name="cumulative" formatted="false">Kümülatif</string>
+    <string name="lab_effect" formatted="false">Bu adımın katkısı</string>
+    <string name="lab_math" formatted="false">Matematiksel model</string>
+    <string name="lab_figure" formatted="false">Çalışma ilkesi • Şema</string>
+    <string name="lab_unchanged" formatted="false">Bu aşamada renkli çıktı değişmedi.</string>
+    <string name="lab_overlay" formatted="false">Çizimler analiz katmanıdır. Son fotoğrafa eklenmez.</string>
+    <string name="lab_input" formatted="false">İşleme boyutu</string>
+    <string name="lab_output" formatted="false">Çıktı boyutu</string>
+    <string name="lab_density" formatted="false">Kenar yoğunluğu</string>
+    <string name="lab_score" formatted="false">Aday puanı</string>
+    <string name="lab_distance" formatted="false">Ortalama köşe hareketi</string>
+    <string name="lab_area" formatted="false">Kadraj içindeki aday alanı</string>
+    <string name="lab_angles" formatted="false">Dik açıdan ortalama sapma</string>
+    <string name="lab_images" formatted="false">Analiz görüntüleri</string>
+    <string name="lab_details" formatted="false">Büyüt ve tekrar oynat</string>
+    <string name="lab_recheck" formatted="false">İkinci ölçek kullanıldı</string>
+    <string name="lab_no_vote" formatted="false">Ortak karar çıkmadı</string>
+    <string name="lab_motion" formatted="false">Hareketi azalt</string>
+    <string name="lab_old" formatted="false">Bu kayıt önceki sürümle işlendi. Formüller güncel yöntemi açıklar.</string>
+    <string name="lab_score_hint" formatted="false">Birleşik sınıflandırıcının güveni</string>
+    <string name="lab_raw" formatted="false">Analiz katmanını göster</string>
+    <string name="lab_slider" formatted="false">Önce ve sonra arasındaki ayırıcı</string>
+    <string name="lab_gray" formatted="false">Gri analiz</string>
+    <string name="lab_blur" formatted="false">Gauss</string>
+    <string name="lab_close" formatted="false">Kapama</string>
+    <string name="lab_dist" formatted="false">Uzaklık</string>
+    <string name="lab_paper" formatted="false">Parlaklık ve doygunluk</string>
+    <string name="lab_methods" formatted="false">Konturlar kapalı sınırları izler. Dışbükey zarf girintileri köprüler. Douglas–Peucker, çevrenin %0,8–4’ü kadar hata payıyla eğriyi sadeleştirir. Dört köşeli adaylar puanlanır.</string>
+    <string name="run_mode">İşlem modu</string>
+    <string name="run_lesson">Ders</string>
+    <string name="run_fast">Hızlı</string>
+    <string name="run_math">Temel matematik</string>
+    <string name="run_lesson_hint">16 aşamayı animasyon, denklem ve sürelerle inceleyin. Devre dışı adımlar işaretlenir.</string>
+    <string name="run_fast_hint">Seçili yöntemlerle hızlandırılmış işlem. Paralel analiz yapılır, ara JPEG ve animasyon üretilmez.</string>
+    <string name="run_math_hint">Klasik sayfa tespiti, seçili geometri ve kural tabanlı yön düzeltme. Sinir ağı, OCR ve animasyon kapalıdır.</string>
+    <string name="run_working">Ön işleme sürüyor…</string>
+    <string name="run_time">Ön işleme süresi · %1$s</string>
+    <string name="run_hint">Görüntünün okunmasından sonuç JPEG’inin hazır olmasına kadar ölçülür. Geçmiş kaydı ve ekran geçişleri hariçtir.</string>
+    <string name="step_clock">Adım süreleri · Çubuklar en uzun adıma göre ölçeklenir. Atlanan adımlarda karar süresi gösterilir.</string>
+    <string name="mode_change">Modu değiştir</string>
+    <string name="formula_zoom">Denklemi büyüt</string>
+    <string name="formula_close">Kapat</string>
+    <string name="orientation_handwriting">El yazısı</string>
+    <string name="handwriting_hint">El yazısı için cihazdaki yön modeli doğrudan kullanılır. Yedek ayarı bu modda yalnızca sayfa tespitini etkiler. Kanıt yetersizse sayfa döndürülmez.</string>
+    <string name="handwriting_formula">Her görünümün olasılıkları aynı yöne hizalanır. k giriş yönünü, r deneme dönüşünü gösterir. Düzeltme açısı −90° × k olur.</string>
+    <string name="handwriting_effect">Sayfa ve merkez dört yönde kontrol edilir. Sonuç net değilse dokuz bölge düz ve ters karşılaştırılır.</string>
+</resources>

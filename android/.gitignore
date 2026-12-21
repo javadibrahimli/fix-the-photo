@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+.idea/
+local.properties
+**/build/
+*.iml
+*.jks
+*.keystore
+**/.cxx/
+
+.signing/
+delivery/
+app/src/main/res/drawable-nodpi/wilddoc_*.jpg
+app/src/main/assets/docaligner/fastvit-sa24-256.onnx
+app/src/androidTest/assets/docaligner-reference.jpg

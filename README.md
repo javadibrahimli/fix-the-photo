@@ -22,6 +22,7 @@
 <br>
 
 [![Proposal](https://img.shields.io/badge/Proposal-PDF-555555?style=for-the-badge)](docs/PROPOSAL.pdf)
+[![Handwriting rotation](https://img.shields.io/badge/Handwriting_rotation-97.68%25-146C67?style=for-the-badge)](#handwriting-rotation)
 [![Scan latency](https://img.shields.io/badge/Scan_latency-4.24x-087E78?style=for-the-badge)](#scan-latency-and-output-quality)
 [![Progress](https://img.shields.io/badge/Progress-38%25-2457a6?style=for-the-badge)](#overall-progress)
 [![Goals](https://img.shields.io/badge/Goals-2ea44f?style=for-the-badge)](#project-goals)
@@ -32,6 +33,92 @@
 [![Contributing](https://img.shields.io/badge/Contributing-555555?style=for-the-badge)](CONTRIBUTING.md)
 
 </div>
+
+---
+
+## Handwriting rotation
+
+**Android Lab 3.3.0** · [Open the Android project](android/README.md)
+
+**The new method preserved all 140 upright pages and corrected 135 of 140 upside-down pages.**
+On these 280 inputs, the number of correct outputs rose from **222 to 275**. The comparison
+isolates reading direction. The earlier result reconstructs the pre-OCR decision rule from
+desktop scores. It does not measure two Android builds on a phone.
+
+### Before and after
+
+| Before · input | After · model correction |
+|:---:|:---:|
+| ![Upside-down blue handwritten instructions](docs/assets/rotation/133-before.jpg) | ![The instructions read upright after a half turn](docs/assets/rotation/133-after.jpg) |
+| **Short note** · The previous rule chose 270° | **180° clockwise** · The page now reads from top to bottom |
+| ![Sideways handwritten study notes with colored headings](docs/assets/rotation/43-before.jpg) | ![Study notes upright with the heading at the top](docs/assets/rotation/43-after.jpg) |
+| **Ruled notebook** · Sideways text and colored headings | **90° clockwise** · The lines run horizontally |
+| ![Sideways sketch of a target audience diagram](docs/assets/rotation/139-before.jpg) | ![Corrected diagram with Place at the top](docs/assets/rotation/139-after.jpg) |
+| **Diagram** · Sparse labels around a central idea | **270° clockwise** · The labels are upright |
+
+<details>
+<summary>Five more examples, including an upright page the old rule inverted</summary>
+
+| Case | Before | After |
+|:---|:---:|:---:|
+| **0°** · Preserve upright notes | ![Upright notes](docs/assets/rotation/109-before.jpg) | ![The same notes with no rotation](docs/assets/rotation/109-after.jpg) |
+| **180°** · Cursive exercises | ![Inverted cursive](docs/assets/rotation/142-before.jpg) | ![Corrected cursive](docs/assets/rotation/142-after.jpg) |
+| **180°** · Dense writing | ![Inverted notebook](docs/assets/rotation/34-before.jpg) | ![Corrected notebook](docs/assets/rotation/34-after.jpg) |
+| **90°** · Sticky note | ![Sideways green note](docs/assets/rotation/143-before.jpg) | ![Upright green note](docs/assets/rotation/143-after.jpg) |
+| **270°** · Checklist | ![Sideways list](docs/assets/rotation/50-before.jpg) | ![Corrected list](docs/assets/rotation/50-after.jpg) |
+
+</details>
+
+These selected successes are real English handwriting photographs from
+[GNHK](https://github.com/GoodNotes/GNHK-dataset) by Alex W. C. Lee, Jonathan Chung and Marco Lee,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We applied EXIF orientation, resized
+the photos and simulated quarter turns. The [gallery generator](android/tools/rotation_examples.py)
+applies the angle predicted by the bundled ONNX model and verifies exact pixel equality with
+the upright reference before exporting the JPEGs. [Photo credits and row IDs](benchmark/rotation/README.md#gallery-sources)
+
+### What changed in the decision
+
+The earlier rule could skip the document model when it detected too few characters or felt
+confident about printed glyphs. A wrong 180° guess could therefore pass unchecked.
+
+1. **Check the page and center.** Score both views at four angles. Align all eight predictions
+   in the original coordinate frame. Accept an early decision when both views give the same
+   class at least 0.70.
+2. **Check local writing if needed.** Compare nine patches with their inverted copies.
+   A bias that predicts the same direction on both copies cancels out.
+3. **Preserve uncertain pages.** Handwriting mode leaves the photo unchanged when evidence
+   is insufficient. A manual turn takes precedence.
+
+### Matched comparison on the same 140 pages
+
+| Input | Earlier rule · before OCR | Handwriting 3.3.0 | Net gain |
+|:---|---:|---:|---:|
+| Upright | 115/140 · 82.14% | **140/140 · 100%** | +25 |
+| Upside down | 107/140 · 76.43% | **135/140 · 96.43%** | +28 |
+| **Combined** | **222/280 · 79.29%** | **275/280 · 98.21%** | **+53 · 18.93 pp** |
+
+### All four directions
+
+| Required clockwise correction | Correct output | No decision | Wrong turn applied |
+|:---|---:|---:|---:|
+| 0° | 140/140 | 5 | 0 |
+| 90° | 136/140 | 4 | 0 |
+| 180° | 135/140 | 5 | 0 |
+| 270° | 136/140 | 4 | 0 |
+| **Total** | **547/560 · 97.68%** | **18** | **0** |
+
+The model issued 542 correct turns or explicit keep decisions. Five of the 18 abstentions
+preserved upright inputs. The other 13 left an incorrect orientation unresolved.
+The first 32 GNHK pages were used for development. Each remaining page contributed four
+views, so 560 trials represent 140 distinct pages. No mobile latency, Turkish handwriting,
+camera capture or end-to-end OCR claim follows from these results.
+
+**Try it in Android Lab.** Choose **Settings → Preprocessing → Orientation method → Handwriting**
+in Fast or Lesson mode. Cue fusion also checks the document when local AI fallback is enabled.
+Math only stays model-free. The [desktop speed measurements below](#scan-latency-and-output-quality)
+cover a separate pipeline.
+
+[Android build guide](android/README.md) · [Kotlin voting logic](android/app/src/main/java/com/fixthephoto/mobile/data/scan/RotationConsensus.kt) · [Protocol, data and reproduction](benchmark/rotation/README.md)
 
 ---
 

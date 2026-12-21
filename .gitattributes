@@ -3,3 +3,8 @@
 *.xlsx binary
 *.png binary
 *.jpg binary
+
+*.onnx binary
+*.f64 binary
+*.traineddata binary
+*.jar binary
