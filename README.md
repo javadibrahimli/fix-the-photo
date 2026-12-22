@@ -162,6 +162,11 @@ On 35 distinct development photos selected for difficult or changed cases, the n
 orientation rose from 20 to 35 with OpenCV 4.11 and Tesseract. These examples were used during
 development. The comparison measures orientation only. The benchmark scores below remain unchanged.
 
+In a separate 2,000-photo comparison using the same Qwen2.5-VL-7B settings and classical page
+geometry for all variants, `single_photo` scored 70.15% per-photo accuracy, compared with 69.55%
+for `rectify+orient` and 70.35% for `rectify+orient_ensemble`. Against the classical pipeline it fixed
+14 answers and broke 2. Use `single_photo` as an optional correction for difficult inputs.
+
 ## Results
 
 All numbers are Qwen2.5-VL-7B accuracy in %. Two scores are reported. The **official** score is the WildDoc metric,
@@ -233,6 +238,10 @@ paper's released 72B results (66.29 / 64.87 against 66.5 / 64.8); the cause is n
 the model input at 3.2 megapixels instead of 12.8. This does not change the picture: on the 1,815 of the 2,000 photos
 that are not reduced at all, the setting is identical to the paper's and the format-robust score goes from 63.1 to
 74.3, the same gain as on all photos.
+
+[DocIntent (Huang et al., 2026)](https://arxiv.org/abs/2608.29037) also evaluates document image restoration on WildDoc.
+It selects restoration tools based on the question and evaluates different base models. Its scores provide context
+for restoration approaches. The raw and corrected runs above isolate preprocessing with the same model and settings.
 
 ### How much of the loss is recovered
 
@@ -428,6 +437,7 @@ Available corrections, chained with `+` on the command line:
 | `orient_ensemble` | As `orient`; below probability 0.9 (0.95 without a page) the PP-LCNet classifier decides, then Tesseract (AI backup) |
 | `orient_rules` | The rule-based cascade of three cues, revised with an axis gate |
 | `orient_auto` | Asks a locally installed Tesseract for the orientation, with the rules as fallback (not classical) |
+| `single_photo` | Optional correction with extra direction, crop and curved-table checks |
 | `scan`, `scan_ocr` | The full scan pipeline with photometric stages |
 
 The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+orient_ensemble`.
