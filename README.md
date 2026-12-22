@@ -124,6 +124,49 @@ on the whole page, and only if it does not agree with itself does the reading di
 decide. The main result stays fully classical (`rectify+orient`); the backup is a separate setup
 (`rectify_ai+orient_ensemble`) and is always reported next to it.
 
+### Single-photo correction for folded pages
+
+Use [`single_photo`](bbl/preprocess/single_photo.py) on one RGB photo when folds, shadows or curved
+table rows make the standard crop unreliable. The default pipelines stay unchanged.
+
+```python
+from bbl.preprocess import apply_pipeline
+
+corrected, report = apply_pipeline(rgb, "single_photo")
+```
+
+The method keeps the reading direction fixed while it checks the crop. If print continues beyond a
+suspected fold, it can expand one edge or keep the full frame. For curved tables, it follows at least
+four lines and samples the original photo once through the combined perspective and curvature map.
+It keeps the result only if the same lines become straighter and OCR finds more high-confidence words
+without losing character support.
+
+For uncertain rotations, the method checks the common baseline of chart bars and can compare OCR
+readability at four quarter turns. Install Tesseract with English language data and put `tesseract`
+on your `PATH` to enable OCR. Without it, geometric checks still run and the table mesh is skipped.
+
+| Before · `rectify+orient` | After · `single_photo` |
+|:---:|:---:|
+| ![Upside-down blue bars on a crumpled page in shadow](docs/assets/single-photo/chart-before.jpg) | ![Upright bars with the year labels below the chart](docs/assets/single-photo/chart-after.jpg) |
+| **Inverted chart** · The year labels are above the bars. | The common baseline supports a 180° turn. |
+| ![Crop ending at a fold just after the acquisition dates](docs/assets/single-photo/fold-before.jpg) | ![Full table with the consideration and segment columns visible](docs/assets/single-photo/fold-after.jpg) |
+| **Missing columns** · A crease was mistaken for the right edge. | Keeping the full frame restores the *Consideration* and *Segment* columns. |
+| ![Curved football statistics table with bowed rows](docs/assets/single-photo/table-before.jpg) | ![Same table after the mesh straightens the rows](docs/assets/single-photo/table-after.jpg) |
+| **Curved table** · The rows dip near the center. | The mesh reduces the bend while retaining the original text. |
+
+<sub>Downscaled development examples from WildDoc (academic use), in order: Statista via ChartQA
+(augmented 1301, capture 1), a financial filing via FinTabNet / TableVQA (89, capture 2), and a
+Wikipedia table via TabFact / TableVQA (314, capture 1). The two columns show actual pipeline outputs.</sub>
+
+On 35 distinct development photos selected for difficult or changed cases, the number with correct
+orientation rose from 20 to 35 with OpenCV 4.11 and Tesseract. These examples were used during
+development. The comparison measures orientation only. The benchmark scores below remain unchanged.
+
+In a separate 2,000-photo comparison using the same Qwen2.5-VL-7B settings and classical page
+geometry for all variants, `single_photo` scored 70.15% per-photo accuracy, compared with 69.55%
+for `rectify+orient` and 70.35% for `rectify+orient_ensemble`. Against the classical pipeline it fixed
+14 answers and broke 2. Use `single_photo` as an optional correction for difficult inputs.
+
 ## Results
 
 All numbers are Qwen2.5-VL-7B accuracy in %. Two scores are reported. The **official** score is the WildDoc metric,
@@ -195,6 +238,10 @@ paper's released 72B results (66.29 / 64.87 against 66.5 / 64.8); the cause is n
 the model input at 3.2 megapixels instead of 12.8. This does not change the picture: on the 1,815 of the 2,000 photos
 that are not reduced at all, the setting is identical to the paper's and the format-robust score goes from 63.1 to
 74.3, the same gain as on all photos.
+
+[DocIntent (Huang et al., 2026)](https://arxiv.org/abs/2608.29037) also evaluates document image restoration on WildDoc.
+It selects restoration tools based on the question and evaluates different base models. Its scores provide context
+for restoration approaches. The raw and corrected runs above isolate preprocessing with the same model and settings.
 
 ### How much of the loss is recovered
 
@@ -390,6 +437,7 @@ Available corrections, chained with `+` on the command line:
 | `orient_ensemble` | As `orient`; below probability 0.9 (0.95 without a page) the PP-LCNet classifier decides, then Tesseract (AI backup) |
 | `orient_rules` | The rule-based cascade of three cues, revised with an axis gate |
 | `orient_auto` | Asks a locally installed Tesseract for the orientation, with the rules as fallback (not classical) |
+| `single_photo` | Optional correction with extra direction, crop and curved-table checks |
 | `scan`, `scan_ocr` | The full scan pipeline with photometric stages |
 
 The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+orient_ensemble`.

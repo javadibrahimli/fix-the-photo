@@ -89,3 +89,22 @@ def scan_ocr(image: np.ndarray, info: dict) -> np.ndarray:
     from .scan import preprocess_rgb
 
     return preprocess_rgb(image, info, orientation="auto")
+
+
+@register("single_photo")
+def single_photo(image: np.ndarray, info: dict) -> np.ndarray:
+    from . import apply_pipeline
+    from .single_photo import finish_photo, readable
+
+    rect, steps = apply_pipeline(image, "rectify")
+    page = steps["rectify"]["page"]
+    step = {"_earlier": steps}
+    oriented = orient(rect, step)
+    decision = step["orientation"]
+    turn, reason = readable(rect, decision, page["found"])
+    if turn != decision["clockwise"]:
+        decision["previous"] = decision["clockwise"]
+        decision["clockwise"] = turn
+        oriented = np.rot90(rect, -turn // 90).copy()
+    info.update(page=page, orientation=decision, verification=reason)
+    return finish_photo(image, oriented, page, decision, info)
