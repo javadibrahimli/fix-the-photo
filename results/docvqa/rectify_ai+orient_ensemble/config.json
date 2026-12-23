@@ -1,0 +1,14 @@
+{
+  "subset": "docvqa",
+  "pipeline": "rectify_ai+orient_ensemble",
+  "limit": null,
+  "max_pixels": 3211264,
+  "source": "wild",
+  "stop_at": null,
+  "tag": "",
+  "image_dir": null,
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "min_pixels": 1003520,
+  "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+  "git_dirty": true
+}

@@ -1,0 +1,37 @@
+{
+  "subset": "phase4_dev",
+  "pipeline": "raw",
+  "model": "Qwen/Qwen3.5-9B",
+  "longest_edge": 2048,
+  "enable_thinking": false,
+  "decoding": "greedy",
+  "max_new_tokens": 128,
+  "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+  "git_dirty": true,
+  "resumed_with": [
+    {
+      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_dirty": true
+    }
+  ]
+}

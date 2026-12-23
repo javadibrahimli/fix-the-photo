@@ -1,0 +1,10 @@
+{
+  "subset": "full",
+  "pipeline": "rectify+oracle_turn",
+  "max_pixels": 3211264,
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "min_pixels": 1003520,
+  "note": "upper bound from the registration to the digital image",
+  "git_commit": "2326c90e6f6b03e30fbe8923bdf2c2ef25388f66",
+  "git_dirty": true
+}
