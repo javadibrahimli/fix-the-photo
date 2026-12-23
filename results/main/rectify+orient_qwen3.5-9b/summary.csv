@@ -1,0 +1,3 @@
+bench,n,accuracy,consistency,accuracy_format_robust,n_distinct,accuracy_distinct,consistency_distinct
+ChartQA,1200,74.08333333333333,64.0,85.58333333333333,900,74.33333333333333,64.0
+TableVQA,800,68.125,44.5,68.125,800,68.125,44.5

@@ -1,0 +1,7 @@
+{
+  "_comment": "DocVQA photos of WildDoc, never used during development: 1,000 question groups (4,000 photos), run once with the frozen system to test whether the method carries over to text documents.",
+  "seed": 5,
+  "groups_per_stratum": {
+    "DocVQA/val": 1000
+  }
+}

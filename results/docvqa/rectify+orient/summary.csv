@@ -1,0 +1,2 @@
+bench,n,accuracy,consistency,accuracy_format_robust,n_distinct,accuracy_distinct,consistency_distinct
+DocVQA,4000,85.97887081741912,76.2,85.97887081741912,4000,85.97887081741912,60.3

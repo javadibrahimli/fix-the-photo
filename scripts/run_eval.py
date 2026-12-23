@@ -31,6 +31,8 @@ def main():
                     help="HH:MM local time; stop cleanly after the current image (resume later)")
     ap.add_argument("--tag", default="", help="suffix for the output directory")
     ap.add_argument("--image-dir", default=None, help="read <index>.png from here when present")
+    ap.add_argument("--model", choices=["qwen2.5-vl-7b", "qwen3.5-9b"], default="qwen2.5-vl-7b",
+                    help="qwen3.5-9b writes to <pipeline>_qwen3.5-9b and needs transformers 5")
     args = ap.parse_args()
 
     rows = pd.read_csv(SUBSET_DIR / f"{args.subset}.csv", dtype={"answer": str, "qid": str})
@@ -38,7 +40,9 @@ def main():
         rows = rows[rows["group"].isin(rows["group"].drop_duplicates().head(args.limit))]
     if args.source == "clean":
         rows = rows[rows["capture"] == 1]
-    run_name = ("clean_" if args.source == "clean" else "") + args.pipeline + args.tag
+    qwen35 = args.model == "qwen3.5-9b"
+    run_name = (("clean_" if args.source == "clean" else "") + args.pipeline + args.tag
+                + ("_qwen3.5-9b" if qwen35 else ""))
     out_dir = ROOT / "results" / args.subset / run_name
     out_dir.mkdir(parents=True, exist_ok=True)
     pred_file = out_dir / "predictions.jsonl"
@@ -57,11 +61,18 @@ def main():
         steps = steps[1:]
     if len(todo):
         from bbl import vlm
-        if args.max_pixels is None:
-            args.max_pixels = vlm.PROJECT_MAX_PIXELS
-        record_config(out_dir / "config.json",
-                      {**vars(args), "model": vlm.MODEL_ID, "min_pixels": vlm.MIN_PIXELS})
-        model = vlm.QwenVL(max_pixels=args.max_pixels)
+        if qwen35:
+            record_config(out_dir / "config.json",
+                          {"subset": args.subset, "pipeline": args.pipeline, "model": vlm.QWEN35_ID,
+                           "longest_edge": vlm.QWEN35_LONGEST_EDGE, "enable_thinking": False,
+                           "decoding": "greedy", "max_new_tokens": 128})
+            model = vlm.Qwen35()
+        else:
+            if args.max_pixels is None:
+                args.max_pixels = vlm.PROJECT_MAX_PIXELS
+            record_config(out_dir / "config.json",
+                          {**vars(args), "model": vlm.MODEL_ID, "min_pixels": vlm.MIN_PIXELS})
+            model = vlm.QwenVL(max_pixels=args.max_pixels)
         t0 = time.time()
         with pred_file.open("a", encoding="utf8") as f:
             for k, r in enumerate(todo.itertuples(index=False), 1):

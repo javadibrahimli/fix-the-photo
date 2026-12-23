@@ -24,5 +24,7 @@ if __name__ == "__main__":
     print(sub.groupby(["bench", "subset"]).size().to_string())
     extract_images(sub)
     print("photos extracted")
-    extract_clean_images(sub)
-    print("clean source images extracted")
+    with_clean = sub[sub["bench"].isin(["ChartQA", "TableVQA"])]
+    if len(with_clean):
+        extract_clean_images(with_clean)
+        print("clean source images extracted")
