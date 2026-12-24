@@ -22,7 +22,7 @@ used.
 | 1 | 400 development photos | Every method, threshold and weight was developed here, together with synthetic text and page-corner labels outside WildDoc |
 | 2 | 2,000 photos | Untouched until phase 1 was frozen; measured once, then the working set for the remaining problems |
 | 3 | all 16,000 ChartQA and TableVQA photos | The frozen system, run once; reported on all photos and separately on the 13,600 outside phases 1 and 2 |
-| Generalisation | 4,000 DocVQA photos; Qwen3.5-9B | The frozen system, unchanged, on a task and on a model never used in development |
+| Generalisation | 4,000 DocVQA photos; Qwen3.5-9B, InternVL3.5-8B | The frozen system, unchanged, on a task and on two models never used in development, one of them from another model family |
 | 4 | 6,832 + 6,768 photos | The 13,600 photos outside phases 1 and 2, split by question group: fixes for the remaining errors are developed on the first half and measured once on the second, which has not been looked at |
 
 ## Phases 1 and 2

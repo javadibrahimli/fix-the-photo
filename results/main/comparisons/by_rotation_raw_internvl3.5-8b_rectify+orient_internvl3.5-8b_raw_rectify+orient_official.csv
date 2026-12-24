@@ -1,0 +1,73 @@
+run,bench,photos,n,accuracy
+raw_internvl3.5-8b,all,registered,1496,54.81283422459893
+raw_internvl3.5-8b,all,upright,675,73.18518518518519
+raw_internvl3.5-8b,all,rotated,821,39.707673568818514
+raw_internvl3.5-8b,all,90 cw,226,45.57522123893805
+raw_internvl3.5-8b,all,180 cw,238,12.605042016806722
+raw_internvl3.5-8b,all,270 cw,357,54.061624649859944
+raw_internvl3.5-8b,ChartQA,registered,982,55.90631364562119
+raw_internvl3.5-8b,ChartQA,upright,416,78.60576923076923
+raw_internvl3.5-8b,ChartQA,rotated,566,39.2226148409894
+raw_internvl3.5-8b,ChartQA,90 cw,161,44.72049689440994
+raw_internvl3.5-8b,ChartQA,180 cw,177,10.16949152542373
+raw_internvl3.5-8b,ChartQA,270 cw,228,57.89473684210527
+raw_internvl3.5-8b,TableVQA,registered,514,52.723735408560316
+raw_internvl3.5-8b,TableVQA,upright,259,64.47876447876449
+raw_internvl3.5-8b,TableVQA,rotated,255,40.78431372549019
+raw_internvl3.5-8b,TableVQA,90 cw,65,47.69230769230769
+raw_internvl3.5-8b,TableVQA,180 cw,61,19.672131147540984
+raw_internvl3.5-8b,TableVQA,270 cw,129,47.286821705426355
+rectify+orient_internvl3.5-8b,all,registered,1496,77.80748663101605
+rectify+orient_internvl3.5-8b,all,upright,675,77.48148148148148
+rectify+orient_internvl3.5-8b,all,rotated,821,78.07551766138855
+rectify+orient_internvl3.5-8b,all,90 cw,226,76.54867256637168
+rectify+orient_internvl3.5-8b,all,180 cw,238,78.99159663865547
+rectify+orient_internvl3.5-8b,all,270 cw,357,78.43137254901961
+rectify+orient_internvl3.5-8b,ChartQA,registered,982,82.58655804480651
+rectify+orient_internvl3.5-8b,ChartQA,upright,416,80.76923076923077
+rectify+orient_internvl3.5-8b,ChartQA,rotated,566,83.92226148409894
+rectify+orient_internvl3.5-8b,ChartQA,90 cw,161,81.36645962732919
+rectify+orient_internvl3.5-8b,ChartQA,180 cw,177,86.4406779661017
+rectify+orient_internvl3.5-8b,ChartQA,270 cw,228,83.77192982456141
+rectify+orient_internvl3.5-8b,TableVQA,registered,514,68.67704280155642
+rectify+orient_internvl3.5-8b,TableVQA,upright,259,72.2007722007722
+rectify+orient_internvl3.5-8b,TableVQA,rotated,255,65.09803921568627
+rectify+orient_internvl3.5-8b,TableVQA,90 cw,65,64.61538461538461
+rectify+orient_internvl3.5-8b,TableVQA,180 cw,61,57.377049180327866
+rectify+orient_internvl3.5-8b,TableVQA,270 cw,129,68.9922480620155
+raw,all,registered,1496,59.157754010695186
+raw,all,upright,675,72.0
+raw,all,rotated,821,48.59926918392205
+raw,all,90 cw,226,52.21238938053098
+raw,all,180 cw,238,40.33613445378151
+raw,all,270 cw,357,51.820728291316534
+raw,ChartQA,registered,982,57.63747454175153
+raw,ChartQA,upright,416,71.15384615384616
+raw,ChartQA,rotated,566,47.70318021201413
+raw,ChartQA,90 cw,161,48.4472049689441
+raw,ChartQA,180 cw,177,37.28813559322034
+raw,ChartQA,270 cw,228,55.26315789473685
+raw,TableVQA,registered,514,62.06225680933852
+raw,TableVQA,upright,259,73.35907335907336
+raw,TableVQA,rotated,255,50.588235294117645
+raw,TableVQA,90 cw,65,61.53846153846154
+raw,TableVQA,180 cw,61,49.18032786885246
+raw,TableVQA,270 cw,129,45.73643410852713
+rectify+orient,all,registered,1496,73.52941176470588
+rectify+orient,all,upright,675,73.62962962962963
+rectify+orient,all,rotated,821,73.44701583434835
+rectify+orient,all,90 cw,226,71.68141592920354
+rectify+orient,all,180 cw,238,77.31092436974791
+rectify+orient,all,270 cw,357,71.98879551820728
+rectify+orient,ChartQA,registered,982,75.050916496945
+rectify+orient,ChartQA,upright,416,74.03846153846155
+rectify+orient,ChartQA,rotated,566,75.79505300353357
+rectify+orient,ChartQA,90 cw,161,71.42857142857143
+rectify+orient,ChartQA,180 cw,177,79.09604519774011
+rectify+orient,ChartQA,270 cw,228,76.31578947368422
+rectify+orient,TableVQA,registered,514,70.62256809338521
+rectify+orient,TableVQA,upright,259,72.97297297297297
+rectify+orient,TableVQA,rotated,255,68.23529411764706
+rectify+orient,TableVQA,90 cw,65,72.3076923076923
+rectify+orient,TableVQA,180 cw,61,72.1311475409836
+rectify+orient,TableVQA,270 cw,129,64.34108527131784

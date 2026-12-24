@@ -50,10 +50,34 @@ class Qwen35:
             image = image.resize((round(image.width * s), round(image.height * s)), Image.BICUBIC)
         messages = [{"role": "user", "content": [
             {"type": "image"}, {"type": "text", "text": prompt}]}]
-        text = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
-                                                  enable_thinking=False)
+        text = self.template(messages)
         inputs = self.processor(text=[text], images=[image], return_tensors="pt").to("cuda")
         out = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False)
         new = out[:, inputs["input_ids"].shape[1]:]
         pred = self.processor.batch_decode(new, skip_special_tokens=True)[0]
         return pred.replace("<think>", "").replace("</think>", "").strip()
+
+    def template(self, messages) -> str:
+        return self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                                  enable_thinking=False)
+
+
+INTERNVL_ID = "OpenGVLab/InternVL3_5-8B-HF"
+INTERNVL_LONGEST_EDGE = 2048
+INTERNVL_MAX_PATCHES = 12             # official dynamic tiling, plus a thumbnail tile
+
+
+class InternVL35(Qwen35):
+    def __init__(self, model_id=INTERNVL_ID, longest_edge=INTERNVL_LONGEST_EDGE,
+                 max_patches=INTERNVL_MAX_PATCHES, max_new_tokens=128):
+        from transformers import InternVLForConditionalGeneration
+        self.model = InternVLForConditionalGeneration.from_pretrained(
+            model_id, dtype=torch.bfloat16, device_map="cuda", attn_implementation="sdpa").eval()
+        self.processor = AutoProcessor.from_pretrained(model_id)
+        self.processor.image_processor.crop_to_patches = True
+        self.processor.image_processor.max_patches = max_patches
+        self.longest_edge = longest_edge
+        self.max_new_tokens = max_new_tokens
+
+    def template(self, messages) -> str:
+        return self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)

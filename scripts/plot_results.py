@@ -31,6 +31,8 @@ PAPER_ROWS = [
 PAPER_DIGITAL_7B = {"DocVQA": 93.9, "ChartQA": 87.6, "TableVQA": 75.9}
 # DocIntent (arXiv 2608.29037), Table 4: Qwen3.5-9B without and with DocIntent
 DOCINTENT_9B = {"DocVQA": (82.5, 85.4), "ChartQA": (51.9, 53.6), "TableVQA": (71.1, 75.7)}
+MODELS = [("Qwen2.5-VL-7B", "7b", ""), ("Qwen3.5-9B", "9b", "_qwen3.5-9b"), ("InternVL3.5-8B", "ivl", "_internvl3.5-8b")]
+TURNS = [(0, "upright"), (90, "90° cw"), (180, "180°"), (270, "270° cw")]
 
 
 def one(v: float) -> str:
@@ -52,7 +54,7 @@ def on_subset(subset: str, run: str, rows: str) -> dict:
 
 def numbers() -> dict:
     n = {}
-    for model, tag in (("7b", ""), ("9b", "_qwen3.5-9b")):
+    for _, model, tag in MODELS:
         for run in ("raw", "rectify+orient"):
             n[(model, run)] = {"DocVQA": summary("docvqa", run + tag)["DocVQA"]}
             if model == "7b":
@@ -121,14 +123,13 @@ def figure_literature(n: dict, out: Path):
 
 
 def figure_generalisation(n: dict, out: Path):
-    fig = plt.figure(figsize=(10.2, 3.9), dpi=100)
+    fig = plt.figure(figsize=(10.2, 5.0), dpi=100)
     fig.patch.set_facecolor("white")
-    a = fig.add_axes([0.105, 0.13, 0.5, 0.7])
+    a = fig.add_axes([0.105, 0.1, 0.5, 0.78])
     clean(a)
-    groups = [("Qwen2.5-VL-7B", "7b"), ("Qwen3.5-9B", "9b")]
-    y, ticks, labels = 8.6, [], []
-    for gname, key in groups:
-        a.text(41, y + 0.75, gname, fontsize=9.5, weight="bold", color=INK, va="center")
+    y, ticks, labels = 12.9, [], []
+    for gname, key, _ in MODELS:
+        a.text(36, y + 0.75, gname, fontsize=9.5, weight="bold", color=INK, va="center")
         for task in TASKS:
             r, c = n[(key, "raw")][task], n[(key, "rectify+orient")][task]
             a.plot([r, c], [y, y], color="#b9c9e6", lw=3.2, solid_capstyle="round", zorder=2)
@@ -142,16 +143,16 @@ def figure_generalisation(n: dict, out: Path):
             y -= 1
         y -= 1.3
     a.set_yticks(ticks, labels, fontsize=9)
-    a.set_xlim(40, 95)
-    a.set_ylim(0.9, 9.9)
+    a.set_xlim(35, 95)
+    a.set_ylim(-0.2, 14.2)
     a.set_xlabel("Accuracy (%)", fontsize=9, color=MUTED)
     a.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=RAW, ms=6, label="raw photo"),
                       Line2D([], [], marker="o", ls="", color=OURS, ms=6, label="after our preprocessing")],
              loc="lower right", frameon=False, fontsize=8.2)
-    a.set_title("(a) Raw photo and corrected photo, same photos for both models", loc="left", fontsize=10.5,
+    a.set_title("(a) Raw photo and corrected photo, the same photos for all three models", loc="left", fontsize=10.5,
                 color=INK, pad=8)
 
-    b = fig.add_axes([0.73, 0.13, 0.25, 0.7])
+    b = fig.add_axes([0.73, 0.1, 0.25, 0.78])
     clean(b)
     for i, task in enumerate(TASKS):
         ours = n[("9b", "rectify+orient")][task] - n[("9b", "raw")][task]
@@ -172,11 +173,63 @@ def figure_generalisation(n: dict, out: Path):
     plt.close(fig)
 
 
+def by_turn() -> dict:
+    match = pd.read_csv(ROOT / "results" / "full" / "clean_match.csv")
+    match = match[match["valid"]].set_index("index")["rotation_cw"]
+    idx = pd.read_csv(ROOT / "data" / "subsets" / "phase4_dev.csv")["index"]
+    res = {}
+    for _, key, tag in MODELS:
+        for run in ("raw", "rectify+orient"):
+            subset = "full" if key == "7b" else "phase4_dev"
+            s = pd.read_csv(ROOT / "results" / subset / (run + tag) / "scored.csv", dtype={"answer": str},
+                            keep_default_na=False).set_index("index")
+            s = s.loc[s.index.intersection(idx).intersection(match.index)]
+            turn = match.loc[s.index]
+            res[(key, run)] = {t: (s["score"][turn == t].mean() * 100, int((turn == t).sum())) for t, _ in TURNS}
+    return res
+
+
+def figure_rotation(res: dict, out: Path):
+    fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.3), dpi=100, sharey=True)
+    fig.patch.set_facecolor("white")
+    fig.subplots_adjust(left=0.07, right=0.99, top=0.86, bottom=0.2, wspace=0.08)
+    xs = list(range(len(TURNS)))
+    for ax, (name, key, _) in zip(axes, MODELS):
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        ax.grid(axis="y", color=GRID, lw=0.6, zorder=0)
+        ax.tick_params(colors=MUTED, labelsize=8.5, length=2.5, width=0.6)
+        raw = [res[(key, "raw")][t][0] for t, _ in TURNS]
+        fix = [res[(key, "rectify+orient")][t][0] for t, _ in TURNS]
+        ax.plot(xs, raw, color=RAW, lw=1.1, zorder=2)
+        ax.plot(xs, fix, color=OURS, lw=1.6, zorder=3)
+        ax.scatter(xs, raw, s=34, c="white", edgecolors=RAW, linewidths=1.1, zorder=4)
+        ax.scatter(xs, fix, s=42, c=OURS, zorder=5)
+        for x, r, c in zip(xs, raw, fix):
+            ax.text(x, r - 4.2, one(r), ha="center", va="top", fontsize=8, color=MUTED)
+            ax.text(x, c + 3.2, one(c), ha="center", va="bottom", fontsize=8.2, color=OURS, weight="bold")
+        n = [res[(key, "raw")][t][1] for t, _ in TURNS]
+        ax.set_xticks(xs, [f"{lab}\n{k:,} photos" for (_, lab), k in zip(TURNS, n)], fontsize=8.5)
+        ax.set_xlim(-0.45, len(TURNS) - 0.55)
+        ax.set_ylim(0, 100)
+        ax.set_title(name, fontsize=10.5, color=INK, pad=6)
+    axes[0].set_ylabel("Accuracy (%)", fontsize=9, color=MUTED)
+    axes[0].legend(handles=[Line2D([], [], marker="o", color=RAW, mfc="white", mec=RAW, ms=6, label="raw photo"),
+                            Line2D([], [], marker="o", color=OURS, ms=6, label="after our preprocessing")],
+                   loc="lower left", frameon=False, fontsize=8.2)
+    fig.savefig(out, facecolor="white")
+    plt.close(fig)
+
+
 def main():
     setup()
     n = numbers()
     figure_literature(n, ASSETS / "results_wilddoc.svg")
     figure_generalisation(n, ASSETS / "results_generalisation.svg")
+    rot = by_turn()
+    figure_rotation(rot, ASSETS / "results_rotation.svg")
+    for key, vals in rot.items():
+        print(key, {t: (one(v), k) for t, (v, k) in vals.items()})
     for key, vals in n.items():
         print(key, {t: one(v) for t, v in vals.items() if t in TASKS or t == "WildDoc"})
 
