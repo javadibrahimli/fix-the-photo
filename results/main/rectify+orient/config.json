@@ -9,11 +9,11 @@
   "image_dir": null,
   "model": "Qwen/Qwen2.5-VL-7B-Instruct",
   "min_pixels": 1003520,
-  "git_commit": "fa34887fe0960c72b3274417d93eb49d4bd26962",
+  "git_commit": "90c17e05ab56644efc0ff4f8feac71e80821821e",
   "git_dirty": true,
   "resumed_with": [
     {
-      "git_commit": "9b6c5586dbb6b79661784d83973ee995ea5421cb",
+      "git_commit": "dbf48ac0b28bf4f77bd09dfc85409d489abf6bb2",
       "git_dirty": true
     }
   ]

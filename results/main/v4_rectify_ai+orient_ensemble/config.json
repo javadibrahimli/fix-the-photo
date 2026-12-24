@@ -9,6 +9,6 @@
   "image_dir": null,
   "model": "Qwen/Qwen2.5-VL-7B-Instruct",
   "min_pixels": 1003520,
-  "git_commit": "6a5b18a734017332e23002d5d44d41fd735f4115",
+  "git_commit": "9ed9d9f9c603437390913b5185660c894c06c555",
   "git_dirty": true
 }
