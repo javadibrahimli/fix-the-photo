@@ -9,19 +9,19 @@
   "image_dir": null,
   "model": "Qwen/Qwen2.5-VL-7B-Instruct",
   "min_pixels": 1003520,
-  "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+  "git_commit": "2bb9e60dfba100528b1622cc0180b8310c85bad0",
   "git_dirty": true,
   "resumed_with": [
     {
-      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_commit": "2bb9e60dfba100528b1622cc0180b8310c85bad0",
       "git_dirty": true
     },
     {
-      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_commit": "2bb9e60dfba100528b1622cc0180b8310c85bad0",
       "git_dirty": true
     },
     {
-      "git_commit": "594fe15f5f593cd0b08931e6ffc8f67431e51cd6",
+      "git_commit": "2bb9e60dfba100528b1622cc0180b8310c85bad0",
       "git_dirty": true
     }
   ]

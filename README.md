@@ -17,13 +17,14 @@ Javad Ibrahimli<sup>*</sup> &nbsp;&middot;&nbsp; Deniz Karhan<sup>*</sup>
 
 <sub><sup>*</sup> Authors contributed equally to this work</sub>
 
-**[Method](#method)** &nbsp;&middot;&nbsp; **[Results](#results)** &nbsp;&middot;&nbsp;
+**[Project page](https://javadibrahimli.github.io/projects/fix-the-photo/)** &nbsp;&middot;&nbsp; **[Method](#method)** &nbsp;&middot;&nbsp; **[Results](#results)** &nbsp;&middot;&nbsp;
 **[Reproduce](#reproducing-the-results)** &nbsp;&middot;&nbsp; **[Development log](docs/development.md)** &nbsp;&middot;&nbsp;
 **[Citation](#citation)**
 
 <a href="https://arxiv.org/abs/2505.11015"><img src="https://img.shields.io/badge/WildDoc-EMNLP%202025-B31B1B?style=flat&logo=arxiv&logoColor=white" alt="WildDoc paper, EMNLP 2025"></a>
 <a href="https://huggingface.co/datasets/ByteDance/WildDoc"><img src="https://img.shields.io/badge/dataset-WildDoc-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="WildDoc dataset on Hugging Face"></a>
 <a href="https://huggingface.co/Qwen"><img src="https://img.shields.io/badge/models-Qwen2.5--VL--7B%20%C2%B7%20Qwen3.5--9B%20(frozen)-615CED?style=flat&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAACcAAAAoCAYAAAB99ePgAAAHLElEQVR42q2Ya4yUVxnHf88578yyCwvsQpcCESwQy6UsS9mFli%2BjTWtIaiNq1hpNrDatSeMHjY2aNG1aEtNEqEabqNVoTPxidVSSxqRemtiNiUhk3AWkarlUgglQiLAXht2Z9z1%2FP8w7y95mZ6bsmZz5NOfMc%2Fv%2Fn%2F9zjKaXHEBHL2snyrwaAnsAB8iMce945caQPS3kwRJuY7mmT%2FRjYGG8xCvBsRcBYICTaE2Mr7T36NNgCf3yt2OcNWeYPHlLlu%2FUIxPiNcXEGNGUXwQMEBfbWtn6v1aKjGFsIMx7bx6BhdswTgbY1n6id%2F7NccHdCM2KvogtIvLGc2OD9o3mymW6gVHDZ3N4Biw%2B%2F7a%2BKMdmYhIMP0cunAKS8Vh7t45PxBiWJn8OiyIPmSxvDR%2BzczMNtGZAsOp%2BVo7c4F%2BCZQire941XFdFbzw2NmS%2FqpZO44BIQTBW5IAcHQRCA46JpM4nkCghlmhLAj9c06cV5AnVYLhGQbCsTz1BPEFCmDOdcwXF8PNu8BgRgViOzpESz4GpEoxp3suRm2HsAIF%2BjLwlbd06HBz7mY3QhVgCMGOiPcu2d9P6i24h0QIDc0A%2BLydkbXAPAWHvgRsbibIIeBa5LJuBc%2FRjUWqYOnr1vgAPRsYiQLFRVsKbIwU7a8Bi05uJsSlFqVvwyDkMcS0kFFLuCwayzt1suTnBAI6V00AvRiLHvtFBO3Ln%2FVo%2FfIOTEq1prdoCRq1sERkTXyset0PVOneG6eY435WxUjETiokVEyuhJFgaB76Xyym6dMTOe89ByxAhTCzQFiIiQ%2BDMmtW8DHIVxIIt7dWnymV%2BrkACM1BYZXt4cmzIfrw%2Bp0VXrvNTwX5XIXC7jQgq%2FQoy3ok8nx0t2NGpRGxt3Tob4K4pDZwZvdKAS61dbLn2hg0DbHhQ65ZkWFR6LxYFLEmpKAuUYzR2jfMXC1as1v9kvlu3q6xKxKyGfzERkQ8cvHHCvs4uZShYeeEBO1tiWVu3Dgdjf8r6rkb4ZUYp49k%2BMshZcng%2BWEdpTF0H0i6Tt6TzPq1NAp8pjbMyiBBFKPIcGz5mv57VW%2B%2FYq42jYwwiFtesIZEQ4V3gcPGEfXxq%2F2tG0SzZRWcScxTHhmmsYODFC2NDdmBab73yFzvrjW%2Bbx6Ea0TA8MYmMjy3bpQ%2BRb1JI9uPAQkh4QY4NKk9hhZiyYuIk8OyKXt09o7fKtS3nJQX%2Bi8NBTQMRUCrxrf5%2BefKTEamvaPKEjl7do8AXUhLPYkTpziCQEd0sc2hqb3XkcFcGbCzjecYqLF1Le3kSEjw7Xz%2FN58EScg0IgH7MMJXKvKTUkFmlU2n%2BieCRpT16qJoZS713EmFxD0cC7CGpISRTajG4tLqLLefeYLQCGNN8iqZ9hx6Ojd8qrnkvQILDmzi5u4N7B7oq6BD9YGZqiXjaqmKnlnwMJHKsvnyVZ8BCpZ5qgCCPtm5VNhaHVBEN85VBJTOO7YXrPE7eEpvpZVu3fhEcn6S2lwKEUco4ukeHOFNJ04wBJaeIAYvbe%2FSlMnyH%2BaM2i%2FQ7W9huM6V41x7uGC2mUryWlK9LLZW77uxhxXDgn4KOhmR95e6Axzn4gZspxYtl9sqRqfa%2ButRyrx6YRS3pXSOB5%2BVYQUAN92DDEZACn7MpnmpNH53XJjidehrqyPhKAcPgRz5AX746e1ZoJnT0sm28xN%2BlydZozQgC4Kqb4qlGyjybDjBxA%2FOFT1G98%2FW3eRwskFOU4qlCHY5MSk3NKJeAwzKeb1q1n3X1asNoiVMSLU2MjQHDHFx4fwfb3hqgCBbad%2BnhOKlLHZXanVo%2BRoKjxcTxrffR5ybZOMtmHIua9NQQFsS6C8OsBrRpn1rickPUITzeIqLJ7Wkxg2yGLxd%2BZOWoqjpDQoHANRzLmzAwYDiDk53LuDCK6eJFPYVjSx3qEIZ5eDEkZAXtiOAixrOOw9cL9meQs2kct0NflXFQMWWsDmJvKeVMZHx0dNBe69qjVSM3OcV81CESPN6JPxVP2AO1VYxVG3dF0qzPkX33Gv%2BQY6Pi%2BdNiIpDB%2BcDvi8dtn4C2Hfq%2BjKdUe7YVENLU7R4uMMQmMqzlFkd2oSpn2sxXnvZd2hMn%2FMzEXVZ7ypIqKR1sb%2BHRy0ftP8v61FOa4G%2FS5Jma5G0JP7l50p6opwttrnBu2qeWjGdd5OegkwmgBYrjJGf%2BwFlLw7%2B4R6%2FG8CjzR00Go4uzbLla4NKcba%2F2E5gJ5M78ziaA0429EMmbWWKwUYFgVnMWCRbhvXjxasEuVnvvfPfP4aEFkPF8HbQeSP8yh4UBSOCwc%2FSm9TYXsToCZ1Z08PIYcgyQLOyza%2B35gFUP0TZymVOCdbNePNOJ3hufGBu03zQ6gyzMk0L6Z0t61J8Yv1Q8hSerIAj8cfyEfbiZV%2FaFeZDJWwLyN4Ys78UhcxTTWURUIP%2FXFs%2BTqkRZjd77fxh5rMSqC2AhAAAAAElFTkSuQmCC" alt="Qwen2.5-VL-7B and Qwen3.5-9B, frozen"></a>
+<a href="https://huggingface.co/OpenGVLab/InternVL3_5-8B-HF"><img src="https://img.shields.io/badge/model-InternVL3.5--8B%20(frozen)-2E6BE6?style=flat&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y%2BmAAAAflBMVEVjmP9gnv8Ua%2FFglv9Jiv8ABPt1e%2F8MVOCLrv%2BEq%2F8NWOwMVOOCrf%2BBq%2F%2F6%2Bv8A%2F%2F86h%2F8AP789gv9%2F%2F%2F8ASLYAf38AAABIi%2F5Nk%2F%2BKt%2F9%2BqP9%2Bp%2F8NV%2BmSwv9Gh%2F59p%2F8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9ZHOzAAAAIHRSTlOfFA7PWQICWR9Z4Zz2oAEBFwRsAgcCAPn%2B%2FlBu%2Bv4r7N9m0JsAAAFoSURBVHjadZJbdoMwDEQl2caYV5KmtQ0hZP%2B77MhACj0th59kNLqSGIr74%2BQSfz10%2FOH%2BEcUtxFHkLFabGCkbjrE6O1mbOXdNKbFdYnWQ0SsOarQpE%2Bdkj2YyPaP6wgZG0oKDTI%2FnA2ZXjNqZMsbYtqJ6pAAz5bTYnKiglzfz9ZpGw4sxEZ1LAeO9XMq0NE5mnHp7xf%2FmnkpBtlGKCCjhHcNC2WqBaMEmAjqNmItCsJi5FGD79Qg1oJ1ypzHAtKLXO%2BIIK9R00%2BvFMC5a8L4QOtLGrSlVlJL1jRe5OYi8Qx%2FP8KGXMDLPjS%2FMgU0XAO0A7a8YOcMIZ%2BsFouP%2BsUMH3UOaVnwDN5XvX4PYF6ju4UTaeZ5br0kYqlj3OzQnLpJC15jgkDXrpr1kwjjz7D%2Fjl%2BwZqmOcuqCbctvMrej3%2F0mf9mYa2foi3dw5mjhn3VH0fpPOuR3ukQNK3gE9hXoNj%2FydeJj5mNtvnHA0D5S3voEAAAAASUVORK5CYII%3D" alt="InternVL3.5-8B, frozen"></a>
 <a href="https://opencv.org/"><img src="https://img.shields.io/badge/preprocessing-OpenCV-5C3EE8?style=flat&logo=opencv&logoColor=white" alt="Preprocessing with OpenCV"></a>
 <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.10+"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-555555?style=flat&logo=gnu&logoColor=white" alt="GPL-3.0 license"></a>
@@ -50,15 +51,16 @@ no neural network, so any model, small or large, gets the most out of what it al
 
 <div align="center">
 
-| **+11.9** | **+6.3** | **+7.0** | **0** |
-|:---:|:---:|:---:|:---:|
-| points on all 16,000 ChartQA and TableVQA photos | points on 4,000 DocVQA photos never used in development | points on a newer model, Qwen3.5-9B, nothing retuned | changes to the model; no GPU for the preprocessing |
+| **+11.9** | **+6.3** | **+7.0** | **+18.0** | **0** |
+|:---:|:---:|:---:|:---:|:---:|
+| points on all 16,000 ChartQA and TableVQA photos | points on 4,000 DocVQA photos never used in development | points on a newer model, Qwen3.5-9B, nothing retuned | points on another model family, InternVL3.5-8B, nothing retuned | changes to the model; no GPU for the preprocessing |
 
 </div>
 
-With the preprocessing, Qwen2.5-VL-7B scores above the ten times larger Qwen2.5-VL-72B on all three tasks of WildDoc,
-and its gain on Qwen3.5-9B is roughly two to three times that of DocIntent, the only other method that reports a same-model
-gain on this benchmark.
+**With the preprocessing, Qwen2.5-VL-7B scores above the ten times larger Qwen2.5-VL-72B on all three tasks of WildDoc.**
+Its gain on Qwen3.5-9B is roughly two to three times that of DocIntent, the only other method that reports a same-model
+gain on this benchmark, and the more a model suffers from rotated photos, the more it gains: InternVL3.5-8B answers 13%
+of the questions on upside-down photos, and 72% after the preprocessing.
 
 ## The problem
 
@@ -191,32 +193,47 @@ against 87.6 and 75.9), and our raw DocVQA and TableVQA scores match it. Only ou
 below the paper's, for a reason we could not find. The conservative comparison is therefore against the paper's own
 raw numbers: **+6.2 on DocVQA, +6.5 on ChartQA and +8.6 on TableVQA**.
 
-### Generalisation to a new task and a newer model
+### Generalisation to a new task and other models
 
 <p align="center">
-<img src="docs/assets/results_generalisation.svg" width="900" alt="(a) Raw and corrected accuracy on the same photos for two models. Qwen2.5-VL-7B: DocVQA 79.6 to 86.0, ChartQA 59.6 to 71.0, TableVQA 55.1 to 64.1. Qwen3.5-9B: DocVQA 80.6 to 86.2, ChartQA 69.2 to 74.7, TableVQA 61.6 to 69.9. (b) Gain on Qwen3.5-9B: ours +5.6 DocVQA, +5.5 ChartQA, +8.2 TableVQA; DocIntent +2.9, +1.7, +4.6.">
+<img src="docs/assets/results_generalisation.svg" width="900" alt="(a) Raw and corrected accuracy on the same photos for three models. Qwen2.5-VL-7B: DocVQA 79.6 to 86.0, ChartQA 59.6 to 71.0, TableVQA 55.1 to 64.1. Qwen3.5-9B: DocVQA 80.6 to 86.2, ChartQA 69.2 to 74.7, TableVQA 61.6 to 69.9. InternVL3.5-8B: DocVQA 62.0 to 77.8, ChartQA 58.3 to 78.7, TableVQA 43.2 to 58.3. (b) Gain on Qwen3.5-9B: ours +5.6 DocVQA, +5.5 ChartQA, +8.2 TableVQA; DocIntent +2.9, +1.7, +4.6.">
 </p>
 
 <p align="center"><sub><b>Figure 4.</b> (a) The frozen system on DocVQA, a task never used in development, and on
-Qwen3.5-9B, a model never used in development; the same photos for both models. (b) Gain over the raw photo on
-Qwen3.5-9B, this work against DocIntent.</sub></p>
+Qwen3.5-9B and InternVL3.5-8B, two models never used in development; the same photos for all three models. (b) Gain
+over the raw photo on Qwen3.5-9B, this work against DocIntent.</sub></p>
 
 <div align="center">
 
-<sub><b>Table 3.</b> Same photos, both models. ChartQA and TableVQA: 6,832 photos not used in development.</sub>
+<sub><b>Table 3.</b> Same photos, all three models. ChartQA and TableVQA: 6,832 photos not used in development.</sub>
 
-| Task | Photos | Qwen2.5-VL-7B | Qwen3.5-9B |
-|:---|:---:|:---:|:---:|
-| DocVQA | 4,000 | 79.6 → **86.0** (+6.3) | 80.6 → **86.2** (+5.6) |
-| ChartQA | 4,300 | 59.6 → **71.0** (+11.4) | 69.2 → **74.7** (+5.5) |
-| TableVQA | 2,532 | 55.1 → **64.1** (+9.0) | 61.6 → **69.9** (+8.2) |
+| Task | Photos | Qwen2.5-VL-7B | Qwen3.5-9B | InternVL3.5-8B |
+|:---|:---:|:---:|:---:|:---:|
+| DocVQA | 4,000 | 79.6 → **86.0** (+6.3) | 80.6 → **86.2** (+5.6) | 62.0 → **77.8** (+15.7) |
+| ChartQA | 4,300 | 59.6 → **71.0** (+11.4) | 69.2 → **74.7** (+5.5) | 58.3 → **78.7** (+20.4) |
+| TableVQA | 2,532 | 55.1 → **64.1** (+9.0) | 61.6 → **69.9** (+8.2) | 43.2 → **58.3** (+15.1) |
 
 </div>
 
-All gains have McNemar p < 0.001; on DocVQA the 95% intervals are 5.3 to 7.4 (7B) and 4.6 to 6.7 (9B). Qwen3.5-9B
-runs with thinking off, greedy decoding and the longest image edge capped at 2,048 pixels, as in DocIntent. It starts
-higher on raw ChartQA photos, so less is left to recover there; on DocVQA and TableVQA the gains of the two models are
-similar. With the preprocessing, the older 7B scores above Qwen3.5-9B on raw photos on all three tasks.
+All gains have McNemar p < 0.001; on DocVQA the 95% intervals are 5.3 to 7.4 (7B), 4.6 to 6.7 (9B) and 14.1 to 17.4
+(InternVL). Qwen3.5-9B runs with thinking off, greedy decoding and the longest image edge capped at 2,048 pixels, as in
+DocIntent. It starts higher on raw ChartQA photos, so less is left to recover there; on DocVQA and TableVQA the gains of
+the two Qwen models are similar. With the preprocessing, the older 7B scores above Qwen3.5-9B on raw photos on all three tasks.
+
+InternVL3.5-8B comes from another model family and gains the most: +15.7 on DocVQA, +20.4 on ChartQA and +15.1 on
+TableVQA. It runs with its official tiling (up to 12 tiles of 448 pixels and a thumbnail), greedy decoding and the
+longest image edge capped at 2,048 pixels. Our raw TableVQA score equals the one DocIntent reports for this model
+(43.2); our raw DocVQA and ChartQA scores are higher (62.0 and 58.3 against 56.1 and 48.3), as they are for Qwen3.5-9B.
+Figure 5 shows where the gains come from. On the raw photos, InternVL3.5-8B is the model most hurt by rotation: it
+answers 13.1% of the questions on upside-down photos and 67.5% on upright ones. After the preprocessing, the accuracy of
+each model varies by at most 5.3 points across the four rotations, against up to 54.4 points on the raw photos.
+
+<p align="center">
+<img src="docs/assets/results_rotation.svg" width="900" alt="Accuracy by capture rotation, raw photo against corrected photo, for three models. Upright, 90 degrees clockwise, 180 degrees, 270 degrees clockwise. Qwen2.5-VL-7B raw 65.0, 52.9, 41.3, 50.7; corrected 68.7, 67.3, 67.5, 66.8. Qwen3.5-9B raw 70.3, 62.6, 56.7, 58.8; corrected 71.7, 75.3, 70.0, 71.5. InternVL3.5-8B raw 67.5, 47.5, 13.1, 46.6; corrected 70.8, 69.5, 71.7, 69.1.">
+</p>
+
+<p align="center"><sub><b>Figure 5.</b> Accuracy by how the photo was captured, on the 5,313 of the 6,832 ChartQA and
+TableVQA photos that can be registered to their digital image; the same photos for all three models.</sub></p>
 
 [DocIntent](https://arxiv.org/abs/2608.29037) is a training-free agent that calls neural restoration tools and uses
 2.6 to 3.6 times as many tokens per question. On the same base model it gains +2.9 on DocVQA, +1.7 on ChartQA and +4.6
@@ -243,7 +260,7 @@ digital image.</sub>
 <img src="docs/assets/orientation_example.jpg" width="900" alt="Three photos: a ChartQA chart captured upside down, a TableVQA table captured sideways and a ChartQA chart captured sideways. For each, the page is found, the perspective removed, and the first version either leaves the page as it is or turns it the wrong way, while the new method turns it upright. The digital original is shown for reference.">
 </p>
 
-<p align="center"><sub><b>Figure 5.</b> Photos captured upside down or sideways: the first version leaves them or
+<p align="center"><sub><b>Figure 6.</b> Photos captured upside down or sideways: the first version leaves them or
 turns them the wrong way, the final system turns them upright.</sub></p>
 
 ### What is left
@@ -271,8 +288,8 @@ did not help, and the errors we found in the benchmark itself are in the [develo
 
 ## Limitations
 
-- Two models of one family were tested. Closed models such as GPT-4o lose far more on WildDoc photos and remain
-  untested.
+- Three open models from two families were tested. Closed models such as GPT-4o lose far more on WildDoc photos and
+  remain untested.
 - Our raw ChartQA score is 6.6 points below the paper's; the 3.2-megapixel input cap does not explain it.
 - DocVQA was measured on 1,000 of its 5,349 questions.
 - DocIntent is compared on the same base model, but not on the same photos and settings.
@@ -305,7 +322,7 @@ python scripts/match_clean.py --subset full          # registration of every pho
 python scripts/eval_orientation_photos.py --subset full
 ```
 
-Table 3 and Figures 3 and 4. Qwen3.5-9B needs `transformers` 5 and writes to `<pipeline>_qwen3.5-9b`:
+Table 3 and Figures 3 to 5. Qwen3.5-9B and InternVL3.5-8B need `transformers` 5 and write to `<pipeline>_<model>`:
 
 ```bash
 python scripts/make_subset.py configs/subset_docvqa.json
@@ -316,6 +333,10 @@ python scripts/run_eval.py --subset docvqa --pipeline raw --model qwen3.5-9b
 python scripts/run_eval.py --subset docvqa --pipeline rectify+orient --model qwen3.5-9b
 python scripts/run_eval.py --subset phase4_dev --pipeline raw --model qwen3.5-9b
 python scripts/run_eval.py --subset phase4_dev --pipeline rectify+orient --model qwen3.5-9b
+python scripts/run_eval.py --subset docvqa --pipeline raw --model internvl3.5-8b
+python scripts/run_eval.py --subset docvqa --pipeline rectify+orient --model internvl3.5-8b
+python scripts/run_eval.py --subset phase4_dev --pipeline raw --model internvl3.5-8b
+python scripts/run_eval.py --subset phase4_dev --pipeline rectify+orient --model internvl3.5-8b
 python scripts/plot_results.py
 ```
 
@@ -393,9 +414,10 @@ The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+o
 | Topic | Reference |
 |:---|:---|
 | Benchmark | Wang et al., *WildDoc: How Far Are We from Achieving Comprehensive and Robust Document Understanding in the Wild?*, EMNLP 2025 |
-| Models | Qwen Team, *Qwen2.5-VL Technical Report*, arXiv:2502.13923, 2025; Qwen Team, [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B), 2026 |
+| Models | Qwen Team, *Qwen2.5-VL Technical Report*, arXiv:2502.13923, 2025; Qwen Team, [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B), 2026; Wang et al., *InternVL3.5: Advancing Open-Source Multimodal Models in Versatility, Reasoning, and Efficiency*, arXiv:2508.18265, 2025 |
+| Models in Figure 3 | Chen et al., *Expanding Performance Boundaries of Open-Source Multimodal Models with Model, Data, and Test-Time Scaling* (InternVL2.5), arXiv:2412.05271, 2024; OpenAI, *GPT-4o System Card*, arXiv:2410.21276, 2024; Gemini Team, *Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context*, arXiv:2403.05530, 2024 |
 | Datasets | Mathew et al., *DocVQA*, WACV 2021; Masry et al., *ChartQA*, Findings of ACL 2022; Kim et al., *TableVQA-Bench*, arXiv:2404.19205, 2024 |
-| Related work | Huang et al., *DocIntent*, [arXiv:2608.29037](https://arxiv.org/abs/2608.29037), 2026 |
+| Related work | Huang et al., *DocIntent: Answerability-Guided Agentic Restoration for Real-World Document Visual Question Answering*, [arXiv:2608.29037](https://arxiv.org/abs/2608.29037), 2026 |
 | Binarisation | Sauvola and Pietikäinen, *Adaptive document image binarization*, Pattern Recognition, 2000 |
 | Character features | Dalal and Triggs, *Histograms of oriented gradients for human detection*, CVPR 2005 |
 | Degraded training text | Baird, *Document image defect models*, in Structured Document Image Analysis, Springer, 1992 |
@@ -417,6 +439,27 @@ The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+o
   author  = {{Qwen Team}},
   journal = {arXiv preprint arXiv:2502.13923},
   year    = {2025}
+}
+
+@article{wang2025internvl35,
+  title   = {InternVL3.5: Advancing Open-Source Multimodal Models in Versatility, Reasoning, and Efficiency},
+  author  = {Wang, Weiyun and others},
+  journal = {arXiv preprint arXiv:2508.18265},
+  year    = {2025}
+}
+
+@article{chen2024internvl25,
+  title   = {Expanding Performance Boundaries of Open-Source Multimodal Models with Model, Data, and Test-Time Scaling},
+  author  = {Chen, Zhe and others},
+  journal = {arXiv preprint arXiv:2412.05271},
+  year    = {2024}
+}
+
+@article{huang2026docintent,
+  title   = {DocIntent: Answerability-Guided Agentic Restoration for Real-World Document Visual Question Answering},
+  author  = {Huang, Zihan and others},
+  journal = {arXiv preprint arXiv:2608.29037},
+  year    = {2026}
 }
 
 @inproceedings{mathew2021docvqa,
@@ -446,7 +489,7 @@ The evaluated system is `rectify+orient`; with the AI backup it is `rectify_ai+o
 ## Acknowledgements
 
 We thank Assoc. Prof. Dr. Volkan Müjdat Tiryaki for the course and the feedback on this project. The benchmark and its scoring code
-come from the WildDoc authors (ByteDance), the models from the Qwen team, and the optional AI backup uses DocAligner,
+come from the WildDoc authors (ByteDance), the models from the Qwen team and OpenGVLab, and the optional AI backup uses DocAligner,
 PaddleOCR and Tesseract.
 
 ## License

@@ -1,0 +1,38 @@
+{
+  "subset": "phase4_dev",
+  "pipeline": "rectify+orient",
+  "model": "OpenGVLab/InternVL3_5-8B-HF",
+  "longest_edge": 2048,
+  "crop_to_patches": true,
+  "max_patches": 12,
+  "decoding": "greedy",
+  "max_new_tokens": 128,
+  "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+  "git_dirty": true,
+  "resumed_with": [
+    {
+      "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+      "git_dirty": true
+    },
+    {
+      "git_commit": "ecd6be1ed77da52bb616a292b1f2d5eb8a8708bd",
+      "git_dirty": true
+    }
+  ]
+}
