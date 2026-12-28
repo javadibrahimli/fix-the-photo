@@ -79,7 +79,6 @@
     <string name="chat_retry">Retry this answer</string>
     <string name="chat_settings">Configure model</string>
     <string name="settings_model">Model connection</string>
-    <string name="settings_api_body">Use a vision model from OpenAI, Gemini, or any compatible Chat Completions provider. Enter its HTTPS endpoint and model ID.</string>
     <string name="settings_endpoint">API endpoint</string>
     <string name="settings_model_name">Model ID</string>
     <string name="settings_api_key">API key</string>
@@ -88,7 +87,6 @@
     <string name="settings_remove_key">Remove saved key</string>
     <string name="settings_save_model">Save connection</string>
     <string name="settings_gemini">Gemini</string>
-    <string name="settings_openai">OpenAI</string>
     <string name="settings_image">Image processing</string>
     <string name="settings_size">Longest side · %1$d px</string>
     <string name="settings_quality">JPEG quality · %1$d</string>
@@ -102,7 +100,6 @@
     <string name="english">English</string>
     <string name="turkish">Türkçe</string>
     <string name="saved">Saved</string>
-    <string name="offline_badge">Offline</string>
     <string name="error_photo">This photo could not be opened. Choose another image or try again.</string>
     <string name="error_storage">Could not access local storage. Check that the device has free space.</string>
     <string name="error_processing">The image could not be processed. Try a smaller photo.</string>

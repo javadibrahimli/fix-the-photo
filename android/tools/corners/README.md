@@ -44,11 +44,3 @@ Masaüstü JVM üzerinde ardışık tek geçiş, milisaniye. [Ham süreler](timi
 | WildDoc (100) | 48,88 | 46,97 | 234,67 | 262,73 |
 
 Dört doğru doğrulanınca sonraki kurtarma işlemleri atlanır. Kanıt yetersiz olduğunda çizgi araması ek süre getirir. Gerçek fotoğraflarda medyan farkı küçük ve P95 daha yüksek. Cihaz performansı için aynı veriyle Android üzerinde tekrarlı ölçüm gerekir.
-
-## Galeri
-
-[Ana README’deki dört karşılaştırma](../../../README.md#paper-corner-detection) 381 grubundan seçildi. Görsellerdeki çizgiler dedektörün döndürdüğü koordinatları gösterir. Testin yazdırdığı geçici klasörü RESULTS değişkenine atayın. Matplotlib kuruluysa Android klasöründen çalıştırın.
-
-```sh
-MPLBACKEND=Agg python3 tools/corners/gallery.py "$RESULTS/381" ../docs/assets/corners
-```

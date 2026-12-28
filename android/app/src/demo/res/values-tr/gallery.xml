@@ -1,0 +1,8 @@
+<resources>
+    <string name="demo_title">Örnekleri incele</string>
+    <string name="demo_hint">Dört çevrimdışı belgeyi geçerli ayarlarla deneyin.</string>
+    <string name="demo_a">Eğik belge</string>
+    <string name="demo_b">Zayıf kontrast</string>
+    <string name="demo_c">Ters sayfa</string>
+    <string name="demo_d">Karanlık ekran</string>
+</resources>

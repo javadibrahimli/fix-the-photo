@@ -139,20 +139,24 @@ internal class PageDetector(private val neural: NeuralPage?) {
                 blurred = mat().also { Imgproc.GaussianBlur(gray, it, Size(5.0, 5.0), 1.0) }
                 edges = mat().also { Imgproc.Canny(blurred, it, 25.0, 75.0) }
                 preview("first",edges)
-                val edgeSources = mutableListOf(mat().also { Imgproc.morphologyEx(edges, it, Imgproc.MORPH_CLOSE, kernel(5, 5)) })
+                val closeEdges = kernel(5, 5)
+                val edgeSources = mutableListOf(mat().also { Imgproc.morphologyEx(edges, it, Imgproc.MORPH_CLOSE, closeEdges) })
                 for ((low, high) in listOf(50.0 to 150.0, 90.0 to 220.0)) {
-                    val edge = mat().also { Imgproc.Canny(blurred, it, low, high) }
+                    val edge = mat()
+                    Imgproc.Canny(blurred, edge, low, high)
                     Core.bitwise_or(edges, edge, edges)
-                    edgeSources.add(mat().also { Imgproc.morphologyEx(edge, it, Imgproc.MORPH_CLOSE, kernel(5, 5)) })
+                    Imgproc.morphologyEx(edge, edge, Imgproc.MORPH_CLOSE, closeEdges)
+                    edgeSources.add(edge)
                 }
                 val distance = mat()
-                val inverted = mat().also { Core.bitwise_not(edges, it) }
-                Imgproc.distanceTransform(inverted, distance, Imgproc.DIST_L2, 3)
+                val scratch = mat()
+                Core.bitwise_not(edges, scratch)
+                Imgproc.distanceTransform(scratch, distance, Imgproc.DIST_L2, 3)
                 val pixels = gray.bytes()
-                val saturation = mat().also { Core.extractChannel(hsv(work), it, 1) }
-                val neutral = mat().also { Imgproc.threshold(saturation, it, 64.0, 255.0, Imgproc.THRESH_BINARY_INV) }
+                Core.extractChannel(hsv(work), scratch, 1)
+                val neutral = mat().also { Imgproc.threshold(scratch, it, 64.0, 255.0, Imgproc.THRESH_BINARY_INV) }
                 val closePaper = kernel(9, 9)
-                otsu = Imgproc.threshold(gray, mat(), 0.0, 255.0, Imgproc.THRESH_BINARY or Imgproc.THRESH_OTSU)
+                otsu = Imgproc.threshold(gray, scratch, 0.0, 255.0, Imgproc.THRESH_BINARY or Imgproc.THRESH_OTSU)
                 paperSources = listOf(0.70, 0.80, 0.90, 1.0, 1.1).map { factor ->
                     val threshold = max(65.0, otsu * factor)
                     mat().also {
@@ -163,8 +167,9 @@ internal class PageDetector(private val neural: NeuralPage?) {
                 }
                 sampled = Samples(width, height, side, pixels, distance.floats())
                 val neutralBytes = neutral.bytes()
+                val paperThreshold = max(65.0, otsu * 0.9)
                 paper = BooleanArray(pixels.size) {
-                    pixels[it].unsigned() > max(65.0, otsu * 0.9) && neutralBytes[it].toInt() != 0
+                    pixels[it].unsigned() > paperThreshold && neutralBytes[it].toInt() != 0
                 }
                 recover = PageChecks(gray,paper)
                 preview("gray",gray)
@@ -291,7 +296,7 @@ internal class PageDetector(private val neural: NeuralPage?) {
 
     private fun separation(outline: List<Point>, samples: Samples): Double = Mats().use { scope ->
         with(scope) {
-            val silhouette = mask(samples.height, samples.width) { false }
+            val silhouette = own(Mat.zeros(samples.height, samples.width, org.opencv.core.CvType.CV_8U))
             Imgproc.fillPoly(silhouette, listOf(points(outline)), Scalar.all(255.0))
             val inside = mat()
             val outside = mat()
@@ -301,19 +306,35 @@ internal class PageDetector(private val neural: NeuralPage?) {
             val inner = inside.bytes()
             val outer = outside.bytes()
             val shape = silhouette.bytes()
-            val within = mutableListOf<Double>()
-            val beyond = mutableListOf<Double>()
+            // Exact 8-bit medians without boxing and sorting both border strips.
+            val within = IntArray(256)
+            val beyond = IntArray(256)
             for (i in shape.indices) {
-                if (shape[i] != 0.toByte() && inner[i] == 0.toByte()) within.add(samples.gray[i].unsigned().toDouble())
-                if (shape[i] == 0.toByte() && outer[i] != 0.toByte()) beyond.add(samples.gray[i].unsigned().toDouble())
+                if (shape[i] != 0.toByte()) {
+                    if (inner[i] == 0.toByte()) within[samples.gray[i].unsigned()]++
+                } else if (outer[i] != 0.toByte()) beyond[samples.gray[i].unsigned()]++
             }
-            if (within.size < 50 || beyond.size < 50) 0.0 else median(within) - median(beyond)
+            val n = within.sum()
+            val m = beyond.sum()
+            if (n < 50 || m < 50) 0.0 else histogramMedian(within, n) - histogramMedian(beyond, m)
         }
     }
 
+    private fun histogramMedian(counts: IntArray, size: Int): Double {
+        var seen = 0
+        var lower = -1
+        for (value in counts.indices) {
+            seen += counts[value]
+            if (lower < 0 && seen > (size - 1) / 2) lower = value
+            if (seen > size / 2) return (lower + value) * 0.5
+        }
+        error("Empty border histogram")
+    }
+
     private fun refine(quad: List<Point>, edges: ByteArray, samples: Samples): List<Point> = Mats().use { scope ->
-        val edgePoints = edges.indices.filter { edges[it] != 0.toByte() }.map {
-            Point((it % samples.width).toDouble(), (it / samples.width).toDouble())
+        val edgePoints = ArrayList<Point>()
+        for (i in edges.indices) {
+            if (edges[i] != 0.toByte()) edgePoints.add(Point((i % samples.width).toDouble(), (i / samples.width).toDouble()))
         }
         val lines = quad.indices.map { i ->
             val start = quad[i]

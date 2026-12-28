@@ -34,15 +34,10 @@ import org.json.JSONObject
 
 @Composable
 internal fun SampleGallery(open: (Int) -> Unit) {
-    val examples = listOf(
-        Triple(R.drawable.wilddoc_tablevqa_vwtq_1_1416, R.string.sample_a, "TableVQA-vwtq-1-1416.jpg"),
-        Triple(R.drawable.wilddoc_chartqa_test_augmented_4_2261, R.string.sample_b, "ChartQA-test_augmented-4-2261.jpg"),
-        Triple(R.drawable.wilddoc_chartqa_test_augmented_1_1424, R.string.sample_c, "ChartQA-test_augmented-1-1424.jpg"),
-        Triple(R.drawable.wilddoc_tablevqa_fintabnetqa_2_122, R.string.sample_d, "TableVQA-fintabnetqa-2-122.jpg")
-    )
+    val examples = galleryItems()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.samples), Modifier.semantics { heading() }, style=MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.sample_hint),style=MaterialTheme.typography.bodySmall)
+        Text(stringResource(galleryTitle), Modifier.semantics { heading() }, style=MaterialTheme.typography.titleLarge)
+        Text(stringResource(galleryHint),style=MaterialTheme.typography.bodySmall)
         for (pair in examples.chunked(2)) Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             for ((image,label,filename) in pair) Surface({ open(image) },Modifier.weight(1f), shape=RoundedCornerShape(18.dp),
                 color=MaterialTheme.colorScheme.surfaceContainer) {

@@ -79,7 +79,6 @@
     <string name="chat_retry">Bu yanıtı yeniden dene</string>
     <string name="chat_settings">Modeli yapılandır</string>
     <string name="settings_model">Model bağlantısı</string>
-    <string name="settings_api_body">OpenAI, Gemini veya Chat Completions uyumlu başka bir sağlayıcının görsel modelini kullanabilirsin. HTTPS adresini ve model kimliğini gir.</string>
     <string name="settings_endpoint">API uç noktası</string>
     <string name="settings_model_name">Model kimliği</string>
     <string name="settings_api_key">API anahtarı</string>
@@ -88,7 +87,6 @@
     <string name="settings_remove_key">Kayıtlı anahtarı kaldır</string>
     <string name="settings_save_model">Bağlantıyı kaydet</string>
     <string name="settings_gemini">Gemini</string>
-    <string name="settings_openai">OpenAI</string>
     <string name="settings_image">Görüntü işleme</string>
     <string name="settings_size">Uzun kenar · %1$d piksel</string>
     <string name="settings_quality">JPEG kalitesi · %1$d</string>
@@ -102,7 +100,6 @@
     <string name="english">English</string>
     <string name="turkish">Türkçe</string>
     <string name="saved">Kaydedildi</string>
-    <string name="offline_badge">Çevrimdışı</string>
     <string name="error_photo">Bu fotoğraf açılamadı. Başka bir görsel seç veya tekrar dene.</string>
     <string name="error_storage">Yerel depolamaya erişilemedi. Cihazda boş alan olup olmadığını kontrol et.</string>
     <string name="error_processing">Görsel işlenemedi. Daha küçük bir fotoğrafla tekrar dene.</string>

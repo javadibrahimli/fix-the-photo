@@ -51,6 +51,7 @@ internal class OrientationFusion(context: Context) {
             if (ids.size <= 1500) ids else ids.shuffled(kotlin.random.Random(0)).take(1500)
         }
         val bits = labels.ints()
+        val labelWidth = labels.cols()
         val result = DoubleArray(4)
         val patch16 = scope.mat()
         val patch8 = scope.mat()
@@ -69,7 +70,7 @@ internal class OrientationFusion(context: Context) {
                 val square = glyph.own(Mat.zeros(size, size, CvType.CV_8U))
                 val roi = glyph.own(square.submat(Rect((size - w) / 2, (size - h) / 2, w, h)))
                 roi.put(0, 0, ByteArray(w * h) { pixel ->
-                    if (bits[(y + pixel / w) * labels.cols() + x + pixel % w] == id) 255.toByte() else 0
+                    if (bits[(y + pixel / w) * labelWidth + x + pixel % w] == id) 255.toByte() else 0
                 })
                 Imgproc.resize(square, patch16, Size(16.0, 16.0), 0.0, 0.0, Imgproc.INTER_AREA)
                 Imgproc.resize(square, patch8, Size(8.0, 8.0), 0.0, 0.0, Imgproc.INTER_AREA)

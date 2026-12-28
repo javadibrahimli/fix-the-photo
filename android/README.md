@@ -1,8 +1,24 @@
-# Fix the Photo Lab 3.4.0 · Android
+# Fix the Photo Lab 3.4.2 · Android
 
 Belgeyi kameradan çekin veya galeriden seçin. İşlem sırasında aşamaları izleyin. Sonuçta giriş ve işlenmiş fotoğrafı karşılaştırın. Aynı soruyu iki görüntü için gönderdiğinizde yanıtlar ayrı ayrı akarak yerel geçmişe kaydedilir.
 
 Yeni kurulum İngilizce açılır. Türkçe için **Settings → Appearance and language → Türkçe** yolunu izleyin. Ana ekrandaki etkin mod kartı ayarları açar.
+
+[Ekran görüntüleri ve kurulum](../README.md#arayüz-turu) · [APK dosyaları](https://github.com/javadibrahimli/fix-the-photo/releases/tag/android-v3.4.2)
+
+## 3.4.2 · Logo ve dağıtım
+
+Başlatıcı ve sistem açılış ekranı uyarlanabilir simgeyi kullanır. Android 13 ve üzerindeki temalı simgeler için tek renkli katman bulunur. Ana ekrandaki mod kartı aynı logoyu taşır.
+
+`./gradlew -PstandaloneLab -PsplitApks :app:assembleRelease` dört bağımsız APK üretir. Telefonun desteklediği tek bir APK kurun. Çoğu güncel telefon için arm64-v8a uygundur. İşlemciyi doğrulamak için `adb shell getprop ro.product.cpu.abilist` çıktısındaki ilk desteklenen mimariyi seçin. Her pakette aynı modeller ve örnekler bulunur. Tek evrensel APK için `-PsplitApks` seçeneğini kaldırın.
+
+[main 594fe15](https://github.com/javadibrahimli/fix-the-photo/tree/594fe15f5f593cd0b08931e6ffc8f67431e51cd6) ile karşılaştırıldı. Sınıflandırıcılar değişmedi. Noktalama işaretleri Android'de zaten tek tek değerlendirilir. Aynı geometriyle yapılan karşılaştırmada birleşik yön yöntemi %70,35, isteğe bağlı `single_photo` %70,15 doğruluk verdi. Mobil uygulamanın yöntemleri korunmuştur. Bunlar masaüstü değerlendirmesinin sonuçlarıdır.
+
+## 3.4.1 · Bellek kullanımı ve bakım
+
+Kâğıt kenarındaki gri düzeylerin medyanı 256 kutulu histogramdan hesaplanır. Açı taraması tek piksel tamponunu kullanır. Ders modunda küçültülmüş önizleme üzerine doğrudan çizilir, kaynakla aynı boyuttaki görüntüler önce kopyalanır. Algoritma seçimi ve eşikler korunur.
+
+Masaüstünde 3.4.0 ile yapılan karşılaştırmada 216 sentetik görüntü ve 100 gerçek fotoğraf için köşe koordinatları ve kararlar eşleşti. 20 gerçek fotoğraftaki yön analizi görüntüleri de piksel düzeyinde aynı kaldı. Bu kontroller telefon üzerindeki çalışma süresini ölçmez.
 
 ## 3.4.0 · Düşük kontrastlı kâğıt kenarları
 
@@ -11,35 +27,6 @@ Yeni kurulum İngilizce açılır. Türkçe için **Settings → Appearance and 
 İşlem en fazla 560 piksel uzun kenar ve 20 aday çizgiyle sınırlıdır. Hızlı, Ders ve Temel matematik modlarında çalışır. Ek model veya ağ bağlantısı gerektirmez. Kâğıt ile yüzeyin ayırt edilemediği durumlarda sonuç ekranından köşeleri elle ayarlayın.
 
 [Önce ve sonra karşılaştırması, örnekler ve ölçüm yöntemi](tools/corners/README.md)
-
-## Build from this branch
-
-The rotation model, application source and replay tests are included. The six original
-WildDoc images used by the gallery and device tests stay local under the repository's
-dataset policy. The large optional page detector is also external. Its absence does not
-affect the standalone [rotation benchmark](../benchmark/rotation/README.md).
-
-Before building the full Lab app, restore the assets from an existing Lab 3.3.0 source
-folder or from local WildDoc and DocAligner directories. Use the original image files,
-including the two older samples used by instrumentation tests. The helper matches
-filenames case-insensitively and verifies all [SHA-256 digests](tools/assets.json).
-For example, starting at the repository root with an extracted Lab source archive:
-
-```sh
-cd android
-python3 tools/prepare_assets.py --instrumentation /path/to/Lab-3.3.0/app/src
-./gradlew -PstandaloneLab :app:testReleaseUnitTest :app:assembleRelease
-```
-
-Alternatively, supply folders containing the WildDoc development and main subsets and
-the [DocAligner FastViT model](https://drive.usercontent.google.com/download?id=14vUH77v6yGg7zFctUgcT6BzV5Iisg4Dl&export=download&confirm=t).
-The instrumentation-only reference JPEG is required only with `--instrumentation`.
-
-```sh
-python3 tools/prepare_assets.py /path/to/WildDoc_images_400 /path/to/WildDoc_images_2000 /path/to/models
-```
-
-Release signing keys, private settings, build directories and APKs remain outside Git.
 
 ## 3.3.0 · El yazısı
 
@@ -69,7 +56,9 @@ Release signing keys, private settings, build directories and APKs remain outsid
 
 ## Etkileşimli laboratuvar
 
-Ana ekranda **WildDoc örnekleri** dört gerçek belge fotoğrafını çevrimdışı sunar. Kaynak `WildDoc_images_400` klasörüdür. JPEG dosyaları yeniden kodlanmadan pakete alınır. Dosya adları kartlarda görünür. Veri kümesinin kendi kullanım koşulları geçerlidir.
+GitHub sürümünde **Örnekleri incele** bölümü eğik belge, zayıf kontrast, ters sayfa ve karanlık ekran örneklerini sunar. Bunlar projenin kendi ürettiği grafiklerdir.
+
+Yalnızca yerel araştırma derlemesinde **WildDoc örnekleri** dört gerçek belge fotoğrafını çevrimdışı sunar. Kaynak `WildDoc_images_400` klasörüdür. JPEG dosyaları yeniden kodlanmadan pakete alınır. Dosya adları kartlarda görünür. Veri kümesinin kendi kullanım koşulları geçerlidir.
 
 | WildDoc fotoğrafı | İncelenecek durum | Beklenen saat yönü dönüşü |
 | --- | --- | --- |
@@ -131,11 +120,20 @@ Geçmişten bir taramayı açıp **Model yanıtlarını karşılaştır** ekran�
 
 JDK 17 veya 21, Android SDK Platform 36, Build Tools 35.0.0, NDK 27.0.12077973 ve CMake 3.22.1 kullanın. Android Studio’da `android/` dizinini açın veya terminalde `ANDROID_HOME` değişkenini tanımlayın. Gradle Wrapper, ilk derlemede Google Maven, Maven Central ve Tesseract4Android için JitPack’e erişir. Uygulama Android 10 ve üstünü destekler.
 
+Varsayılan galeri hazır gelir. Tam tarama hattı için [DocAligner FastViT SA24 256](https://drive.usercontent.google.com/download?id=14vUH77v6yGg7zFctUgcT6BzV5Iisg4Dl&export=download&confirm=t) modelini indirip `fastvit-sa24-256.onnx` olarak bir klasöre kaydedin. Python 3.9+ ile aşağıdaki yardımcı aracı çalıştırın. Araç [SHA-256 listesini](tools/assets.json) kontrol eder ve modeli yerel varlıklara kopyalar. İmzalı APK’lar modeli içerir.
+
 ```sh
 cd android
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-./gradlew :app:installDebug
-./gradlew :app:connectedDebugAndroidTest
+python3 tools/prepare_assets.py /path/to/models
+./gradlew -PstandaloneLab -PsplitApks :app:testReleaseUnitTest :app:assembleRelease
+./gradlew :app:assembleDebug :app:installDebug
+```
+
+**Yerel araştırma ve cihaz testleri** için erişim izniniz olan orijinal WildDoc görselleri ve DocAligner referans JPEG’i gerekir. `--wilddoc` yalnızca araştırma galerisini hazırlar. `--instrumentation` ayrıca cihaz testi dosyasını doğrular. Aşağıdaki örnekte mevcut Lab kaynak dizinini kullanabilir veya araçla birden fazla dizin verebilirsiniz. Araştırma görselleri Git dışında kalır. Dağıtım derlemesinde `-PwildDocGallery` kullanmayın.
+
+```sh
+python3 tools/prepare_assets.py --instrumentation /path/to/local/Lab/app/src
+./gradlew -PwildDocGallery :app:connectedDebugAndroidTest
 ```
 
 Windows’ta `gradlew.bat` kullanın. Debug APK `app/build/outputs/apk/debug/app-debug.apk` altında oluşur. `./gradlew :app:assembleRelease` R8 ile küçültülmüş imzasız APK’yı oluşturur. Dağıtım imzası için Android Studio’daki **Generate Signed Bundle / APK** üzerinden kendi anahtarınızı kullanın.
@@ -158,11 +156,11 @@ Daldaki sınıflandırıcı ağırlıkları Android için little-endian FP64 ola
 - [StoryScreen.kt](app/src/main/java/com/fixthephoto/mobile/ui/StoryScreen.kt) tek bir StepExplainer ile her kartı oluşturur. [LessonDiagram.kt](app/src/main/java/com/fixthephoto/mobile/ui/LessonDiagram.kt) Compose Canvas üzerinde görünür şemayı çizer.
 - [steps.json](app/src/main/assets/education/steps.json) Stage adına göre formül, değişkenler, açıklama, ölçüm ve şema tanımlarını taşır. Başlıklar ve kısa amaçlar Android TR/EN kaynaklarındadır. [analysis.json](app/src/main/assets/education/analysis.json) ara görüntülerin notlarını içerir.
 - Formüller çevrimdışı MathText ile önceden işlenmiştir. Katalog değişirse Python, Matplotlib ve Pillow yüklü ortamda `python3 tools/formulas.py` çalıştırın. Uygulama bu araçları gerektirmez.
-- [samples.py](tools/samples.py) yalnızca otomatik testlerde kullanılan sentetik belgeleri üretir. Bunlar kullanıcı APK’sına eklenmez. ScanStoreTest, paketlenen WildDoc dosyalarının SHA-256 değerini, 16 aşamayı, düzeltme açısını ve köşelerin ana daldaki referans sonuçlarına yakınlığını denetler. Referans köşeler algoritmanın çıktısıdır ve elle işaretlenmiş kesin sınırlar olarak yorumlanmamalıdır.
+- [samples.py](tools/samples.py) test belgelerini üretir. GitHub sürümü aynı dört örneğin [galeri kopyalarını](app/src/demo/res/drawable-nodpi) kullanır. ScanStoreTest, paketlenen WildDoc dosyalarının SHA-256 değerini, 16 aşamayı, düzeltme açısını ve köşelerin ana daldaki referans sonuçlarına yakınlığını denetler. Referans köşeler algoritmanın çıktısıdır ve elle işaretlenmiş kesin sınırlar olarak yorumlanmamalıdır.
 - Room mevcut tarama, karar, zaman ve görüntü kayıtlarını tutar. Yeni ölçümler her taramanın özel dizinindeki lab.json dosyasındadır. lab-*.jpg önizlemeleri aynı dizinde saklanır ve tarama silindiğinde birlikte kaldırılır.
 - PP-LCNet [PaddlePaddle modeli](https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx/tree/7330ab7039123e46af2dc03154b9969aa412c61d) SHA-256 `af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92`. [Lisans](app/src/main/assets/orientation/LICENSE). Model çıktısı güven eşiğini geçmezse gerekirse Tesseract kullanılır.
-- Teslim edilen Lab sürümü `./gradlew -PstandaloneLab :app:assembleRelease` ile üretilip ayrı yerel anahtarla imzalanır. Paket kimliği `com.fixthephoto.mobile.lab`. Önceki sürümle yan yana kurulabilir ve kendi verilerini saklar. Özgün paket kimliğini korumak için parametreyi kaldırın. Eski uygulamayı yerinde güncellemek için ilk imza anahtarı gereklidir. İmza dosyalarını kaynak paketine eklemeyin.
+- Teslim edilen Lab sürümü `./gradlew -PstandaloneLab -PsplitApks :app:assembleRelease` ile üretilip ayrı yerel anahtarla imzalanır. Paket kimliği `com.fixthephoto.mobile.lab`. Önceki sürümle yan yana kurulabilir ve kendi verilerini saklar. Özgün paket kimliğini korumak için parametreyi kaldırın. Eski uygulamayı yerinde güncellemek için ilk imza anahtarı gereklidir. İmza dosyalarını kaynak paketine eklemeyin.
 
 ## Kaynak ve modeller
 
-Bu Android uyarlaması [fix-the-photo](https://github.com/javadibrahimli/fix-the-photo) yöntemlerinden türetilmiştir. Kaynak projenin [GPLv3 lisansı](LICENSE) pakette yer alır. Model dosyaları ilgili dağıtıcıların lisanslarını taşır. Ana daldaki karakter ve füzyon ağırlıklarını yeniden üretmek için NumPy ile `python3 tools/export_weights.py /yol/fix-the-photo` çalıştırın. Kaynak olarak yukarıda belirtilen commit kullanılmalıdır. Normal derleme için ağırlıklar, örnekler ve formüller kaynak paketinde hazırdır.
+Bu Android uyarlaması [fix-the-photo](https://github.com/javadibrahimli/fix-the-photo) yöntemlerinden türetilmiştir. Kaynak projenin [GPLv3 lisansı](LICENSE) pakette yer alır. Model dosyaları ilgili dağıtıcıların lisanslarını taşır. Ana daldaki karakter ve füzyon ağırlıklarını yeniden üretmek için NumPy ile `python3 tools/export_weights.py /yol/fix-the-photo` çalıştırın. Kaynak olarak yukarıda belirtilen commit kullanılmalıdır. DocAligner dışındaki gerekli ağırlıklar, örnekler ve formüller kaynak paketinde hazırdır.

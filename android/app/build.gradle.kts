@@ -23,10 +23,27 @@ android {
         if (providers.gradleProperty("standaloneLab").isPresent) applicationIdSuffix = ".lab"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10
-        versionName = "3.4.0"
+        versionCode = 12
+        versionName = "3.4.2"
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("splitApks").isPresent
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
+    if (!providers.gradleProperty("wildDocGallery").isPresent) {
+        sourceSets["main"].res.srcDir("src/demo/res")
+        sourceSets["main"].java.srcDir("src/demo/java")
+    } else {
+        sourceSets["main"].java.srcDir("src/research/java")
+        sourceSets["main"].res.srcDir("src/research/res")
     }
 
     buildFeatures { compose = true }
@@ -49,7 +66,6 @@ room { schemaDirectory("$projectDir/schemas") }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.activity:activity-compose:1.11.0")
@@ -75,7 +91,6 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-compose:3.3.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-    debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

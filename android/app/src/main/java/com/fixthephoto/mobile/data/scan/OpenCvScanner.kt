@@ -363,8 +363,14 @@ internal class OpenCvScanner(context: Context) {
         }
     }
 
+    // A resized Mat is already private to this preview. Only copy a borrowed input.
+    private fun Mats.previewCanvas(source: Mat): Mat {
+        val resized = resized(source, 1350)
+        return if (resized === source) own(source.clone()) else resized
+    }
+
     private fun outline(source: Mat, page: Page, file: File, quality: Int): File = Mats().use { preview ->
-        val image = preview.own(preview.resized(source, 1350).clone())
+        val image = preview.previewCanvas(source)
         val sx = image.cols().toDouble() / source.cols()
         val sy = image.rows().toDouble() / source.rows()
         val corners = page.proposal.map { Point((it.x + 0.5) * sx - 0.5, (it.y + 0.5) * sy - 0.5) }
@@ -389,7 +395,7 @@ internal class OpenCvScanner(context: Context) {
         file: File, quality: Int, mark: Mark,
     ): File = Mats().use { preview ->
         if (components.isEmpty()) return before
-        val image = preview.own(preview.resized(input, 1350).clone())
+        val image = preview.previewCanvas(input)
         val x = image.cols().toDouble() / width
         val y = image.rows().toDouble() / height
         val accent = if (mark == Mark.Box) Scalar(218.0, 198.0, 134.0) else Scalar(226.0, 231.0, 100.0)

@@ -9,7 +9,6 @@ import kotlin.math.sqrt
 import kotlinx.coroutines.ensureActive
 import org.opencv.core.Core
 import org.opencv.core.Mat
-import org.opencv.core.Point
 import org.opencv.imgproc.Imgproc
 
 internal object TextGeometry {

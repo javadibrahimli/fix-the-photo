@@ -1,3 +1,55 @@
+<p align="center"><img src="android/docs/branding/app_icon.png" width="96" alt="Fix the Photo simgesi"></p>
+
+# Fix the Photo Lab · Android 3.4.2
+
+Telefonla çekilmiş bir tabloyu veya grafiği düzeltin, aynı soruyu özgün ve düzeltilmiş fotoğraf için sorup yanıtları karşılaştırın. Uygulama sayfa sınırlarını, perspektifi ve okuma yönünü cihazda hesaplar. Fotoğraf düzeltmek için hesap veya API anahtarı gerekmez.
+
+**[Android sürümünü indir](https://github.com/javadibrahimli/fix-the-photo/releases/tag/android-v3.4.2)** · [Teknik kılavuz](android/README.md) · [Kaynak kod](android/app/src) · [İmza ve dosya doğrulama](android/docs/SHA256SUMS)
+
+## Telefona kurulum
+
+Android 10 ve üzeri desteklenir. Aşağıdan cihazınızla uyumlu **tek APK** seçin. İndirilen dosyayı açıp Android’in kurulum adımlarını izleyin. İlk açılışta **Settings → Appearance and language → Türkçe** yolunu izleyebilirsiniz.
+
+| Cihaz | APK |
+| --- | --- |
+| Güncel 64 bit ARM telefon ve tabletler | [arm64-v8a](https://github.com/javadibrahimli/fix-the-photo/releases/download/android-v3.4.2/FixThePhoto-Lab-3.4.2-arm64-v8a.apk) |
+| 32 bit ARM cihazlar | [armeabi-v7a](https://github.com/javadibrahimli/fix-the-photo/releases/download/android-v3.4.2/FixThePhoto-Lab-3.4.2-armeabi-v7a.apk) |
+| 64 bit Intel/AMD emülatörler | [x86_64](https://github.com/javadibrahimli/fix-the-photo/releases/download/android-v3.4.2/FixThePhoto-Lab-3.4.2-x86_64.apk) |
+| 32 bit Intel cihazlar | [x86](https://github.com/javadibrahimli/fix-the-photo/releases/download/android-v3.4.2/FixThePhoto-Lab-3.4.2-x86.apk) |
+
+ADB ile mimariyi öğrenmek için `adb shell getprop ro.product.cpu.abilist` çalıştırın ve listedeki ilk desteklenen mimariyi seçin. Dört APK ve SHA256SUMS aynı klasördeyse `shasum -a 256 -c SHA256SUMS` ile tamamını denetleyebilirsiniz. Tek dosya için `shasum -a 256 dosya.apk` çıktısını listedeki satırla karşılaştırın.
+
+- Paket kimliği `com.fixthephoto.mobile.lab` · sürüm kodu `12` · hedef API `36`
+- İmza sertifikasının SHA-256 özeti `64975bf7fbed1e17bb8f931f6897c2a4afc320bd63279cbacce4f267670589ba`
+
+## Arayüz turu
+
+| Tara ve örnek seç | Sonucu karşılaştır | Sayfa köşelerini incele |
+| --- | --- | --- |
+| ![Kamera, galeri ve dört belge örneği](android/docs/screens/galeri.png) | ![İşlenmiş grafik ve dışa aktarma seçenekleri](android/docs/screens/sonuc.png) | ![Köşe tespiti ve analiz katmanı](android/docs/screens/kose.png) |
+| **Ara görüntüler** | **Gauss filtresi** | **Matematik modeli** |
+| ![Gri analiz ve eşikleme sekmeleri](android/docs/screens/analiz.png) | ![Gauss çekirdeği ve açıklaması](android/docs/screens/gauss.png) | ![Ölçüm, denklem ve geometrik şema](android/docs/screens/formul.png) |
+
+Görseller Türkçe koyu temada kaydedilmiş önceki Lab ekranlarıdır. 3.4.2’de ana ekran kartında yeni logo bulunur. Örnek kartlarında dosya adı da görünür. [Simge ve logo çeşitleri](android/docs/branding) · [Arayüz kodu](android/app/src/main/java/com/fixthephoto/mobile/ui)
+
+1. **Tara** sekmesinden fotoğraf çekin, galeriden bir belge seçin veya dört örnekten birine dokunun. İlk denemede **Eğik belge** ile başlayın. Kamera izni yalnızca çekim için gerekir.
+2. **Tarama sonucu** ekranında giriş ve işlenmiş görüntü arasında geçiş yapın. Kenarlar metni kesiyorsa köşeleri elle düzeltin. Gerekirse sayfayı döndürün. Sonucu galeriye kaydedebilir veya paylaşabilirsiniz.
+3. **Nasıl çalışır?** ekranında 16 aşamadan birini seçin. **Bu adım** ile tek işlemin etkisini, **Kümülatif** ile o ana kadarki değişimi görün. Analiz katmanını açıp sınırları inceleyin. Formülü büyüterek ölçümlerle karşılaştırın.
+4. **Ayarlar** bölümünde işlem modunu seçin. **Ders** ara görselleri ve açıklamaları hazırlar. **Hızlı** süre ölçümüne odaklanır. **Temel matematik** yerel sinir ağlarını devre dışı bırakır. El yazısı için Hızlı veya Ders modunda **Ön işleme → Yön yöntemi → El yazısı** seçin.
+5. **Model yanıtlarını karşılaştır** ekranında örneğin “En yüksek değer hangi istasyonda?” diye sorun. Giriş ve sonuç için iki ayrı istek gönderilir. **Geçmiş** üzerinden taramayı açabilir, soruyu düzenleyip yeniden sorabilir veya silebilirsiniz.
+
+### Veriler ve bağlantı
+
+Tarama ve ders anlatımı çevrimdışı çalışır. Geçmiş cihazda tutulur. Tarama silindiğinde ilgili yerel önizlemeler de kaldırılır. Model bağlantısını kullanırsanız seçilen sağlayıcı görüntüleri ve soruyu alır. Hassas belgeler için sağlayıcının veri koşullarını inceleyin. Bağlantı testi küçük bir mavi kare kullanır. Anahtarlar Android Keystore ile korunur. [Sağlayıcılar, model seçimi ve kota bilgileri](android/README.md#model-bağlantısı-ve-sohbet-geçmişi)
+
+### Geliştirme ve ölçümler
+
+3.4.2 uyarlanabilir başlatıcı simgesi, Android 13 temalı simge desteği ve işlemciye özel paketler sunar. 3.4.1’de yapılan bellek iyileştirmelerini ve 3.4.0’daki düşük kontrastlı kenar tespitini içerir. [Model hazırlama ve derleme](android/README.md#derleme-ve-çalıştırma) · [El yazısı deneyi](android/HANDWRITING.md) · [Köşe testleri](android/tools/corners/README.md)
+
+Aşağıdaki araştırma raporu masaüstü yöntemlerini ve önceki deneyleri belgeler. Bu ölçümler doğrudan telefon performansını göstermez.
+
+---
+
 <div align="center">
 
 # Fix the Photo Before Asking the Model

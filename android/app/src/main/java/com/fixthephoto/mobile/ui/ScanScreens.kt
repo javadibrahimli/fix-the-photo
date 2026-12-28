@@ -126,7 +126,7 @@ internal fun HomeScreen(
             Row(Modifier.lensTexture().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(shape = MaterialTheme.shapes.large) {
-                    androidx.compose.foundation.Image(painterResource(R.drawable.scan_crystal), null, Modifier.size(84.dp))
+                    androidx.compose.foundation.Image(painterResource(R.drawable.brand_icon), null, Modifier.size(84.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.run_mode), color = lightTrace, style = MaterialTheme.typography.labelMedium)

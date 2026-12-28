@@ -13,3 +13,5 @@ delivery/
 app/src/main/res/drawable-nodpi/wilddoc_*.jpg
 app/src/main/assets/docaligner/fastvit-sa24-256.onnx
 app/src/androidTest/assets/docaligner-reference.jpg
+.DS_Store
+app/src/research/res/drawable-nodpi/wilddoc_*.jpg

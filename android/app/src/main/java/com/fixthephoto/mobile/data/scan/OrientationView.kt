@@ -130,6 +130,11 @@ private fun projectionSkew(input: Mat, job: CoroutineContext): Pair<Double, Doub
     if (text.characters.size < 35) return 0.0 to 0.0
     val mask = scope.resized(text.mask, 700)
     val mapped = scope.mat()
+    // All trial rotations share the same 8-bit mask dimensions.
+    val width = mask.cols()
+    val height = mask.rows()
+    val pixels = ByteArray(width * height)
+    var zeroEnergy = 0.0
     fun energy(angle: Double): Double {
         job.ensureActive()
         val transform = rotateMatrix(mask, angle)
@@ -138,18 +143,28 @@ private fun projectionSkew(input: Mat, job: CoroutineContext): Pair<Double, Doub
         } finally {
             transform.release()
         }
-        val pixels = mapped.bytes()
-        val rows = IntArray(mapped.rows())
-        for (i in pixels.indices) if (pixels[i] != 0.toByte()) rows[i / mapped.cols()]++
+        mapped.get(0, 0, pixels)
+        var index = 0
+        var previous = 0
+        var total = 0
         var energy = 0.0
-        for (i in 1 until rows.size) {
-            val delta = (rows[i] - rows[i - 1]).toDouble()
-            energy += delta * delta
+        for (y in 0 until height) {
+            var count = 0
+            val end = index + width
+            while (index < end) if (pixels[index++] != 0.toByte()) count++
+            if (y > 0) {
+                val delta = (count - previous).toDouble()
+                energy += delta * delta
+            }
+            previous = count
+            total += count
         }
-        return energy / (rows.sum() + 1)
+        val score = energy / (total + 1)
+        if (angle == 0.0) zeroEnergy = score
+        return score
     }
     val coarse = (-16..16).map { it / 2.0 }.maxBy(::energy)
     val (angle, peak) = (0..9).map { coarse - 0.45 + it / 10.0 }.map { it to energy(it) }.maxBy { it.second }
-    val gain = peak / max(1e-6, energy(0.0))
+    val gain = peak / max(1e-6, zeroEnergy)
     if (abs(angle) >= 0.25 && abs(angle) < 7.75 && gain > 1.15) angle to gain else 0.0 to gain
 }

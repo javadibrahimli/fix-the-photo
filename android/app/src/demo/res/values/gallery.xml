@@ -1,0 +1,8 @@
+<resources>
+    <string name="demo_title">Explore examples</string>
+    <string name="demo_hint">Try four offline documents with the current settings.</string>
+    <string name="demo_a">Perspective</string>
+    <string name="demo_b">Low contrast</string>
+    <string name="demo_c">Upside down</string>
+    <string name="demo_d">Screen</string>
+</resources>

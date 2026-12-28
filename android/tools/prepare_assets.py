@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directories", nargs="+", type=Path)
     parser.add_argument("--instrumentation", action="store_true")
+    parser.add_argument("--wilddoc", action="store_true")
     args = parser.parse_args()
     manifest = json.loads((ROOT / "tools/assets.json").read_text())
     sources = {}
@@ -22,6 +23,8 @@ def main():
                 sources.setdefault(src.name.lower().replace("-", "_"), []).append(src)
     missing = []
     for rel, digest in manifest.items():
+        if "research/" in rel and not (args.wilddoc or args.instrumentation):
+            continue
         if "androidTest/" in rel and not args.instrumentation:
             continue
         dst = ROOT / rel
